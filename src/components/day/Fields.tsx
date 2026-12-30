@@ -1,5 +1,5 @@
 import { WEEKDAYS, addDays, isDate, isTime, longDate } from "@shared/dates";
-import { MAX_CUE } from "@shared/model";
+import { AREAS, MAX_CUE, type Area } from "@shared/model";
 import { mondayOf } from "@shared/week";
 import { WEEKS_AHEAD } from "@shared/plan";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,23 @@ export function CueField({ value, onChange }: { value: string; onChange: (v: str
         ))}
       </div>
       <p className="mt-1.5 text-sm text-pretty text-muted-foreground">Optional. A habit sticks better tied to something you already do.</p>
+    </div>
+  );
+}
+
+export const AREA_LABEL: Record<Area, string> = { health: "Health", career: "Career", learning: "Learning", relationships: "Relationships", personal: "Personal" };
+/** The chosen one again takes it off. */
+export function AreaField({ value, onChange, hint }: { value: Area | null; onChange: (v: Area | null) => void; hint?: string }) {
+  return (
+    <div>
+      <div id="area" className="mb-1.5 text-sm font-medium">Life area</div>
+      <div role="group" aria-labelledby="area" className="flex flex-wrap gap-1.5">
+        {AREAS.map((a) => (
+          <button key={a} type="button" aria-pressed={value === a} onClick={() => onChange(value === a ? null : a)}
+            className={cn("h-11 rounded-lg px-3 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50", value === a ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground")}>{AREA_LABEL[a]}</button>
+        ))}
+      </div>
+      {hint ? <p className="mt-1.5 text-sm text-pretty text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }

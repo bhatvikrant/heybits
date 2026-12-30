@@ -3,12 +3,16 @@ import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 import { addDays, addMonths, dayMonth, monthName } from "@shared/dates";
 import type { Mood } from "@shared/model";
+import { yearReview } from "@shared/review";
 import { doneLevel, moodLevel, ratingLevel, yearDays, type Level, type YearDay } from "@shared/year";
 import { MOOD_LABEL, MoodFace } from "@/components/day/Mood";
 import { Card } from "@/components/shell/Page";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAppState, useToday } from "@/store/context";
+import { Invite } from "./OnToday";
+
+export const yearTitle = (r: { year: number; finished: boolean }) => (r.finished ? `Your ${r.year}` : `${r.year} so far`);
 
 type By = "done" | "mood" | "rating";
 const BY: { by: By; label: string }[] = [{ by: "done", label: "List done" }, { by: "mood", label: "Mood" }, { by: "rating", label: "Rating" }];
@@ -17,14 +21,30 @@ const levelOf = (d: YearDay, by: By): Level => (by === "done" ? doneLevel(d.done
 const said = (d: YearDay) => [dayMonth(d.date), d.due ? `${d.done} of ${d.due} done` : "nothing on the list", d.mood ? `mood ${MOOD_LABEL[d.mood].toLowerCase()}` : null, d.rating ? `rated ${d.rating}` : null].filter(Boolean).join(", ");
 const LEGEND_MOODS: Mood[] = ["bad", "low", "okay", "good", "great"];
 
+/** The year the address asks for. */
+export function useYear(): number {
+  const now = Number(useToday().slice(0, 4));
+  const asked = Number(useSearchParams()[0].get("year"));
+  return Number.isInteger(asked) && asked >= 2000 && asked <= now ? asked : now;
+}
+
+/** The way to the year in review, once there is something in it. */
+export function YearStory() {
+  const today = useToday();
+  const { data } = useAppState();
+  const year = useYear();
+  const review = useMemo(() => yearReview(year, today, data), [year, today, data]);
+  if (!review) return null;
+  return <Invite to={`/year/${year}`} title={yearTitle(review)} text={`${review.days} ${review.days === 1 ? "day" : "days"} recorded, as a set of cards to swipe through.`} className="mb-0 lg:mb-0" />;
+}
+
 /** One square for each day of the year. On a phone months run across and days down; with more room it is turned on its side. */
 export function YearView() {
   const today = useToday();
   const { data } = useAppState();
   const [params, setParams] = useSearchParams();
   const thisYear = Number(today.slice(0, 4));
-  const asked = Number(params.get("year"));
-  const year = Number.isInteger(asked) && asked >= 2000 && asked <= thisYear ? asked : thisYear;
+  const year = useYear();
   const by = BY.find((b) => b.by === params.get("by"))?.by ?? "done";
   const go = (y: number, b: By) => setParams({ year: y === thisYear ? "now" : String(y), ...(b === "done" ? {} : { by: b }) }, { replace: true });
   const days = useMemo(() => yearDays(year, data), [year, data]);
@@ -103,7 +123,7 @@ export function YearView() {
   );
 }
 
-function Square({ level, className, children }: { level: Level; className?: string; children?: React.ReactNode }) {
+export function Square({ level, className, children }: { level: Level; className?: string; children?: React.ReactNode }) {
   return <span data-level={level} className={cn("heat flex items-center justify-center rounded-sm text-[0.6875rem] leading-none font-medium tabular", className)}>{children}</span>;
 }
 

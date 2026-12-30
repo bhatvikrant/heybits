@@ -18,6 +18,8 @@ const STEPS: { take: (ctx: MutationCtx, userId: Id<"users">) => Promise<Row[]>; 
   { take: (ctx, u) => ctx.db.query("photos").withIndex("by_user_key", (q) => q.eq("userId", u)).take(BATCH),
     also: async (ctx, d) => { if (d.storageId && (await ctx.db.system.get("_storage", d.storageId))) await ctx.storage.delete(d.storageId); } },
   { take: (ctx, u) => ctx.db.query("quoteState").withIndex("by_user", (q) => q.eq("userId", u)).take(BATCH) },
+  { take: (ctx, u) => ctx.db.query("reminders").withIndex("by_user", (q) => q.eq("userId", u)).take(BATCH) },
+  { take: (ctx, u) => ctx.db.query("pushDevices").withIndex("by_user", (q) => q.eq("userId", u)).take(BATCH) },
   { take: (ctx, u) => ctx.db.query("syncState").withIndex("by_user", (q) => q.eq("userId", u)).take(BATCH) },
   { take: (ctx, u) => ctx.db.query("authAccounts").withIndex("userIdAndProvider", (q) => q.eq("userId", u)).take(BATCH),
     also: async (ctx, d) => {

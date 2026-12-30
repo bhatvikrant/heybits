@@ -8,6 +8,8 @@ import { v } from "convex/values";
  */
 const synced = { userId: v.id("users"), key: v.string(), stamps: v.record(v.string(), v.number()), rev: v.number() };
 
+const area = v.optional(v.union(v.literal("health"), v.literal("career"), v.literal("learning"), v.literal("relationships"), v.literal("personal")));
+
 export default defineSchema({
   ...authTables,
 
@@ -16,7 +18,7 @@ export default defineSchema({
     ...synced,
     name: v.string(), icon: v.string(), order: v.number(),
     schedules: v.array(v.object({ from: v.string(), days: v.array(v.number()) })),
-    cue: v.optional(v.string()), time: v.optional(v.string()),
+    cue: v.optional(v.string()), time: v.optional(v.string()), area,
   }).index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
 
   /** One habit on one day. */
@@ -50,11 +52,21 @@ export default defineSchema({
     theme: v.optional(v.union(v.literal("system"), v.literal("light"), v.literal("dark"))),
     onboarded: v.optional(v.boolean()),
     quoteKinds: v.optional(v.array(v.string())), quoteOwn: v.optional(v.string()),
+    yearSeen: v.optional(v.number()),
   }).index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
 
-  /** Looking back on a week; the key is "w:" and its Monday. */
-  reflections: defineTable({ ...synced, best: v.optional(v.string()), drained: v.optional(v.string()), next: v.optional(v.string()) })
+  /** Looking back on a week (the key is "w:" and its Monday) or a month ("m:2027-01"). */
+  reflections: defineTable({
+    ...synced, best: v.optional(v.string()), drained: v.optional(v.string()), next: v.optional(v.string()),
+    well: v.optional(v.string()), change: v.optional(v.string()), rating: v.optional(v.number()),
+  })
     .index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
+
+  /** Something to reach, in steps. `done` is the day a step was ticked. */
+  goals: defineTable({
+    ...synced, name: v.string(), order: v.number(), area, month: v.optional(v.string()), deleted: v.optional(v.boolean()),
+    milestones: v.array(v.object({ id: v.string(), text: v.string(), done: v.optional(v.string()) })),
+  }).index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
 
   /** The quote for a day; the key is its date. Written only by convex/quotes.ts. */
   quotes: defineTable({ ...synced, text: v.string(), by: v.optional(v.string()), prefs: v.string(), used: v.number() })
@@ -68,6 +80,13 @@ export default defineSchema({
     calls: v.number(), callDay: v.string(),
     busyUntil: v.number(), retryAt: v.number(),
   }).index("by_user", ["userId"]),
+
+  /** The evening reminder, one per account (convex/reminder.ts). `job` is the next time it is due. */
+  reminders: defineTable({ userId: v.id("users"), on: v.boolean(), time: v.string(), zone: v.string(), job: v.optional(v.id("_scheduled_functions")) })
+    .index("by_user", ["userId"]),
+  /** The browsers it is sent to, at the address each one's maker gave it. */
+  pushDevices: defineTable({ userId: v.id("users"), endpoint: v.string(), p256dh: v.string(), auth: v.string() })
+    .index("by_user", ["userId"]).index("by_endpoint", ["endpoint"]),
 
   /** Photo files. Only ever served to their owner, by convex/photos.ts. */
   photos: defineTable({ userId: v.id("users"), key: v.string(), storageId: v.id("_storage"), size: v.number() })

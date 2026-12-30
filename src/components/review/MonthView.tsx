@@ -3,13 +3,15 @@ import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router";
 import { WEEKDAYS, addMonths, dayMonth, isDate, monthDays, monthName, weekday } from "@shared/dates";
 import type { Task } from "@shared/model";
+import { monthOf } from "@shared/review";
 import { dayItems } from "@shared/rules";
 import { Card } from "@/components/shell/Page";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useAppState, useToday } from "@/store/context";
+import { Highlights, MonthHabits, MonthMoods, MonthNumbers, MonthPhotos, MonthRatings, MonthReflect, MonthWords } from "./MonthLook";
 
-/** The month as a calendar: a way to any day. */
+/** The month as a calendar, which is a way to any day, and everything worked out from it. */
 export function MonthView() {
   const today = useToday();
   const { data } = useAppState();
@@ -28,7 +30,8 @@ export function MonthView() {
     });
   }, [data, month]);
 
-  return (
+  const look = useMemo(() => monthOf(month, today, data), [month, today, data]);
+  const calendar = (
     <Card aria-labelledby="month">
       <div className="flex items-center justify-between">
         <h2 id="month" aria-live="polite" className="text-base font-semibold">{monthName(month)}</h2>
@@ -58,5 +61,20 @@ export function MonthView() {
       </ul>
       <p className="mt-3 text-sm text-pretty text-muted-foreground">The bar is how much of your list got done. The number under it is how you rated the day. Open any day to see it or fill it in.</p>
     </Card>
+  );
+  // two columns side by side where there is room; one after the other on a phone
+  return (
+    <div className="grid items-start gap-3 lg:grid-cols-2 lg:gap-4">
+      <div className="grid min-w-0 gap-3 lg:gap-4">
+        {calendar}
+        {look.now.any ? <><MonthNumbers month={look} before={monthName(addMonths(month, -1)).split(" ")[0]} /><Highlights month={look} today={today} /><MonthRatings month={look} /><MonthMoods month={look} /></> : null}
+        <MonthPhotos month={look} today={today} />
+      </div>
+      <div className="grid min-w-0 gap-3 lg:gap-4">
+        {look.now.any ? <MonthHabits month={look} /> : null}
+        <MonthWords month={look} />
+        <MonthReflect key={month} month={month.slice(0, 7)} />
+      </div>
+    </div>
   );
 }

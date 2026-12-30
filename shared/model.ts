@@ -8,12 +8,16 @@
  */
 import { isDate, isTime, weekday } from "./dates.ts";
 
-export const TABLES = ["habits", "ticks", "tasks", "days", "settings", "reflections", "quotes"] as const;
+export const TABLES = ["habits", "ticks", "tasks", "days", "settings", "reflections", "quotes", "goals"] as const;
 export type Table = (typeof TABLES)[number];
 
 export const MOODS = ["great", "good", "okay", "low", "bad"] as const;
 export type Mood = (typeof MOODS)[number];
 export const MAX_LEARNINGS = 3;
+
+export const AREAS = ["health", "career", "learning", "relationships", "personal"] as const;
+/** Which part of life something is for. Never needed. */
+export type Area = (typeof AREAS)[number];
 
 export const QUOTE_KINDS = ["motivating", "calm", "funny", "stoic", "discipline", "gratitude", "creativity"] as const;
 export type QuoteKind = (typeof QUOTE_KINDS)[number];
@@ -28,6 +32,8 @@ export type Habit = Base & {
   cue?: string;
   /** "19:30", on the days it is due. */
   time?: string;
+  /** Covers its past days too. */
+  area?: Area;
 };
 export const MAX_CUE = 80;
 export type Tick = Base & { habit: string; date: string; state: "done" | "skipped" | "none" };
@@ -50,13 +56,20 @@ export type Day = Base & {
 export type Settings = Base & { dayStart?: number; theme?: "system" | "light" | "dark"; onboarded?: boolean;
   /** What the daily quote should be like: any of the kinds, and the person's own words. */
   quoteKinds?: QuoteKind[]; quoteOwn?: string;
+  /** The last finished year in review that was opened, so Today stops offering it. */
+  yearSeen?: number;
 };
-/** Looking back on a week; the key is weekKey. Every answer is optional. */
-export type Reflection = Base & { best?: string; drained?: string; next?: string };
+/** Looking back; every answer is optional. A week (weekKey) has the first three, a month (monthKey) the rest. */
+export type Reflection = Base & { best?: string; drained?: string; next?: string; well?: string; change?: string; rating?: number };
+/** `done` is the day it was ticked. */
+export type Milestone = { id: string; text: string; done?: string };
+export const MAX_MILESTONES = 20;
+/** `month` is when it is meant to be finished, "2027-06". */
+export type Goal = Base & { name: string; milestones: Milestone[]; order: number; area?: Area; month?: string; deleted?: boolean };
 /** The quote for a day; the key is its date. Written only by the server (convex/quotes.ts). `by` is there only on one from the checked list. */
 export type Quote = Base & { text: string; by?: string; /** What it was chosen for (prefsKey). */ prefs: string; /** New ones asked for that day. */ used: number };
 
-export type DocOf = { habits: Habit; ticks: Tick; tasks: Task; days: Day; settings: Settings; reflections: Reflection; quotes: Quote };
+export type DocOf = { habits: Habit; ticks: Tick; tasks: Task; days: Day; settings: Settings; reflections: Reflection; quotes: Quote; goals: Goal };
 export type AnyDoc = DocOf[Table];
 /** Fields to set; null takes a field away. */
 export type Patch<T extends Table = Table> = { [K in Exclude<keyof DocOf[T], keyof Base>]?: DocOf[T][K] | null };
@@ -68,6 +81,11 @@ export const SETTINGS_KEY = "settings";
 /** `monday` is the day the week starts on. */
 export const weekKey = (monday: string) => `w:${monday}`;
 const isWeekKey = (k: string) => k.startsWith("w:") && isDate(k.slice(2)) && weekday(k.slice(2)) === 0;
+
+/** `month` is "2027-01". */
+export const monthKey = (month: string) => `m:${month}`;
+const isMonth = (v: unknown): v is string => typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(v);
+const isMonthKey = (k: string) => k.startsWith("m:") && isMonth(k.slice(2));
 
 /* ---- what each field may hold ---- */
 type Check = (v: unknown) => boolean;
@@ -89,17 +107,22 @@ const learnings: Check = (v) =>
 
 const kinds: Check = (v) => Array.isArray(v) && v.length <= QUOTE_KINDS.length && v.every(oneOf(...QUOTE_KINDS)) && new Set(v).size === v.length;
 
+const milestones: Check = (v) =>
+  Array.isArray(v) && v.length <= MAX_MILESTONES && v.every((m) => isObject(m) && onlyKeys(m, ["id", "text", "done"]) && isKey(m.id) && text(120)(m.text) && (m.done === undefined || isDate(m.done))) &&
+  new Set(v.map((m) => m.id)).size === v.length;
+
 type Fields = Record<string, { check: Check; required?: boolean }>;
 const req = (check: Check) => ({ check, required: true });
 const opt = (check: Check) => ({ check });
 const FIELDS: Record<Table, Fields> = {
-  habits: { name: req(text(80)), icon: req(text(30)), schedules: req(schedules), order: req(num), cue: opt(text(MAX_CUE)), time: opt(isTime) },
+  habits: { name: req(text(80)), icon: req(text(30)), schedules: req(schedules), order: req(num), cue: opt(text(MAX_CUE)), time: opt(isTime), area: opt(oneOf(...AREAS)) },
   ticks: { habit: req(isKey), date: req(isDate), state: req(oneOf("done", "skipped", "none")) },
   tasks: { title: req(text(200)), date: req(isDate), order: req(num), done: req(bool), time: opt(isTime), movedTo: opt(isDate), dismissed: opt(bool), deleted: opt(bool) },
   days: { mood: opt(oneOf(...MOODS)), rating: opt(int(1, 10)), learnings: opt(learnings), note: opt(text(10_000)), noteStar: opt(bool), photo: opt(isKey), photoStar: opt(bool) },
-  settings: { dayStart: opt(int(0, 6)), theme: opt(oneOf("system", "light", "dark")), onboarded: opt(bool), quoteKinds: opt(kinds), quoteOwn: opt(text(MAX_QUOTE_OWN)) },
-  reflections: { best: opt(text(2000)), drained: opt(text(2000)), next: opt(text(500)) },
+  settings: { dayStart: opt(int(0, 6)), theme: opt(oneOf("system", "light", "dark")), onboarded: opt(bool), quoteKinds: opt(kinds), quoteOwn: opt(text(MAX_QUOTE_OWN)), yearSeen: opt(int(2000, 9999)) },
+  reflections: { best: opt(text(2000)), drained: opt(text(2000)), next: opt(text(500)), well: opt(text(2000)), change: opt(text(2000)), rating: opt(int(1, 10)) },
   quotes: {},
+  goals: { name: req(text(80)), milestones: req(milestones), order: req(num), area: opt(oneOf(...AREAS)), month: opt(isMonth), deleted: opt(bool) },
 };
 
 /** Why a change cannot be made, or null. */
@@ -107,7 +130,7 @@ export function problem(o: Pick<Op, "table" | "key" | "patch">, existing: AnyDoc
   const fields = Object.hasOwn(FIELDS, o.table) ? FIELDS[o.table] : undefined;
   // a quote comes from the server; nobody can write their own under someone's name
   if (!fields || o.table === "quotes") return "Unknown kind of change";
-  if (!isKey(o.key) || (o.table === "days" && !isDate(o.key)) || (o.table === "settings" && o.key !== SETTINGS_KEY) || (o.table === "reflections" && !isWeekKey(o.key))) return "Unknown item";
+  if (!isKey(o.key) || (o.table === "days" && !isDate(o.key)) || (o.table === "settings" && o.key !== SETTINGS_KEY) || (o.table === "reflections" && !isWeekKey(o.key) && !isMonthKey(o.key))) return "Unknown item";
   if (!isObject(o.patch)) return "Nothing to change";
   for (const [k, v] of Object.entries(o.patch)) {
     const f = Object.hasOwn(fields, k) ? fields[k] : undefined;

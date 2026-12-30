@@ -14,13 +14,15 @@ import { usePhoto } from "@/lib/usePhoto";
 import { cn } from "@/lib/utils";
 import { useActions, useAppState, useToday } from "@/store/context";
 
-const dayLink = (date: string, today: string) => (date === today ? "/" : `/day/${date}`);
+export const dayLink = (date: string, today: string) => (date === today ? "/" : `/day/${date}`);
 const shortDate = (date: string) => { const [d, m] = dayMonth(date).split(" "); return `${d} ${m.slice(0, 3)}`; };
 /** "28 Dec to 3 Jan", or "4 to 10 Jan". */
 export const weekRange = (monday: string) => {
   const sunday = addDays(monday, 6);
   return monday.slice(0, 7) === sunday.slice(0, 7) ? `${Number(monday.slice(8))} to ${shortDate(sunday)}` : `${shortDate(monday)} to ${shortDate(sunday)}`;
 };
+
+export const one = (n: number) => n.toFixed(1).replace(/\.0$/, "");
 
 export function WeekView() {
   const today = useToday();
@@ -59,7 +61,6 @@ export function WeekView() {
 
 function Look({ week, today, running }: { week: Week; today: string; running: boolean }) {
   const { now, before, best } = week;
-  const one = (n: number) => n.toFixed(1).replace(/\.0$/, "");
   return (
     <>
       <Card aria-label="The week in numbers">
@@ -81,13 +82,13 @@ function Look({ week, today, running }: { week: Week; today: string; running: bo
   );
 }
 
-function Figure({ label, value, of, was }: { label: string; value: number | string | null; of: number; was: string | null }) {
+export function Figure({ label, value, of, was }: { label: string; value: number | string | null; of: number; was: string | null }) {
   return (
     <div className="row-span-2 grid min-w-0 grid-rows-subgrid">
       <dt className="self-end text-sm leading-snug text-muted-foreground">{label}</dt>
       <dd>
         {value === null ? <span className="text-2xl font-semibold text-muted-foreground">None</span> : <><span className="text-2xl font-semibold tracking-[-0.01em]">{value}</span><span className="text-sm text-muted-foreground"> of {of}</span></>}
-        {was ? <span className="mt-0.5 block text-sm text-muted-foreground tabular"><span className="sr-only">The week before: </span>{was}</span> : null}
+        {was ? <span className="mt-0.5 block text-sm text-muted-foreground tabular"><span className="sr-only">Before that: </span>{was}</span> : null}
       </dd>
     </div>
   );

@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { addDays, dayMonth, dayName, longDate } from "@shared/dates";
 import { dayItems, hasEntry } from "@shared/rules";
 import { DailyQuote } from "@/components/quote/DailyQuote";
-import { OneThing, ReflectInvite } from "@/components/review/OnToday";
+import { LookBack, OneThing, ReflectInvite } from "@/components/review/OnToday";
 import { Card, CardTitle, Page } from "@/components/shell/Page";
 import { Button } from "@/components/ui/button";
 import { useActions, useAppState } from "@/store/context";
@@ -52,6 +52,7 @@ export function DayView({ date, today }: { date: string; today: string }) {
               <CardTitle id="rating">Rate the day</CardTitle>
               <Rating labelledBy="rating" value={day?.rating} onChange={(rating) => act.setDay(date, { rating })} />
             </Card>
+            {isToday ? <LookBack today={today} /> : null}
             {isToday ? null : <Button size="lg" onClick={() => { setEditing(false); window.scrollTo(0, 0); }}>Done</Button>}
           </div>
         </div>

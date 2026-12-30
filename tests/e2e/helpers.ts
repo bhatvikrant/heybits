@@ -1,4 +1,8 @@
 import { expect, type Page } from "@playwright/test";
+import { ConvexHttpClient } from "convex/browser";
+import { readFileSync } from "node:fs";
+import { api } from "../../convex/_generated/api";
+import type { Table } from "../../shared/model";
 
 /** A photo big enough to need shrinking, drawn in the page. */
 export async function bigPhoto(page: Page, hue = 30): Promise<Buffer> {
@@ -61,4 +65,17 @@ export async function cable(page: Page) {
     await page.context().setOffline(down);
     if (down) { for (const ws of open) await ws.close(); open.clear(); }
   };
+}
+
+/** Puts history straight into an account on the local backend: weeks of it by hand would take minutes. */
+export async function history(email: string, ops: { table: string; key: string; patch: Record<string, unknown> }[]) {
+  const url = readFileSync(".env.local", "utf8").match(/^VITE_CONVEX_URL=(.+)$/m)![1].trim();
+  if (!url.startsWith("http://127.0.0.1")) throw new Error("local only");
+  const client = new ConvexHttpClient(url);
+  const { tokens } = await client.action(api.auth.signIn, { provider: "password", params: { email, password: "e2e-password-1", flow: "signIn" } });
+  client.setAuth(tokens!.token);
+  const at = Date.now() - 1000;
+  const sent = await client.mutation(api.sync.apply, { ops: ops.map((o, i) => ({ id: `h${at}-${i}`, at, ...o, table: o.table as Table })) });
+  const wrong = sent.find((s) => s.error);
+  if (wrong) throw new Error(wrong.error!);
 }

@@ -10,11 +10,15 @@ import { isStopped, reschedule, scheduleOn, streak } from "@shared/rules";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { daysText } from "@/components/day/DayPicker";
 import { EditHabit } from "@/components/day/EditDialogs";
+import { AREA_LABEL } from "@/components/day/Fields";
+import { ExportCard } from "@/components/more/Export";
+import { Reminder } from "@/components/more/Reminder";
 import { QuoteKinds } from "@/components/quote/QuoteKinds";
 import { Card, CardTitle, Page } from "@/components/shell/Page";
 import { Button } from "@/components/ui/button";
 import { habitIcon } from "@/lib/icons";
 import { useInstall } from "@/lib/install";
+import { leavePush } from "@/lib/push";
 import { applyTheme, storedTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { when } from "@/lib/when";
@@ -38,7 +42,9 @@ export default function MorePage() {
       <div className="grid gap-3">
         <Habits />
         <Preferences />
+        <Reminder />
         <QuoteCard />
+        <ExportCard />
         <Account />
         <p className="px-1 text-sm text-muted-foreground"><Link to="/privacy" className="inline-flex min-h-11 items-center underline decoration-from-font underline-offset-4 hover:text-foreground">Privacy</Link><span className="ml-3">Version {import.meta.env.VITE_APP_VERSION}</span></p>
       </div>
@@ -75,7 +81,7 @@ function Habits() {
             const { longest } = streak(h, data.ticks, today);
             return (
               <li key={h.key} className="flex items-center gap-2 py-2">
-                {name(h, [daysText(scheduleOn(h, today)?.days ?? []), longest > 1 ? `best run ${longest} days` : null].filter(Boolean).join(", "), when(h.time, h.cue))}
+                {name(h, [daysText(scheduleOn(h, today)?.days ?? []), h.area ? AREA_LABEL[h.area] : null, longest > 1 ? `best run ${longest} days` : null].filter(Boolean).join(", "), when(h.time, h.cue))}
                 <Button variant="ghost" size="lg" className="px-3 text-sm" aria-label={`Edit ${h.name}`} onClick={() => setEditing(h)}>Edit</Button>
                 <Button variant="ghost" size="lg" className="-mr-3 px-3 text-sm text-muted-foreground" aria-label={`Stop ${h.name}`}
                   onClick={() => { act.stopHabit(h, today); toast(`${h.name} stopped`, { duration: 6000, action: { label: "Undo", onClick: () => act.setSchedules(h, h.schedules) } }); }}>Stop</Button>
@@ -161,6 +167,9 @@ function Account() {
   const leave = async () => {
     if (pending && !(await confirm({ title: "Sign out and lose unsaved changes?", description: "Some of what you entered has not been sent yet. Signing out clears this device, and it would be gone.", action: "Sign out anyway" }))) return;
     setBusy(true);
+    // whoever uses this browser next should not get your reminder
+    const was = await leavePush().catch(() => null);
+    if (was) await Promise.race([convex.mutation(api.reminder.removeDevice, { endpoint: was }).catch(() => {}), new Promise((r) => setTimeout(r, 2000))]);
     await signOut();
     await store.forget();
   };
@@ -174,6 +183,7 @@ function Account() {
       setBusy(false);
       return;
     }
+    await leavePush().catch(() => null);
     await signOut().catch(() => {});
     await store.forget();
   };

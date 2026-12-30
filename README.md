@@ -21,6 +21,14 @@ Google sign-in needs `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` set on the Convex
 
 The daily quote asks Claude (Haiku 5.5) when `ANTHROPIC_API_KEY` is set on the Convex deployment. Without it, quotes come from the checked list in `shared/quotes.ts`.
 
+The evening reminder needs a key pair to sign notifications with. While `dev:all` is running:
+
+```bash
+npm run push:setup
+```
+
+Without the pair, More does not offer the reminder. `npm run push:setup -- --prod` makes one for the live site. It never replaces a pair, because browsers that agreed to the old one would stop getting reminders.
+
 ## Test
 
 ```bash
@@ -36,7 +44,10 @@ npm run quotes:check
 - `shared/` has the rules both sides use: dates, when a day ends, streaks, what is due.
 - `convex/` is the backend. Every function checks who is signed in and touches only their rows.
 - `src/store/` keeps a copy of the data in the browser and queues changes until they can be sent.
-- `src/components/day/` is the Today screen and the day card, `review/` the week, month and year, `quote/` the daily quote. `src/pages/Plan.tsx` is the week planner.
+- `src/components/day/` is the Today screen and the day card, `review/` the week, month and year, `goals/` the goals, `more/` the reminder and export, `quote/` the daily quote. `src/pages/Plan.tsx` is the week planner.
+- `shared/review.ts` works out the month, the year in review and what counts for a goal. Nothing it returns is stored.
+- `convex/reminder.ts` books each evening's run and decides whether to send. `convex/push.ts` sends it. `public/push.js` shows it on the device.
+- `src/lib/export.ts` makes the export in the browser, from the copy already there plus the photos.
 - `shared/quoteAi.ts` holds what Claude is asked for the quote and the checks on its answer. A line Claude writes never carries a name.
 
 ## How days work
@@ -56,6 +67,6 @@ Live at https://heybits.vikrantbhat.com. Every push to `main` builds on Vercel (
 https://patient-minnow-734.convex.site/api/auth/callback/google
 ```
 
-Its ID and secret go on the deployment as `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`.
+Its ID and secret go on the deployment as `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`. The reminder's `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` come from `npm run push:setup -- --prod`.
 
 `vercel.json` holds the security headers. Its Content-Security-Policy names the inline script in `index.html` by hash; `tests/unit/csp.test.ts` prints the new one when that script changes.

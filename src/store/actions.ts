@@ -1,6 +1,6 @@
 /** Everything a person can do, as changes to documents (shared/model.ts). */
 import { addDays } from "@shared/dates";
-import { SETTINGS_KEY, op, tickKey, weekKey, type Habit, type Op, type Patch, type Schedule, type Task, type Tick } from "@shared/model";
+import { SETTINGS_KEY, op, tickKey, monthKey, weekKey, type Area, type Goal, type Habit, type Milestone, type Op, type Patch, type Schedule, type Task, type Tick } from "@shared/model";
 import { movedKey, replan, reschedule } from "@shared/rules";
 import { guessIcon } from "@/lib/icons";
 import { newKey, type Store } from "./store";
@@ -30,8 +30,8 @@ export function actions(store: Store) {
       store.dispatch(...items.map((h, i) => op("habits", newKey(), { name: h.name.trim(), icon: h.icon ?? guessIcon(h.name), order: first + i, schedules: [{ from, days: [...days].sort((a, b) => a - b) }], ...(h.cue?.trim() ? { cue: h.cue.trim() } : {}) })));
     },
     /** Everything but the days changes everywhere; the days change from `today` on. */
-    editHabit(h: Habit, change: { name: string; icon: string; days: number[]; cue: string; time: string }, today: string) {
-      store.dispatch(op("habits", h.key, { name: change.name.trim(), icon: change.icon, cue: change.cue.trim() || null, time: change.time || null, schedules: reschedule(h.schedules, today, change.days) }));
+    editHabit(h: Habit, change: { name: string; icon: string; days: number[]; cue: string; time: string; area: Area | null }, today: string) {
+      store.dispatch(op("habits", h.key, { name: change.name.trim(), icon: change.icon, cue: change.cue.trim() || null, time: change.time || null, area: change.area, schedules: reschedule(h.schedules, today, change.days) }));
     },
     stopHabit(h: Habit, today: string) { store.dispatch(op("habits", h.key, { schedules: reschedule(h.schedules, today, []) })); },
     setSchedules(h: Habit, schedules: Schedule[]) { store.dispatch(op("habits", h.key, { schedules })); },
@@ -70,6 +70,16 @@ export function actions(store: Store) {
     setDay(date: string, patch: Patch<"days">) { store.dispatch(op("days", date, patch)); },
     setSettings(patch: Patch<"settings">) { store.dispatch(op("settings", SETTINGS_KEY, patch)); },
     reflect(monday: string, patch: Patch<"reflections">) { store.dispatch(op("reflections", weekKey(monday), patch)); },
+    reflectMonth(month: string, patch: Patch<"reflections">) { store.dispatch(op("reflections", monthKey(month), patch)); },
+
+    saveGoal(goal: Goal | null, change: { name: string; milestones: Milestone[]; area: Area | null; month: string | null }) {
+      store.dispatch(goal ? op("goals", goal.key, change)
+        : op("goals", newKey(), { name: change.name, milestones: change.milestones, order: nextOrder(data().goals.values()), ...(change.area ? { area: change.area } : {}), ...(change.month ? { month: change.month } : {}) }));
+    },
+    tickMilestone(goal: Goal, id: string, date: string | null) {
+      store.dispatch(op("goals", goal.key, { milestones: goal.milestones.map((m) => (m.id === id ? { id: m.id, text: m.text, ...(date ? { done: date } : {}) } : m)) }));
+    },
+    deleteGoal(goal: Goal, deleted: boolean) { store.dispatch(op("goals", goal.key, { deleted: deleted || null })); },
     tomorrow: (today: string) => addDays(today, 1),
   };
 }

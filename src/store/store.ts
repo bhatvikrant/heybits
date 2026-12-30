@@ -35,7 +35,7 @@ export type State = {
   memoryOnly: boolean;
 };
 
-const empty = (): Data => ({ habits: new Map(), ticks: new Map(), tasks: new Map(), days: new Map(), settings: new Map(), reflections: new Map(), quotes: new Map() });
+const empty = (): Data => ({ habits: new Map(), ticks: new Map(), tasks: new Map(), days: new Map(), settings: new Map(), reflections: new Map(), quotes: new Map(), goals: new Map() });
 const uuid = () => crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 export const newKey = uuid;
 
@@ -266,6 +266,11 @@ export class Store {
     if (blob && generation === this.generation) await this.local.putPhoto(key, blob, false).catch(() => {});
     return blob;
   }
+  /** The same, without keeping what is fetched: an export would push the recent ones off the device. */
+  photoOnly = async (key: string): Promise<Blob | null> => {
+    const here = await this.local.getPhoto(key).catch(() => undefined);
+    return here?.blob ?? (this.online ? this.remote.download(key) : null);
+  };
   private async sendPhotos() {
     if (this.uploading || !this.photosPending.size) return;
     this.uploading = true;

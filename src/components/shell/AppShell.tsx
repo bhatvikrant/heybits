@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
 import { applyTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
+import { ReminderZone } from "@/components/more/Reminder";
 import { useAppState, useSettings } from "@/store/context";
 import { FullPageLoader } from "./Gate";
 import { Logo } from "./Logo";
@@ -13,8 +14,8 @@ const tabs = [
   { to: "/review", icon: ChartNoAxesColumn, label: "Review" },
   { to: "/more", icon: Settings2, label: "More" },
 ];
-/** The tab a screen is reached from: a past day belongs to Review. */
-const isActive = (pathname: string, to: string) => (to === "/" ? pathname === "/" : pathname.startsWith(to) || (to === "/review" && pathname.startsWith("/day")));
+/** The tab a screen is reached from: a past day and the year in review belong to Review. */
+const isActive = (pathname: string, to: string) => (to === "/" ? pathname === "/" : pathname.startsWith(to) || (to === "/review" && /^\/(day|year)\//.test(pathname)));
 
 export default function AppShell() {
   const { pathname } = useLocation();
@@ -54,6 +55,7 @@ export default function AppShell() {
           })}
         </div>
       </nav>
+      <ReminderZone />
       <ScrollRestoration />
     </div>
   );

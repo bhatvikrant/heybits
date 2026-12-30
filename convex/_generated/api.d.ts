@@ -13,7 +13,9 @@ import type * as auth from "../auth.js";
 import type * as http from "../http.js";
 import type * as lib_access from "../lib/access.js";
 import type * as photos from "../photos.js";
+import type * as push from "../push.js";
 import type * as quotes from "../quotes.js";
+import type * as reminder from "../reminder.js";
 import type * as sync from "../sync.js";
 
 import type {
@@ -28,7 +30,9 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   "lib/access": typeof lib_access;
   photos: typeof photos;
+  push: typeof push;
   quotes: typeof quotes;
+  reminder: typeof reminder;
   sync: typeof sync;
 }>;
 

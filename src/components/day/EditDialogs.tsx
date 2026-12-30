@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { EVERY_DAY } from "@/store/actions";
 import { useActions } from "@/store/context";
 import { DayPicker } from "./DayPicker";
-import { CueField, TimeField, field } from "./Fields";
+import { AreaField, CueField, TimeField, field } from "./Fields";
 
 export function EditHabit({ habit, today, onClose }: { habit: Habit | null; today: string; onClose: () => void }) {
   return (
@@ -24,10 +24,11 @@ function HabitForm({ habit, today, onClose }: { habit: Habit; today: string; onC
   const [days, setDays] = useState(() => scheduleOn(habit, today)?.days ?? EVERY_DAY);
   const [cue, setCue] = useState(habit.cue ?? "");
   const [time, setTime] = useState(habit.time ?? "");
+  const [area, setArea] = useState(habit.area ?? null);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !days.length) return;
-    act.editHabit(habit, { name, icon, days, cue, time }, today);
+    act.editHabit(habit, { name, icon, days, cue, time, area }, today);
     onClose();
   };
   return (
@@ -40,6 +41,7 @@ function HabitForm({ habit, today, onClose }: { habit: Habit; today: string; onC
         <p className="mt-1.5 text-sm text-muted-foreground">{days.length ? "New days count from today. Earlier days stay as they were." : "Pick at least one day."}</p>
       </div>
       <TimeField value={time} onChange={setTime} />
+      <AreaField value={area} onChange={setArea} hint="Optional. The month review adds up each area, past days too." />
       <div>
         <div className="mb-1.5 text-sm font-medium">Icon</div>
         <div role="group" aria-label="Icon" className="grid grid-cols-6 gap-1 sm:grid-cols-8">

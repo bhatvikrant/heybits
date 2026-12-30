@@ -5,12 +5,13 @@ import { Logo } from "@/components/shell/Logo";
 const sections: { title: string; body: string[] }[] = [
   { title: "What HeyBits keeps", body: [
     "Your name, email address and profile picture, which Google sends when you sign in.",
-    "What you enter: habits, tasks, moods, ratings, learnings, notes, photos and your weekly reflections.",
+    "What you enter: habits, tasks, moods, ratings, learnings, notes, photos, goals and your weekly and monthly reflections.",
     "Your settings, including the kinds of quote you like, and the quotes you’ve been shown.",
   ] },
   { title: "Who else handles it", body: [
     "Convex stores it and runs the server. Vercel serves the app. Google signs you in.",
     "Claude, made by Anthropic, picks or writes your daily quote. It gets the kinds you chose, anything you typed about quotes, and the quotes you had lately. It never gets your name, days, habits or photos.",
+    "If you turn on the evening reminder, HeyBits also keeps its time, your time zone and an address for each browser it goes to. The notification travels through that browser’s own service, run by Google, Apple, Mozilla or Microsoft. It says nothing about your day.",
     "Nobody else is sent anything. There are no ads and no visitor tracking.",
     "Other people using HeyBits cannot open your days or photos. The person who runs it has access to the database, as with any hosted app.",
   ] },
@@ -21,8 +22,9 @@ const sections: { title: string; body: string[] }[] = [
   { title: "On your device", body: [
     "A copy of your days stays in this browser so the app opens with no signal. Signing out clears it.",
   ] },
-  { title: "Deleting it", body: [
-    "More has a Delete account button. It removes everything listed here from HeyBits.",
+  { title: "Taking it with you, or deleting it", body: [
+    "More has an Export button that saves everything you’ve entered, photos included.",
+    "More also has a Delete account button. It removes everything listed here from HeyBits.",
   ] },
 ];
 

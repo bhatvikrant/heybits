@@ -141,6 +141,7 @@ html.no-transitions *, html.no-transitions *::before, html.no-transitions *::aft
 .pick-pop { transition: transform 150ms ease-out; }
 [aria-pressed="true"] > .pick-pop { transform: scale(1.12); transition: transform 420ms var(--ease-spring); }
 
+.switch-knob { transition: transform 180ms var(--ease-swift); }
 .bar-fill { transition: transform 500ms var(--ease-swift); }
 
 /* Dialogs: a sheet from the bottom on a phone, a small window on anything wider. */
@@ -163,6 +164,7 @@ html.no-transitions *, html.no-transitions *::before, html.no-transitions *::aft
   .tick-disc, [aria-checked="true"] .tick-disc { transform: none; transition: opacity 120ms ease-out; }
   .tick-mark, [aria-checked="true"] .tick-mark { stroke-dashoffset: 0; transition: none; }
   .pick-pop, [aria-pressed="true"] > .pick-pop { transform: none; transition: none; }
+  .switch-knob { transition: none; }
   .bar-fill { transition: none; }
   .sheet[data-state="open"] { animation: fade-in 150ms ease-out; }
   .sheet[data-state="closed"] { animation: fade-out 120ms ease-out forwards; }
@@ -187,3 +189,8 @@ html.no-transitions *, html.no-transitions *::before, html.no-transitions *::aft
   .year-month { grid-column: 1; grid-row: var(--m); align-self: center; text-align: start; }
   .year-day { grid-column: var(--d); grid-row: 1; text-align: center; }
 }
+
+/* The year in review: swiped sideways, with its own buttons below in place of a scrollbar. */
+.deck { scrollbar-width: none; }
+.deck::-webkit-scrollbar { display: none; }
+.deck:focus-visible > li { box-shadow: var(--shadow-card), 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent); }

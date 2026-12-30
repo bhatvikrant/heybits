@@ -90,5 +90,7 @@ export const hasReflection = (r: Reflection | undefined): boolean => !!(r?.best 
 
 /** Sunday from five in the afternoon until the day ends is when the app suggests looking back. */
 export const REFLECT_FROM = 17;
-export const timeToReflect = (today: string, now: Date): boolean =>
-  weekday(today) === 6 && (now.getHours() >= REFLECT_FROM || daysBetween(today, `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`) === 1);
+export const timeToReflect = (today: string, now: Date): boolean => weekday(today) === 6 && isEvening(today, now);
+/** From five in the afternoon until the day ends. */
+export const isEvening = (today: string, now: Date): boolean =>
+  (now.getHours() >= REFLECT_FROM || daysBetween(today, `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`) === 1);

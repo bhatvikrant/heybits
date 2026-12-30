@@ -10,6 +10,7 @@ import Privacy from "@/pages/Privacy";
 import PlanPage from "@/pages/Plan";
 import ReviewPage from "@/pages/Review";
 import TodayPage from "@/pages/Today";
+import YearReviewPage from "@/pages/YearReview";
 
 /** Signed out, "/" is the landing page and everything else leads to it. Signed in, the app. */
 function Root() {
@@ -44,6 +45,7 @@ export const router = createBrowserRouter([
         { path: "/day/:date", element: <DayPage /> },
         { path: "/plan", element: <PlanPage /> },
         { path: "/review", element: <ReviewPage /> },
+        { path: "/year/:year", element: <YearReviewPage /> },
         { path: "/more", element: <MorePage /> },
         { path: "*", element: <NotFound /> },
       ],

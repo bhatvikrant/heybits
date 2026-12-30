@@ -1,7 +1,8 @@
 import { useSearchParams } from "react-router";
+import { Goals } from "@/components/goals/Goals";
 import { MonthView } from "@/components/review/MonthView";
 import { WeekView } from "@/components/review/WeekView";
-import { YearView } from "@/components/review/YearView";
+import { YearStory, YearView } from "@/components/review/YearView";
 import { Page } from "@/components/shell/Page";
 import { cn } from "@/lib/utils";
 
@@ -10,7 +11,7 @@ export default function ReviewPage() {
   const [params, setParams] = useSearchParams();
   const view = params.has("year") ? "year" : params.has("month") ? "month" : "week";
   return (
-    <Page title="Review" wide={view === "year"}
+    <Page title="Review" wide={view !== "week"}
       right={
         <div role="group" aria-label="Show" className="flex shrink-0 rounded-xl bg-secondary p-1">
           {[{ on: view === "week", label: "Week", to: {} }, { on: view === "month", label: "Month", to: { month: "now" } }, { on: view === "year", label: "Year", to: { year: "now" } }].map((t) => (
@@ -21,7 +22,7 @@ export default function ReviewPage() {
           ))}
         </div>
       }>
-      {view === "year" ? <YearView /> : view === "month" ? <MonthView /> : <WeekView />}
+      {view === "year" ? <div className="grid gap-3 lg:gap-4"><YearStory /><Goals /><YearView /></div> : view === "month" ? <MonthView /> : <WeekView />}
     </Page>
   );
 }
