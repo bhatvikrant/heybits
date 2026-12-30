@@ -19,7 +19,7 @@ const SETTLE_MS = 600;
 
 function Tile({ label, title, note, action, swap }: { /** Fades the words in when it changes. */ swap?: string; label: string; title: ReactNode; note?: ReactNode; action?: ReactNode }) {
   return (
-    <li className="flex min-w-0 flex-col rounded-2xl bg-card p-3.5 shadow-card max-lg:first:nth-last-[odd]:col-span-2">
+    <li className="flex min-w-0 flex-col rounded-2xl bg-card p-3.5 shadow-card first:nth-last-[odd]:col-span-2">
       <h3 className="text-sm text-muted-foreground">{label}</h3>
       <div key={swap} className="appear mt-0.5 mb-3">
         <p className="line-clamp-3 leading-snug font-semibold wrap-anywhere">{title}</p>
@@ -31,7 +31,7 @@ function Tile({ label, title, note, action, swap }: { /** Fades the words in whe
 }
 const act = "h-11 w-full px-2 pointer-fine:h-9";
 
-/** What is worth knowing or doing now, at the top of Today. A tile with nothing to say is left out. */
+/** What is worth knowing or doing now, under the list on Today. A tile with nothing to say is left out. */
 export function Tiles({ today }: { today: string }) {
   const { data } = useAppState();
   const actions = useActions();
@@ -65,9 +65,9 @@ export function Tiles({ today }: { today: string }) {
   const { next, streak, week, goal } = t;
   if (!data.habits.size && !data.tasks.size && !goal) return null;
   return (
-    <section aria-labelledby="glance" className="mb-3 lg:mb-4">
+    <section aria-labelledby="glance" className="min-w-0">
       <h2 id="glance" className="sr-only">At a glance</h2>
-      <ul ref={list} className="grid grid-cols-2 gap-3 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none lg:gap-4">
+      <ul ref={list} className="grid grid-cols-2 gap-3 lg:gap-4">
         {next ? (
           <Tile swap={next.key} label="Next up" title={next.name} note={when(next.time, next.cue)}
             action={<Button variant="secondary" className={act} aria-label={`Done: ${next.name}`} onClick={() => { if (!settled()) return; if (next.habit) tick(next.habit, "done"); else doTask(next.task); }}><Check aria-hidden />Done</Button>} />

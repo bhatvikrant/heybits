@@ -31,7 +31,7 @@ export function DayView({ date, today }: { date: string; today: string }) {
     <Page wide title={isToday ? "Today" : date === addDays(today, -1) ? "Yesterday" : dayName(date)}
       sub={isToday || date === addDays(today, -1) ? `${dayName(date)}, ${dayMonth(date)}` : `${dayMonth(date)}${yearShown ? ` ${date.slice(0, 4)}` : ""}`}
       right={<DayNav date={date} today={today} />}>
-      {isToday ? <><DailyQuote today={today} /><OneThing today={today} /><ReflectInvite today={today} /><Tiles today={today} /></> : null}
+      {isToday ? <><DailyQuote today={today} /><OneThing today={today} /><ReflectInvite today={today} /></> : null}
       {card ? (
         <div className="mx-auto mb-3 w-full max-w-xl lg:mb-4">
           <DayCard date={date} day={day} />
@@ -46,6 +46,7 @@ export function DayView({ date, today }: { date: string; today: string }) {
               <MoodPicker labelledBy="mood" value={day?.mood} onChange={(mood) => act.setDay(date, { mood })} />
             </Card>
             <DayList date={date} today={today} />
+            {isToday ? <Tiles today={today} /> : null}
           </div>
           <div className="grid min-w-0 gap-3 lg:gap-4">
             <Capture date={date} day={day} isToday={isToday} />

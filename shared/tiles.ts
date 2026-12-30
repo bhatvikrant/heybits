@@ -1,4 +1,4 @@
-/** What the tiles at the top of Today say. Each is null when there is nothing worth a tile. */
+/** What the tiles on Today say. Each is null when there is nothing worth a tile. */
 import { DAY_START, addDays, timeOrder } from "./dates.ts";
 import type { Goal, Habit, Milestone, Task } from "./model.ts";
 import { STREAK_SHOWN_FROM, dayItems, isScheduled, stateOn, streak, type Unit } from "./rules.ts";
