@@ -1,0 +1,112 @@
+/**
+ * What HeyBits stores, and the one way anything changes: a patch to a document. The same code runs on
+ * the device (the moment you tap) and on the server (when the change arrives), so both always agree.
+ *
+ * Every document has a key the device makes itself, so nothing waits for the server to hand out an id.
+ * Each field remembers when it was last set (`stamps`), and the later one wins: a phone that was
+ * offline all day cannot undo something changed on the laptop since.
+ */
+import { isDate } from "./dates.ts";
+
+export const TABLES = ["habits", "ticks", "tasks", "days", "settings"] as const;
+export type Table = (typeof TABLES)[number];
+
+export const MOODS = ["great", "good", "okay", "low", "bad"] as const;
+export type Mood = (typeof MOODS)[number];
+export const MAX_LEARNINGS = 3;
+
+type Base = { key: string; stamps: Record<string, number>; rev?: number };
+/** Which weekdays a habit is due, from a day on. An empty list means stopped. */
+export type Schedule = { from: string; days: number[] };
+export type Habit = Base & { name: string; icon: string; schedules: Schedule[]; order: number };
+export type Tick = Base & { habit: string; date: string; state: "done" | "skipped" | "none" };
+export type Task = Base & {
+  title: string; date: string; order: number; done: boolean;
+  /** The day it was moved to; a copy is due there. It stays here as not done. */
+  movedTo?: string;
+  /** "Leave it" was chosen: not offered again. */
+  dismissed?: boolean;
+  deleted?: boolean;
+};
+export type Learning = { text: string; star?: boolean };
+export type Day = Base & {
+  mood?: Mood; rating?: number; learnings?: Learning[]; note?: string; noteStar?: boolean;
+  /** The photo's own key (convex/photos.ts). */
+  photo?: string; photoStar?: boolean;
+};
+export type Settings = Base & { dayStart?: number; theme?: "system" | "light" | "dark"; onboarded?: boolean };
+
+export type DocOf = { habits: Habit; ticks: Tick; tasks: Task; days: Day; settings: Settings };
+export type AnyDoc = DocOf[Table];
+/** Fields to set; null takes a field away. */
+export type Patch<T extends Table = Table> = { [K in Exclude<keyof DocOf[T], keyof Base>]?: DocOf[T][K] | null };
+export type Op = { id: string; table: Table; key: string; patch: Record<string, unknown>; at: number };
+export const op = <T extends Table>(table: T, key: string, patch: Patch<T>): Pick<Op, "table" | "key" | "patch"> => ({ table, key, patch: patch as Record<string, unknown> });
+
+export const tickKey = (habit: string, date: string) => `${habit}:${date}`;
+export const SETTINGS_KEY = "settings";
+
+/* ---- what each field may hold ---- */
+type Check = (v: unknown) => boolean;
+const text = (max: number, min = 1): Check => (v) => typeof v === "string" && v.length <= max && v.trim().length >= min;
+const bool: Check = (v) => typeof v === "boolean";
+const int = (min: number, max: number): Check => (v) => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
+const num: Check = (v) => typeof v === "number" && Number.isFinite(v);
+const oneOf = (...xs: string[]): Check => (v) => typeof v === "string" && xs.includes(v);
+const onlyKeys = (o: object, keys: string[]) => Object.keys(o).every((k) => keys.includes(k));
+export const isKey: Check = (v) => typeof v === "string" && /^[\w:~-]{1,80}$/.test(v);
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+const schedules: Check = (v) =>
+  Array.isArray(v) && v.length >= 1 && v.length <= 500 &&
+  v.every((s, i) => isObject(s) && onlyKeys(s, ["from", "days"]) && isDate(s.from) && Array.isArray(s.days) && s.days.length <= 7 &&
+    s.days.every(int(0, 6)) && new Set(s.days).size === s.days.length && (i === 0 || (v[i - 1] as Schedule).from < (s.from as string)));
+const learnings: Check = (v) =>
+  Array.isArray(v) && v.length <= MAX_LEARNINGS && v.every((l) => isObject(l) && onlyKeys(l, ["text", "star"]) && text(500)(l.text) && (l.star === undefined || bool(l.star)));
+
+type Fields = Record<string, { check: Check; required?: boolean }>;
+const req = (check: Check) => ({ check, required: true });
+const opt = (check: Check) => ({ check });
+const FIELDS: Record<Table, Fields> = {
+  habits: { name: req(text(80)), icon: req(text(30)), schedules: req(schedules), order: req(num) },
+  ticks: { habit: req(isKey), date: req(isDate), state: req(oneOf("done", "skipped", "none")) },
+  tasks: { title: req(text(200)), date: req(isDate), order: req(num), done: req(bool), movedTo: opt(isDate), dismissed: opt(bool), deleted: opt(bool) },
+  days: { mood: opt(oneOf(...MOODS)), rating: opt(int(1, 10)), learnings: opt(learnings), note: opt(text(10_000)), noteStar: opt(bool), photo: opt(isKey), photoStar: opt(bool) },
+  settings: { dayStart: opt(int(0, 6)), theme: opt(oneOf("system", "light", "dark")), onboarded: opt(bool) },
+};
+
+/** Why a change cannot be made, or null. */
+export function problem(o: Pick<Op, "table" | "key" | "patch">, existing: AnyDoc | undefined): string | null {
+  const fields = Object.hasOwn(FIELDS, o.table) ? FIELDS[o.table] : undefined;
+  if (!fields) return "Unknown kind of change";
+  if (!isKey(o.key) || (o.table === "days" && !isDate(o.key)) || (o.table === "settings" && o.key !== SETTINGS_KEY)) return "Unknown item";
+  if (!isObject(o.patch)) return "Nothing to change";
+  for (const [k, v] of Object.entries(o.patch)) {
+    const f = Object.hasOwn(fields, k) ? fields[k] : undefined;
+    if (!f) return `Unknown field ${k}`;
+    if (v === null ? f.required : !f.check(v)) return `That ${k} cannot be saved`;
+  }
+  if (!existing && Object.entries(fields).some(([k, f]) => f.required && o.patch[k] === undefined)) return "That item no longer exists";
+  if (o.table === "ticks") {
+    const t = { ...existing, ...o.patch } as Tick;
+    if (o.key !== tickKey(t.habit, t.date)) return "Unknown item";
+  }
+  return null;
+}
+
+/** The document after a change. Returns the same object when every field in it was set later than this. */
+export function applyPatch(existing: AnyDoc | undefined, o: Pick<Op, "key" | "patch" | "at">): AnyDoc {
+  const next: Record<string, unknown> = { ...existing, key: o.key };
+  const stamps = { ...existing?.stamps };
+  let changed = !existing;
+  for (const [k, v] of Object.entries(o.patch)) {
+    if ((stamps[k] ?? 0) > o.at) continue;
+    stamps[k] = o.at;
+    if (v === null) delete next[k];
+    else next[k] = v;
+    changed = true;
+  }
+  if (!changed) return existing!;
+  next.stamps = stamps;
+  return next as AnyDoc;
+}

@@ -1,0 +1,64 @@
+import { expect, type Page } from "@playwright/test";
+
+/** A photo big enough to need shrinking, drawn in the page. */
+export async function bigPhoto(page: Page, hue = 30): Promise<Buffer> {
+  const b64 = await page.evaluate(async (h) => {
+    const c = new OffscreenCanvas(3000, 2250);
+    const x = c.getContext("2d")!;
+    const g = x.createLinearGradient(0, 0, 0, 2250);
+    g.addColorStop(0, `hsl(${h + 180} 60% 75%)`); g.addColorStop(0.6, `hsl(${h} 80% 75%)`); g.addColorStop(0.61, `hsl(${h + 90} 35% 35%)`); g.addColorStop(1, `hsl(${h + 90} 40% 20%)`);
+    x.fillStyle = g; x.fillRect(0, 0, 3000, 2250);
+    x.fillStyle = `hsl(${h + 10} 95% 65%)`; x.beginPath(); x.arc(2100, 900, 260, 0, 7); x.fill();
+    const bytes = new Uint8Array(await (await c.convertToBlob({ type: "image/jpeg", quality: 0.9 })).arrayBuffer());
+    let s = ""; for (const b of bytes) s += String.fromCharCode(b);
+    return btoa(s);
+  }, hue);
+  return Buffer.from(b64, "base64");
+}
+
+/** Signs in through the test-only provider (convex/auth.ts), which exists only on a local deployment. */
+export async function signIn(page: Page, email: string, flow: "signUp" | "signIn") {
+  await page.goto("/");
+  await page.waitForFunction(() => typeof window.__e2eSignIn === "function");
+  await page.evaluate(([e, f]) => window.__e2eSignIn!({ email: e, password: "e2e-password-1", flow: f, name: "E2E Person" }), [email, flow]);
+}
+export const newEmail = () => `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}@heybits.test`;
+
+export async function signUp(page: Page, habits: string[] = ["Exercise", "Read"]): Promise<string> {
+  const email = newEmail();
+  await signIn(page, email, "signUp");
+  await expect(page.getByRole("heading", { name: "What do you want to keep up?" })).toBeVisible();
+  for (const h of habits) await page.getByRole("button", { name: h, exact: true }).click();
+  await page.getByRole("button", { name: habits.length ? `Start with ${habits.length}` : "Skip for now" }).click();
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
+  return email;
+}
+
+/** Changes and photos the device has not sent yet. */
+export const waiting = (page: Page) => page.evaluate(() => new Promise<number>((resolve) => {
+  const open = indexedDB.open("heybits");
+  open.onsuccess = () => {
+    const tx = open.result.transaction(["ops", "meta"], "readonly");
+    const ops = tx.objectStore("ops").count();
+    const photos = tx.objectStore("meta").get("pendingPhotos");
+    tx.oncomplete = () => { open.result.close(); resolve(ops.result + ((photos.result as string[] | undefined)?.length ?? 0)); };
+  };
+  open.onerror = () => resolve(-1);
+}));
+export const synced = (page: Page) => expect.poll(() => waiting(page)).toBe(0);
+
+/** A connection that can really be cut: setOffline alone leaves an open WebSocket working. Call before the page loads. */
+export async function cable(page: Page) {
+  let cut = false;
+  const open = new Set<{ close: () => Promise<void> }>();
+  await page.routeWebSocket(/\/api\/.*sync/, (ws) => {
+    if (cut) { void ws.close(); return; }
+    ws.connectToServer();
+    open.add(ws);
+  });
+  return async (down: boolean) => {
+    cut = down;
+    await page.context().setOffline(down);
+    if (down) { for (const ws of open) await ws.close(); open.clear(); }
+  };
+}

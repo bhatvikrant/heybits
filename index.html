@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#f7f7f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)" />
+    <!-- Dark mode is a class on <html> (src/lib/theme.ts keeps it in step with the user's setting). Set it
+         here, before the first paint, so a dark-mode device never flashes the light theme while the app
+         loads. vercel.json's Content-Security-Policy names this script by its hash: tests/unit/csp.test.ts
+         fails, and prints the new hash, when it is edited. -->
+    <script>try{var t=localStorage.getItem("heybits:theme");if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
+    <!-- Open the connection to the Convex deployment while the bundle is still downloading. -->
+    <link rel="preconnect" href="%VITE_CONVEX_URL%" />
+    <!-- Installed on a phone: full screen, our own title. -->
+    <meta name="application-name" content="HeyBits" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="HeyBits" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="description" content="HeyBits: tick your habits, keep a photo and a few lines, and rate the day. Two short visits a day." />
+    <title>HeyBits</title>
+    <!-- Boot screen: the same pulsing logo as FullPageLoader, drawn from this file alone so a slow
+         connection shows the app (in the right theme) while the bundle downloads, instead of a blank
+         page. React replaces it on its first render. -->
+    <style>
+      html { background: #f7f7f7; color: #0a0a0a; }
+      html.dark { background: #0d0d0d; color: #fafafa; }
+      .boot { display: flex; min-height: 100vh; min-height: 100dvh; align-items: center; justify-content: center; }
+      .boot-mark { display: inline-flex; align-items: center; gap: 10px; animation: boot-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; font: 600 17px/1.5 "Geist Variable", system-ui, -apple-system, sans-serif; letter-spacing: -0.025em; }
+      .boot-mark { --tile: #171717; --bit: #fafafa; --tick: #35c57c; }
+      html.dark .boot-mark { --tile: #fafafa; --bit: #171717; --tick: #0a7d45; }
+      @keyframes boot-pulse { 50% { opacity: 0.5; } }
+      @media (prefers-reduced-motion: reduce) { .boot-mark { animation: none; } }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="boot" aria-busy="true" aria-label="Loading HeyBits">
+        <span class="boot-mark">
+          <svg width="32" height="32" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="var(--tile)" /><path fill="var(--bit)" d="M144 112h72a32 32 0 0 1 32 32v72a32 32 0 0 1-32 32h-72a32 32 0 0 1-32-32v-72a32 32 0 0 1 32-32zM296 112h72a32 32 0 0 1 32 32v72a32 32 0 0 1-32 32h-72a32 32 0 0 1-32-32v-72a32 32 0 0 1 32-32zM144 264h72a32 32 0 0 1 32 32v72a32 32 0 0 1-32 32h-72a32 32 0 0 1-32-32v-72a32 32 0 0 1 32-32z" /><path fill="none" stroke="var(--tick)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round" d="m282 338 40 40 76-88" /></svg>
+          HeyBits
+        </span>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
