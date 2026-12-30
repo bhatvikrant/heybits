@@ -6,7 +6,7 @@
  * Each field remembers when it was last set (`stamps`), and the later one wins: a phone that was
  * offline all day cannot undo something changed on the laptop since.
  */
-import { isDate, weekday } from "./dates.ts";
+import { isDate, isTime, weekday } from "./dates.ts";
 
 export const TABLES = ["habits", "ticks", "tasks", "days", "settings", "reflections", "quotes"] as const;
 export type Table = (typeof TABLES)[number];
@@ -22,10 +22,19 @@ export const MAX_QUOTE_OWN = 80;
 type Base = { key: string; stamps: Record<string, number>; rev?: number };
 /** Which weekdays a habit is due, from a day on. An empty list means stopped. */
 export type Schedule = { from: string; days: number[] };
-export type Habit = Base & { name: string; icon: string; schedules: Schedule[]; order: number };
+export type Habit = Base & {
+  name: string; icon: string; schedules: Schedule[]; order: number;
+  /** What it follows, in the person's words: "After dinner". Doing it at the same moment each time is what makes it a habit. */
+  cue?: string;
+  /** "19:30", on the days it is due. */
+  time?: string;
+};
+export const MAX_CUE = 80;
 export type Tick = Base & { habit: string; date: string; state: "done" | "skipped" | "none" };
 export type Task = Base & {
   title: string; date: string; order: number; done: boolean;
+  /** "19:30"; none means any time that day. */
+  time?: string;
   /** The day it was moved to; a copy is due there. It stays here as not done. */
   movedTo?: string;
   /** "Leave it" was chosen: not offered again. */
@@ -84,9 +93,9 @@ type Fields = Record<string, { check: Check; required?: boolean }>;
 const req = (check: Check) => ({ check, required: true });
 const opt = (check: Check) => ({ check });
 const FIELDS: Record<Table, Fields> = {
-  habits: { name: req(text(80)), icon: req(text(30)), schedules: req(schedules), order: req(num) },
+  habits: { name: req(text(80)), icon: req(text(30)), schedules: req(schedules), order: req(num), cue: opt(text(MAX_CUE)), time: opt(isTime) },
   ticks: { habit: req(isKey), date: req(isDate), state: req(oneOf("done", "skipped", "none")) },
-  tasks: { title: req(text(200)), date: req(isDate), order: req(num), done: req(bool), movedTo: opt(isDate), dismissed: opt(bool), deleted: opt(bool) },
+  tasks: { title: req(text(200)), date: req(isDate), order: req(num), done: req(bool), time: opt(isTime), movedTo: opt(isDate), dismissed: opt(bool), deleted: opt(bool) },
   days: { mood: opt(oneOf(...MOODS)), rating: opt(int(1, 10)), learnings: opt(learnings), note: opt(text(10_000)), noteStar: opt(bool), photo: opt(isKey), photoStar: opt(bool) },
   settings: { dayStart: opt(int(0, 6)), theme: opt(oneOf("system", "light", "dark")), onboarded: opt(bool), quoteKinds: opt(kinds), quoteOwn: opt(text(MAX_QUOTE_OWN)) },
   reflections: { best: opt(text(2000)), drained: opt(text(2000)), next: opt(text(500)) },

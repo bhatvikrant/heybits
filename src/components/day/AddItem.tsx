@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { EVERY_DAY, WORKDAYS } from "@/store/actions";
 import { useActions } from "@/store/context";
 import { DayPicker } from "./DayPicker";
+import { CueField } from "./Fields";
 
 type When = "once" | "every" | "weekdays" | "pick";
 const CHOICES: { value: When; label: string }[] = [
@@ -18,16 +19,18 @@ export function AddItem({ date, isToday }: { date: string; isToday: boolean }) {
   const [text, setText] = useState("");
   const [when, setWhen] = useState<When>("once");
   const [days, setDays] = useState<number[]>([]);
+  const [cue, setCue] = useState("");
   const ready = !!text.trim() && (when !== "pick" || days.length > 0);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!ready) return;
     if (!isToday || when === "once") act.addTask(text, date);
-    else act.addHabits([{ name: text }], date, when === "every" ? EVERY_DAY : when === "weekdays" ? WORKDAYS : days);
+    else act.addHabits([{ name: text, cue }], date, when === "every" ? EVERY_DAY : when === "weekdays" ? WORKDAYS : days);
     setText("");
     setWhen("once");
     setDays([]);
+    setCue("");
     input.current?.focus();
   };
 
@@ -52,6 +55,7 @@ export function AddItem({ date, isToday }: { date: string; isToday: boolean }) {
             </div>
           ) : null}
           {isToday && when === "pick" ? <DayPicker value={days} onChange={setDays} /> : null}
+          {isToday && when !== "once" ? <div className="py-1"><CueField value={cue} onChange={setCue} /></div> : null}
           <Button type="submit" size="lg" className="w-full" disabled={!ready}>Add</Button>
         </div>
       ) : null}

@@ -1,6 +1,6 @@
 /** How a day is counted. Nothing here is stored: it is all worked out from what was entered. */
-import { addDays, daysBetween, weekday } from "./dates.ts";
-import { tickKey, type Day, type Habit, type Schedule, type Task, type Tick } from "./model.ts";
+import { DAY_START, addDays, daysBetween, timeOrder, weekday } from "./dates.ts";
+import { tickKey, type Day, type Habit, type Patch, type Schedule, type Task, type Tick } from "./model.ts";
 
 export type Ticks = ReadonlyMap<string, Tick>;
 
@@ -34,14 +34,15 @@ export type DayItems = {
   habitsDone: number; habitsDue: number; tasksDone: number;
 };
 
-/** Everything on the list for a day, in order, and how much of it is done. */
-export function dayItems(date: string, habits: Iterable<Habit>, ticks: Ticks, tasks: Iterable<Task>): DayItems {
+/** Everything on the list for a day, in order, and how much of it is done. Habits keep the order they were added in, so each stays where the thumb expects it; tasks with a time come first. */
+export function dayItems(date: string, habits: Iterable<Habit>, ticks: Ticks, tasks: Iterable<Task>, dayStart = DAY_START): DayItems {
+  const at = (t: Task) => (t.time ? timeOrder(t.time, dayStart) : Infinity);
   const hs = [...habits]
     .map((habit) => ({ habit, state: stateOn(habit, date, ticks) }))
     // something ticked stays on its day even if the habit's days changed afterwards
     .filter(({ habit, state }) => isScheduled(habit, date) || state === "done")
     .sort((a, b) => a.habit.order - b.habit.order || a.habit.key.localeCompare(b.habit.key));
-  const ts = [...tasks].filter((t) => t.date === date && !t.deleted).sort((a, b) => a.order - b.order || a.key.localeCompare(b.key));
+  const ts = [...tasks].filter((t) => t.date === date && !t.deleted).sort((a, b) => at(a) - at(b) || a.order - b.order || a.key.localeCompare(b.key));
   const habitsDue = hs.filter((h) => h.state !== "skipped").length;
   const habitsDone = hs.filter((h) => h.state === "done").length;
   const tasksDone = ts.filter((t) => t.done).length;
@@ -75,7 +76,28 @@ export const leftovers = (tasks: Iterable<Task>, today: string): Task[] =>
   [...tasks].filter((t) => !t.done && !t.deleted && !t.movedTo && !t.dismissed && t.date < today && t.date >= addDays(today, -CARRY_DAYS))
     .sort((a, b) => b.date.localeCompare(a.date) || a.order - b.order);
 
-/** The copy of a moved task on its new day. The same move twice gives the same key, so it cannot double. */
-export const movedKey = (t: Pick<Task, "key">, to: string): string => `${t.key.split("~")[0]}~${to}`;
+const root = (key: string) => key.split("~")[0];
+/**
+ * The copy of a moved task on its new day. The same move twice gives the same key, so it cannot double.
+ * A copy that was itself given another day since keeps its key, and the next one steps past it.
+ */
+export function movedKey(t: Pick<Task, "key">, to: string, tasks: ReadonlyMap<string, Task>): string {
+  let key = `${root(t.key)}~${to}`;
+  for (let had = tasks.get(key); key === t.key || (had && !had.deleted && had.date !== to); had = tasks.get(key)) key += "~";
+  return key;
+}
+
+/**
+ * Giving a task that is still to come another day. It was never due, so unlike a move from today nothing
+ * stays behind. Days it had been moved from follow it, and on the day it first came from it is that task again.
+ */
+export function replan(t: Task, to: string, order: number, tasks: ReadonlyMap<string, Task>): { key: string; patch: Patch<"tasks"> }[] {
+  const from = [...tasks.values()].filter((o) => o.key !== t.key && !o.deleted && o.movedTo === t.date && root(o.key) === root(t.key));
+  const home = from.find((o) => o.date === to);
+  return [
+    home ? { key: t.key, patch: { deleted: true } } : { key: t.key, patch: { date: to, order } },
+    ...from.map((o) => (o === home ? { key: o.key, patch: { movedTo: null, title: t.title, time: t.time ?? null } } : { key: o.key, patch: { movedTo: to } })),
+  ];
+}
 
 export const hasEntry = (d: Day | undefined): boolean => !!d && !!(d.mood || d.rating || d.note || d.photo || d.learnings?.length);

@@ -7,6 +7,7 @@ import DayPage from "@/pages/DayPage";
 import Landing from "@/pages/Landing";
 import MorePage from "@/pages/More";
 import Privacy from "@/pages/Privacy";
+import PlanPage from "@/pages/Plan";
 import ReviewPage from "@/pages/Review";
 import TodayPage from "@/pages/Today";
 
@@ -41,6 +42,7 @@ export const router = createBrowserRouter([
       children: [
         { path: "/", element: <TodayPage /> },
         { path: "/day/:date", element: <DayPage /> },
+        { path: "/plan", element: <PlanPage /> },
         { path: "/review", element: <ReviewPage /> },
         { path: "/more", element: <MorePage /> },
         { path: "*", element: <NotFound /> },

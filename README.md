@@ -36,13 +36,14 @@ npm run quotes:check
 - `shared/` has the rules both sides use: dates, when a day ends, streaks, what is due.
 - `convex/` is the backend. Every function checks who is signed in and touches only their rows.
 - `src/store/` keeps a copy of the data in the browser and queues changes until they can be sent.
-- `src/components/day/` is the Today screen and the day card, `review/` the week, month and year, `quote/` the daily quote.
+- `src/components/day/` is the Today screen and the day card, `review/` the week, month and year, `quote/` the daily quote. `src/pages/Plan.tsx` is the week planner.
 - `shared/quoteAi.ts` holds what Claude is asked for the quote and the checks on its answer. A line Claude writes never carries a name.
 
 ## How days work
 
 - A day ends at 3 am unless changed in More.
 - Skipped habits do not count for or against a streak or the day's total.
+- Moving a task from today leaves it there as not done, with a copy on the new day. A task still to come just changes day.
 - Editing a habit's days applies from today. Earlier days stay as they were.
 
 ## Deploy

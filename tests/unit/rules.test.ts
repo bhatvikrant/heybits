@@ -75,7 +75,7 @@ describe("leftover tasks", () => {
     expect(leftovers(all, "2027-01-06").map((t) => t.key)).toEqual(["a"]);
   });
   test("moving again keeps the key short", () => {
-    expect(movedKey({ key: movedKey({ key: "t" }, "2027-01-06") }, "2027-01-07")).toBe("t~2027-01-07");
+    expect(movedKey({ key: movedKey({ key: "t" }, "2027-01-06", new Map()) }, "2027-01-07", new Map())).toBe("t~2027-01-07");
   });
 });
 

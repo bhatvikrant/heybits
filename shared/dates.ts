@@ -47,3 +47,17 @@ export function monthDays(date: string): string[] {
   const first = addMonths(date, 0);
   return Array.from({ length: daysBetween(first, addMonths(first, 1)) }, (_, i) => addDays(first, i));
 }
+
+/* ---- times of day, "HH:MM" ---- */
+export const isTime = (v: unknown): v is string => typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+/** "7 pm", "7:30 pm". */
+export function timeText(time: string): string {
+  const h = Number(time.slice(0, 2));
+  const m = time.slice(3);
+  return `${h % 12 || 12}${m === "00" ? "" : `:${m}`} ${h < 12 ? "am" : "pm"}`;
+}
+/** Minutes into the day, for sorting. Before the hour the day ends it is still the night before, so it comes last. */
+export const timeOrder = (time: string, dayStart = DAY_START): number => {
+  const h = Number(time.slice(0, 2));
+  return (h < dayStart ? h + 24 : h) * 60 + Number(time.slice(3));
+};

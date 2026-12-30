@@ -8,10 +8,10 @@ export function useTitle(title: string) {
   useEffect(() => { document.title = title === "Today" ? "HeyBits" : `${title} · HeyBits`; }, [title]);
 }
 
-export function Page({ title, sub, right, wide, children }: { title: string; sub?: ReactNode; right?: ReactNode; wide?: boolean; children: ReactNode }) {
+export function Page({ title, sub, right, wide, className, children }: { title: string; sub?: ReactNode; right?: ReactNode; wide?: boolean; className?: string; children: ReactNode }) {
   useTitle(title);
   return (
-    <div className={cn("mx-auto w-full max-w-xl min-w-0 px-4 pt-[calc(1.25rem+env(safe-area-inset-top,0px))] pb-6 md:pt-8", wide && "lg:max-w-5xl")}>
+    <div className={cn("mx-auto w-full max-w-xl min-w-0 px-4 pt-[calc(1.25rem+env(safe-area-inset-top,0px))] pb-6 md:pt-8", wide && "lg:max-w-5xl", className)}>
       <header className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.02em]">{title}</h1>

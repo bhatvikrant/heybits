@@ -17,7 +17,7 @@ import { useActions, useAppState, useToday } from "@/store/context";
 const dayLink = (date: string, today: string) => (date === today ? "/" : `/day/${date}`);
 const shortDate = (date: string) => { const [d, m] = dayMonth(date).split(" "); return `${d} ${m.slice(0, 3)}`; };
 /** "28 Dec to 3 Jan", or "4 to 10 Jan". */
-const range = (monday: string) => {
+export const weekRange = (monday: string) => {
   const sunday = addDays(monday, 6);
   return monday.slice(0, 7) === sunday.slice(0, 7) ? `${Number(monday.slice(8))} to ${shortDate(sunday)}` : `${shortDate(monday)} to ${shortDate(sunday)}`;
 };
@@ -37,8 +37,8 @@ export function WeekView() {
     <div className="grid gap-3">
       <div className="flex items-center justify-between gap-2 pl-1">
         <h2 aria-live="polite" className="text-base font-semibold">
-          {ago === 0 ? "This week" : ago === 1 ? "Last week" : range(monday)}
-          <span className="ml-2 text-sm font-normal text-muted-foreground">{ago < 2 ? range(monday) : monday.slice(0, 4) !== today.slice(0, 4) ? monday.slice(0, 4) : null}</span>
+          {ago === 0 ? "This week" : ago === 1 ? "Last week" : weekRange(monday)}
+          <span className="ml-2 text-sm font-normal text-muted-foreground">{ago < 2 ? weekRange(monday) : monday.slice(0, 4) !== today.slice(0, 4) ? monday.slice(0, 4) : null}</span>
         </h2>
         <div className="-mr-2 flex">
           <Button variant="ghost" size="icon-lg" aria-label="The week before" onClick={() => go(-1)}><ChevronLeft className="size-5" /></Button>

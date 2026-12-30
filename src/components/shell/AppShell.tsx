@@ -1,4 +1,4 @@
-import { CalendarDays, CircleCheck, Settings2 } from "lucide-react";
+import { CalendarDays, ChartNoAxesColumn, CircleCheck, Settings2 } from "lucide-react";
 import { useEffect } from "react";
 import { NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
 import { applyTheme } from "@/lib/theme";
@@ -9,7 +9,8 @@ import { Logo } from "./Logo";
 
 const tabs = [
   { to: "/", icon: CircleCheck, label: "Today" },
-  { to: "/review", icon: CalendarDays, label: "Review" },
+  { to: "/plan", icon: CalendarDays, label: "Plan" },
+  { to: "/review", icon: ChartNoAxesColumn, label: "Review" },
   { to: "/more", icon: Settings2, label: "More" },
 ];
 /** The tab a screen is reached from: a past day belongs to Review. */
@@ -41,7 +42,7 @@ export default function AppShell() {
       {/* room below the last card for the tab bar on a phone */}
       <main id="main" tabIndex={-1} className="min-w-0 flex-1 pb-[var(--tabbar-h)] outline-none md:pb-0"><Outlet /></main>
       <nav aria-label="Main" className="tab-bar fixed inset-x-0 bottom-0 z-40 border-t bg-background pb-[env(safe-area-inset-bottom,0px)] md:hidden">
-        <div className="mx-auto grid h-14 max-w-xl grid-cols-3">
+        <div className="mx-auto grid h-14 max-w-xl grid-cols-4">
           {tabs.map((t) => {
             const active = isActive(pathname, t.to);
             return (

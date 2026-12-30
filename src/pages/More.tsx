@@ -17,6 +17,7 @@ import { habitIcon } from "@/lib/icons";
 import { useInstall } from "@/lib/install";
 import { applyTheme, storedTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
+import { when } from "@/lib/when";
 import { EVERY_DAY } from "@/store/actions";
 import { useActions, useAppState, useOffline, useSettings, useStore, useToday } from "@/store/context";
 
@@ -56,12 +57,12 @@ function Habits() {
     const done = new Set([...data.ticks.values()].filter((t) => t.state === "done").map((t) => t.habit));
     return { active: all.filter((h) => !isStopped(h, today)), stopped: all.filter((h) => isStopped(h, today) && done.has(h.key)) };
   }, [data.habits, data.ticks, today]);
-  const name = (h: Habit, hint: string) => {
+  const name = (h: Habit, hint: string, cue?: string) => {
     const Icon = habitIcon(h.icon);
     return (
       <span className="flex min-w-0 flex-1 items-center gap-3 text-left">
         <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-        <span className="min-w-0"><span className="block wrap-anywhere">{h.name}</span><span className="block text-sm text-muted-foreground">{hint}</span></span>
+        <span className="min-w-0"><span className="block wrap-anywhere">{h.name}</span>{cue ? <span className="block text-sm wrap-anywhere">{cue}</span> : null}<span className="block text-sm text-muted-foreground">{hint}</span></span>
       </span>
     );
   };
@@ -74,7 +75,7 @@ function Habits() {
             const { longest } = streak(h, data.ticks, today);
             return (
               <li key={h.key} className="flex items-center gap-2 py-2">
-                {name(h, [daysText(scheduleOn(h, today)?.days ?? []), longest > 1 ? `best run ${longest} days` : null].filter(Boolean).join(", "))}
+                {name(h, [daysText(scheduleOn(h, today)?.days ?? []), longest > 1 ? `best run ${longest} days` : null].filter(Boolean).join(", "), when(h.time, h.cue))}
                 <Button variant="ghost" size="lg" className="px-3 text-sm" aria-label={`Edit ${h.name}`} onClick={() => setEditing(h)}>Edit</Button>
                 <Button variant="ghost" size="lg" className="-mr-3 px-3 text-sm text-muted-foreground" aria-label={`Stop ${h.name}`}
                   onClick={() => { act.stopHabit(h, today); toast(`${h.name} stopped`, { duration: 6000, action: { label: "Undo", onClick: () => act.setSchedules(h, h.schedules) } }); }}>Stop</Button>

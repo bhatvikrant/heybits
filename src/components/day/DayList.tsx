@@ -8,21 +8,24 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { celebrate } from "@/lib/celebrate";
 import { habitIcon } from "@/lib/icons";
-import { useActions, useAppState } from "@/store/context";
+import { when } from "@/lib/when";
+import { useActions, useAppState, useSettings } from "@/store/context";
 import { AddItem } from "./AddItem";
-import { EditHabit, EditTask } from "./EditDialogs";
+import { EditHabit } from "./EditDialogs";
 import { ItemRow } from "./ItemRow";
+import { TaskSheet, type TaskTarget } from "./TaskSheet";
 
 const undo = (message: string, onClick: () => void) => toast(message, { duration: 6000, action: { label: "Undo", onClick } });
 
 export function DayList({ date, today }: { date: string; today: string }) {
   const { data } = useAppState();
   const act = useActions();
+  const dayStart = useSettings()?.dayStart;
   const isToday = date === today;
-  const items = useMemo(() => dayItems(date, data.habits.values(), data.ticks, data.tasks.values()), [date, data.habits, data.ticks, data.tasks]);
+  const items = useMemo(() => dayItems(date, data.habits.values(), data.ticks, data.tasks.values(), dayStart), [date, data.habits, data.ticks, data.tasks, dayStart]);
   const streaks = useMemo(() => new Map(isToday ? [...data.habits.values()].map((h) => [h.key, streak(h, data.ticks, today).current]) : []), [isToday, data.habits, data.ticks, today]);
   const [editing, setEditing] = useState<Habit | null>(null);
-  const [renaming, setRenaming] = useState<Task | null>(null);
+  const [changing, setChanging] = useState<TaskTarget | null>(null);
   const bar = useRef<HTMLDivElement>(null);
   // habits set up after this day, which it could be filled in with
   const later = useMemo(() => (isToday ? [] : [...data.habits.values()].filter((h) => startOf(h) > date && !isStopped(h, today))), [isToday, data.habits, date, today]);
@@ -59,7 +62,7 @@ export function DayList({ date, today }: { date: string; today: string }) {
             const Icon = habitIcon(h.icon);
             const run = streaks.get(h.key) ?? 0;
             return (
-              <ItemRow key={h.key} name={h.name} icon={<Icon aria-hidden />} state={state} streak={run >= STREAK_SHOWN_FROM ? run : 0}
+              <ItemRow key={h.key} name={h.name} icon={<Icon aria-hidden />} state={state} note={when(h.time, h.cue)} streak={run >= STREAK_SHOWN_FROM ? run : 0}
                 onToggle={() => setHabit(h, state, state === "done" ? "none" : "done")} onHold={() => skip(h, state)}
                 menu={<>
                   <DropdownMenuItem onSelect={() => skip(h, state)}>{state === "skipped" ? "Don’t skip" : isToday ? "Skip today" : "Skip this day"}</DropdownMenuItem>
@@ -69,11 +72,11 @@ export function DayList({ date, today }: { date: string; today: string }) {
             );
           })}
           {items.tasks.map((t) => (
-            <ItemRow key={t.key} name={t.title} state={t.done ? "done" : "none"} note={t.movedTo && !t.done ? (t.movedTo === today ? "Moved to today" : `Moved to ${dayName(t.movedTo)}`) : undefined}
+            <ItemRow key={t.key} name={t.title} state={t.done ? "done" : "none"} note={t.movedTo && !t.done ? (t.movedTo === today ? "Moved to today" : `Moved to ${dayName(t.movedTo)}`) : when(t.time)}
               onToggle={() => { finished(t.done ? "done" : "none", t.done ? "none" : "done"); act.editTask(t, { done: !t.done }); }}
               menu={<>
                 {isToday && !t.done && !t.movedTo ? <DropdownMenuItem onSelect={() => { const to = addDays(today, 1); act.moveTasks([t], to); undo("Moved to tomorrow", () => act.unmoveTasks([t], to)); }}>Move to tomorrow</DropdownMenuItem> : null}
-                <DropdownMenuItem onSelect={() => setRenaming(t)}>Rename</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setChanging({ task: t })}>Edit</DropdownMenuItem>
                 <DropdownMenuItem variant="destructive" onSelect={() => { act.editTask(t, { deleted: true }); undo("Deleted", () => act.editTask(t, { deleted: null })); }}>Delete</DropdownMenuItem>
               </>} />
           ))}
@@ -82,7 +85,7 @@ export function DayList({ date, today }: { date: string; today: string }) {
       {later.length && !items.habits.length ? <Button variant="secondary" size="lg" className="mt-1 w-full text-sm" onClick={() => act.startHabitsFrom(later, date)}>Start my habits from this day</Button> : null}
       <AddItem date={date} isToday={isToday} />
       <EditHabit habit={editing} today={today} onClose={() => setEditing(null)} />
-      <EditTask task={renaming} onClose={() => setRenaming(null)} />
+      <TaskSheet target={changing} today={today} onClose={() => setChanging(null)} />
     </Card>
   );
 }

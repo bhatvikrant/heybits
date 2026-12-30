@@ -16,6 +16,7 @@ export default defineSchema({
     ...synced,
     name: v.string(), icon: v.string(), order: v.number(),
     schedules: v.array(v.object({ from: v.string(), days: v.array(v.number()) })),
+    cue: v.optional(v.string()), time: v.optional(v.string()),
   }).index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
 
   /** One habit on one day. */
@@ -28,7 +29,7 @@ export default defineSchema({
   /** A one-off for a day. */
   tasks: defineTable({
     ...synced,
-    title: v.string(), date: v.string(), order: v.number(), done: v.boolean(),
+    title: v.string(), date: v.string(), order: v.number(), done: v.boolean(), time: v.optional(v.string()),
     movedTo: v.optional(v.string()), dismissed: v.optional(v.boolean()), deleted: v.optional(v.boolean()),
   }).index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
 
