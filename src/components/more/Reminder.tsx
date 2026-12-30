@@ -7,6 +7,7 @@ import { REMIND_AT } from "@shared/remind";
 import { field } from "@/components/day/Fields";
 import { Card, CardTitle } from "@/components/shell/Page";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { joinPush, leavePush, pushAddress, pushSupport } from "@/lib/push";
 import { cn } from "@/lib/utils";
 import { useOffline } from "@/store/context";
@@ -81,10 +82,7 @@ export function Reminder() {
     <Card aria-labelledby="reminder">
       <div className="flex min-h-11 items-center justify-between gap-4">
         <CardTitle id="reminder">Evening reminder</CardTitle>
-        <button type="button" role="switch" aria-checked={on} aria-labelledby="reminder" aria-describedby="reminder-about" disabled={!r || busy || offline || (!on && support !== "yes")} onClick={() => void (on ? turnOff() : turnOn())}
-          className="group flex h-11 w-14 shrink-0 items-center justify-end rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50">
-          <span className="flex h-7 w-12 items-center rounded-full bg-bar p-0.5 transition-colors duration-150 group-aria-checked:bg-done"><span className="switch-knob size-6 rounded-full bg-white shadow-sm group-aria-checked:translate-x-5" /></span>
-        </button>
+        <Switch checked={on} aria-labelledby="reminder" aria-describedby="reminder-about" disabled={!r || busy || offline || (!on && support !== "yes")} onClick={() => void (on ? turnOff() : turnOn())} />
       </div>
       <p id="reminder-about" className="text-sm text-pretty text-muted-foreground">One notification a day, unless you’ve already rated it.</p>
       {note ? <p role="status" className="mt-3 rounded-xl bg-secondary p-3 text-sm text-pretty">{note}</p> : null}

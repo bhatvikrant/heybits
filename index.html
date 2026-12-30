@@ -7,11 +7,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#f9f6f2" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)" />
-    <!-- Dark mode is a class on <html> (src/lib/theme.ts keeps it in step with the user's setting). Set it
+    <!-- Dark mode is a class on <html> (src/lib/theme.ts keeps it in step with the user's setting), and the Style page's choices are data attributes. Set it
          here, before the first paint, so a dark-mode device never flashes the light theme while the app
          loads. vercel.json's Content-Security-Policy names this script by its hash: tests/unit/csp.test.ts
          fails, and prints the new hash, when it is edited. -->
-    <script>try{var t=localStorage.getItem("heybits:theme");if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
+    <script>try{var r=document.documentElement,t=localStorage.getItem("heybits:theme"),l;if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))r.classList.add("dark");l=JSON.parse(localStorage.getItem("heybits:look")||"{}");["accent","tint","pattern","corners"].forEach(function(k){if(l[k])r.dataset[k]=l[k]});if(l.trueBlack)r.dataset.black=""}catch(e){}</script>
     <!-- Open the connection to the Convex deployment while the bundle is still downloading. -->
     <link rel="preconnect" href="%VITE_CONVEX_URL%" />
     <!-- Installed on a phone: full screen, our own title. -->
@@ -26,8 +26,15 @@
          connection shows the app (in the right theme) while the bundle downloads, instead of a blank
          page. React replaces it on its first render. -->
     <style>
-      html { background: #f9f6f2; color: #2a2520; }
-      html.dark { background: #141210; color: #f0eeea; }
+      /* the page's tint (the Style page): the hue and strength of every neutral, here and in src/index.css */
+      html { --h: 80; --c: 1; background: var(--background, oklch(0.975 calc(0.007 * var(--c)) var(--h))); color: #2a2520; }
+      html.dark { background: var(--background, oklch(0.185 calc(0.006 * var(--c)) var(--h))); color: #f0eeea; }
+      html.dark[data-black] { background: #000; }
+      [data-tint="butter"] { --h: 80; --c: 1; }
+      [data-tint="plain"] { --h: 80; --c: 0; }
+      [data-tint="sage"] { --h: 155; --c: 1.8; }
+      [data-tint="mist"] { --h: 245; --c: 1.8; }
+      [data-tint="rose"] { --h: 10; --c: 1.8; }
       .boot { display: flex; min-height: 100vh; min-height: 100dvh; align-items: center; justify-content: center; }
       .boot-mark { display: inline-flex; align-items: center; gap: 10px; animation: boot-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; font: 600 17px/1.5 "Geist Variable", system-ui, -apple-system, sans-serif; letter-spacing: -0.025em; }
       .boot-mark { --tile: #171717; --bit: #fafafa; --tick: #35c57c; }

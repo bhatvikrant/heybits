@@ -9,6 +9,7 @@ import MorePage from "@/pages/More";
 import Privacy from "@/pages/Privacy";
 import PlanPage from "@/pages/Plan";
 import ReviewPage from "@/pages/Review";
+import StylePage from "@/pages/Style";
 import TodayPage from "@/pages/Today";
 import YearReviewPage from "@/pages/YearReview";
 
@@ -47,6 +48,7 @@ export const router = createBrowserRouter([
         { path: "/review", element: <ReviewPage /> },
         { path: "/year/:year", element: <YearReviewPage /> },
         { path: "/more", element: <MorePage /> },
+        { path: "/more/style", element: <StylePage /> },
         { path: "*", element: <NotFound /> },
       ],
     }],

@@ -107,10 +107,15 @@ test("editing a habit, stopping it with undo, and signing out leaves nothing beh
   await expect(page.getByRole("checkbox", { name: "Exercise" })).toBeVisible();
   await synced(page);
   await page.getByRole("link", { name: "More" }).filter({ visible: true }).click();
+  await page.getByRole("link", { name: /^Style/ }).click();
   await page.getByRole("button", { name: "Dark" }).click();
+  await page.getByRole("button", { name: "Rose" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
+  await expect(page.locator("html")).toHaveAttribute("data-tint", "rose");
+  await page.getByRole("main").getByRole("link", { name: "More" }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-tint", "butter");
   // a different person on the same device starts empty
   await signIn(page, newEmail(), "signUp");
   await expect(page.getByRole("heading", { name: "What do you want to keep up?" })).toBeVisible();

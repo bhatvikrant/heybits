@@ -23,6 +23,16 @@ export const QUOTE_KINDS = ["motivating", "calm", "funny", "stoic", "discipline"
 export type QuoteKind = (typeof QUOTE_KINDS)[number];
 export const MAX_QUOTE_OWN = 80;
 
+/** What the Style page offers; the first of each is the usual look (src/lib/theme.ts). */
+export const ACCENTS = ["ink", "coral", "amber", "mint", "sky", "iris"] as const;
+export const TINTS = ["butter", "plain", "sage", "mist", "rose"] as const;
+export const PATTERNS = ["none", "dots", "grid", "ruled", "hatch", "hatchrev", "grain", "waves", "plus", "glow"] as const;
+export const CORNERS = ["soft", "sharp", "round"] as const;
+export type Accent = (typeof ACCENTS)[number];
+export type Tint = (typeof TINTS)[number];
+export type Pattern = (typeof PATTERNS)[number];
+export type Corner = (typeof CORNERS)[number];
+
 type Base = { key: string; stamps: Record<string, number>; rev?: number };
 /**
  * Which weekdays a habit is due, from a day on. An empty list means stopped. With `times` it is instead a number
@@ -59,6 +69,7 @@ export type Day = Base & {
   photo?: string; photoStar?: boolean;
 };
 export type Settings = Base & { dayStart?: number; theme?: "system" | "light" | "dark"; onboarded?: boolean;
+  accent?: Accent; tint?: Tint; pattern?: Pattern; corners?: Corner; trueBlack?: boolean;
   /** What the daily quote should be like: any of the kinds, and the person's own words. */
   quoteKinds?: QuoteKind[]; quoteOwn?: string;
   /** The last finished year in review that was opened, so Today stops offering it. */
@@ -124,7 +135,7 @@ const FIELDS: Record<Table, Fields> = {
   ticks: { habit: req(isKey), date: req(isDate), state: req(oneOf("done", "skipped", "none")) },
   tasks: { title: req(text(200)), date: req(isDate), order: req(num), done: req(bool), time: opt(isTime), movedTo: opt(isDate), dismissed: opt(bool), deleted: opt(bool) },
   days: { mood: opt(oneOf(...MOODS)), rating: opt(int(1, 10)), learnings: opt(learnings), note: opt(text(10_000)), noteStar: opt(bool), photo: opt(isKey), photoStar: opt(bool) },
-  settings: { dayStart: opt(int(0, 6)), theme: opt(oneOf("system", "light", "dark")), onboarded: opt(bool), quoteKinds: opt(kinds), quoteOwn: opt(text(MAX_QUOTE_OWN)), yearSeen: opt(int(2000, 9999)) },
+  settings: { dayStart: opt(int(0, 6)), theme: opt(oneOf("system", "light", "dark")), accent: opt(oneOf(...ACCENTS)), tint: opt(oneOf(...TINTS)), pattern: opt(oneOf(...PATTERNS)), corners: opt(oneOf(...CORNERS)), trueBlack: opt(bool), onboarded: opt(bool), quoteKinds: opt(kinds), quoteOwn: opt(text(MAX_QUOTE_OWN)), yearSeen: opt(int(2000, 9999)) },
   reflections: { best: opt(text(2000)), drained: opt(text(2000)), next: opt(text(500)), well: opt(text(2000)), change: opt(text(2000)), rating: opt(int(1, 10)) },
   quotes: {},
   goals: { name: req(text(80)), milestones: req(milestones), order: req(num), area: opt(oneOf(...AREAS)), month: opt(isMonth), deleted: opt(bool) },

@@ -1,7 +1,7 @@
 import { CalendarDays, ChartNoAxesColumn, CircleCheck, Settings2 } from "lucide-react";
 import { useEffect } from "react";
 import { NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
-import { applyTheme } from "@/lib/theme";
+import { applyLook, applyTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { ReminderZone } from "@/components/more/Reminder";
 import { useAppState, useSettings } from "@/store/context";
@@ -20,11 +20,15 @@ const isActive = (pathname: string, to: string) => (to === "/" ? pathname === "/
 export default function AppShell() {
   const { pathname } = useLocation();
   const { loaded } = useAppState();
-  const theme = useSettings()?.theme;
+  const settings = useSettings();
+  const theme = settings?.theme;
+  const { accent, tint, pattern, corners, trueBlack } = settings ?? {};
   useEffect(() => { if (theme) applyTheme(theme); }, [theme]);
+  // once the account is here its own look applies, the usual one included, not what someone before left on this device
+  useEffect(() => { if (loaded) applyLook({ accent, tint, pattern, corners, trueBlack }); }, [loaded, accent, tint, pattern, corners, trueBlack]);
   if (!loaded) return <FullPageLoader />;
   return (
-    <div className="flex min-h-dvh">
+    <div className="page-pattern flex min-h-dvh">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2 focus:text-sm focus:ring-2 focus:ring-ring">Skip to content</a>
       <aside className="sticky top-0 hidden h-dvh w-52 shrink-0 flex-col self-start border-r px-3 py-6 md:flex">
         <div className="px-3 pb-5"><Logo /></div>

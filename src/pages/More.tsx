@@ -1,11 +1,13 @@
 import { useAuthActions } from "@convex-dev/auth/react";
 import { useConvex } from "convex/react";
+import { applyLook } from "@/lib/theme";
+import { ChevronRight } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
 import { api } from "@convex/_generated/api";
 import { DAY_START } from "@shared/dates";
-import type { Habit, Settings } from "@shared/model";
+import type { Habit } from "@shared/model";
 import { isStopped, reschedule, scheduleOn, streak } from "@shared/rules";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { daysText } from "@/components/day/DayPicker";
@@ -19,8 +21,6 @@ import { Button } from "@/components/ui/button";
 import { habitIcon } from "@/lib/icons";
 import { useInstall } from "@/lib/install";
 import { leavePush } from "@/lib/push";
-import { applyTheme, storedTheme, type Theme } from "@/lib/theme";
-import { cn } from "@/lib/utils";
 import { runText, when } from "@/lib/when";
 import { EVERY_DAY } from "@/store/actions";
 import { useActions, useAppState, useOffline, useSettings, useStore, useToday } from "@/store/context";
@@ -115,8 +115,6 @@ function Preferences() {
   const act = useActions();
   const settings = useSettings();
   const install = useInstall();
-  const theme: Theme = settings?.theme ?? storedTheme();
-  const setTheme = (t: NonNullable<Settings["theme"]>) => { applyTheme(t); act.setSettings({ theme: t }); };
   return (
     <Card aria-labelledby="prefs">
       <CardTitle id="prefs">Preferences</CardTitle>
@@ -127,17 +125,10 @@ function Preferences() {
             {[0, 1, 2, 3, 4, 5, 6].map((h) => <option key={h} value={h}>{hour(h)}</option>)}
           </select>
         </Row>
-        <div className="py-3">
-          <div id="theme">Theme</div>
-          <div role="group" aria-labelledby="theme" className="mt-2 grid grid-cols-3 gap-1.5">
-            {(["system", "light", "dark"] as const).map((t) => (
-              <button key={t} type="button" aria-pressed={theme === t} onClick={() => setTheme(t)}
-                className={cn("h-11 rounded-lg text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50", theme === t ? "bg-primary text-primary-foreground" : "bg-secondary")}>
-                {t === "system" ? "Automatic" : t === "light" ? "Light" : "Dark"}
-              </button>
-            ))}
-          </div>
-        </div>
+        <Link to="/more/style" className="-mx-2 flex min-h-14 items-center justify-between gap-4 rounded-xl px-2 py-2 outline-none hover:bg-secondary/60 focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-secondary">
+          <span className="min-w-0"><span className="block">Style</span><span className="block text-sm text-pretty text-muted-foreground">Theme, colours, pattern and corners</span></span>
+          <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+        </Link>
         {install.canPrompt ? <Row label="Install HeyBits" hint="Opens from your home screen, full screen."><Button size="lg" variant="secondary" className="text-sm" onClick={() => void install.install()}>Install</Button></Row> : null}
         {install.manual ? <Row label="Add to your home screen" hint="In Safari, tap Share, then Add to Home Screen." /> : null}
       </div>
@@ -172,6 +163,7 @@ function Account() {
     if (was) await Promise.race([convex.mutation(api.reminder.removeDevice, { endpoint: was }).catch(() => {}), new Promise((r) => setTimeout(r, 2000))]);
     await signOut();
     await store.forget();
+    applyLook({});
   };
   const remove = async () => {
     if (!(await confirm({ title: "Delete your account?", description: "Every day, habit and photo is deleted for good. This cannot be undone.", action: "Delete everything" }))) return;

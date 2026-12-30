@@ -50,6 +50,7 @@ export default defineSchema({
     ...synced,
     dayStart: v.optional(v.number()),
     theme: v.optional(v.union(v.literal("system"), v.literal("light"), v.literal("dark"))),
+    accent: v.optional(v.string()), tint: v.optional(v.string()), pattern: v.optional(v.string()), corners: v.optional(v.string()), trueBlack: v.optional(v.boolean()),
     onboarded: v.optional(v.boolean()),
     quoteKinds: v.optional(v.array(v.string())), quoteOwn: v.optional(v.string()),
     yearSeen: v.optional(v.number()),

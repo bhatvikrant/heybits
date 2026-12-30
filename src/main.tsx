@@ -8,7 +8,7 @@ import { registerSW } from "virtual:pwa-register";
 import { ConfirmProvider } from "@/components/ConfirmDialog";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Toaster } from "@/components/ui/sonner";
-import { applyTheme, storedTheme } from "@/lib/theme";
+import { applyLook, applyTheme, storedLook, storedTheme } from "@/lib/theme";
 import { StoreProvider } from "@/store/context";
 import { IdbLocal } from "@/store/local";
 import { ConvexRemote } from "@/store/remote";
@@ -37,6 +37,7 @@ const updateSW = registerSW({ immediate: true, onNeedRefresh: offerUpdate, onReg
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkForUpdate(); });
 
 applyTheme(storedTheme());
+applyLook(storedLook());
 // iOS Safari applies :active only once a touchstart listener exists somewhere on the page.
 document.addEventListener("touchstart", () => {}, { passive: true });
 // Asks the browser not to clear what is waiting to be sent when it runs short of space.

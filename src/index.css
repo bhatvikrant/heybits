@@ -45,31 +45,31 @@
 
 /* Soft: every neutral leans a little towards butter, nothing is pure black or white, corners are round and shadows spread wide. The first --background is also in index.html, lib/theme.ts and the manifest. */
 :root {
-  --background: oklch(0.975 0.007 85);
-  --foreground: oklch(0.27 0.012 70);
-  --card: oklch(0.997 0.002 85);
-  --card-foreground: oklch(0.27 0.012 70);
-  --popover: oklch(0.997 0.002 85);
-  --popover-foreground: oklch(0.27 0.012 70);
-  --primary: oklch(0.36 0.014 70);
-  --primary-foreground: oklch(0.985 0.004 85);
-  --secondary: oklch(0.955 0.009 85);
-  --secondary-foreground: oklch(0.32 0.013 70);
-  --muted: oklch(0.955 0.009 85);
-  --muted-foreground: oklch(0.5 0.012 75);
-  --accent: oklch(0.955 0.009 85);
-  --accent-foreground: oklch(0.32 0.013 70);
+  --background: oklch(0.975 calc(0.007 * var(--c)) var(--h));
+  --foreground: oklch(0.27 calc(0.012 * var(--c)) var(--h));
+  --card: oklch(0.997 calc(0.002 * var(--c)) var(--h));
+  --card-foreground: oklch(0.27 calc(0.012 * var(--c)) var(--h));
+  --popover: oklch(0.997 calc(0.002 * var(--c)) var(--h));
+  --popover-foreground: oklch(0.27 calc(0.012 * var(--c)) var(--h));
+  --primary: oklch(0.36 calc(0.014 * var(--c)) var(--h));
+  --primary-foreground: oklch(0.985 calc(0.004 * var(--c)) var(--h));
+  --secondary: oklch(0.955 calc(0.009 * var(--c)) var(--h));
+  --secondary-foreground: oklch(0.32 calc(0.013 * var(--c)) var(--h));
+  --muted: oklch(0.955 calc(0.009 * var(--c)) var(--h));
+  --muted-foreground: oklch(0.5 calc(0.012 * var(--c)) var(--h));
+  --accent: oklch(0.955 calc(0.009 * var(--c)) var(--h));
+  --accent-foreground: oklch(0.32 calc(0.013 * var(--c)) var(--h));
   --destructive: oklch(0.55 0.22 27.3);
-  --border: oklch(0.925 0.009 85);
-  --input: oklch(0.89 0.011 85);
-  --ring: oklch(0.55 0.02 75);
+  --border: oklch(0.925 calc(0.009 * var(--c)) var(--h));
+  --input: oklch(0.89 calc(0.011 * var(--c)) var(--h));
+  --ring: oklch(0.55 calc(0.02 * var(--c)) var(--h));
   /* the one accent: something done. Reads as text on white (4.5:1) and holds a white tick. */
   --done: oklch(0.52 0.12 155);
   --done-foreground: oklch(1 0 0);
   --star: oklch(0.62 0.14 65);
   --flame: oklch(0.58 0.15 45);
   /* a graph's ordinary bars; the one worth noticing takes the text colour */
-  --bar: oklch(0.68 0.012 80);
+  --bar: oklch(0.68 calc(0.012 * var(--c)) var(--h));
   --radius: 0.875rem;
   --shadow-card: 0 0 0 1px oklch(0.4 0.03 75 / 4%), 0 2px 4px -1px oklch(0.4 0.03 75 / 4%), 0 10px 28px -10px oklch(0.4 0.03 75 / 9%);
   --shadow-pop: 0 0 0 1px oklch(0.4 0.03 75 / 5%), 0 4px 12px oklch(0.4 0.03 75 / 6%), 0 24px 64px -16px oklch(0.35 0.03 75 / 24%);
@@ -78,31 +78,111 @@
   --toast-bottom: calc(var(--tabbar-h) + 0.75rem);
 }
 .dark {
-  --background: oklch(0.185 0.006 75);
-  --foreground: oklch(0.95 0.006 85);
-  --card: oklch(0.235 0.007 75);
-  --card-foreground: oklch(0.95 0.006 85);
-  --popover: oklch(0.255 0.007 75);
-  --popover-foreground: oklch(0.95 0.006 85);
-  --primary: oklch(0.9 0.01 85);
-  --primary-foreground: oklch(0.25 0.01 70);
-  --secondary: oklch(0.3 0.008 75);
-  --secondary-foreground: oklch(0.95 0.006 85);
-  --muted: oklch(0.3 0.008 75);
-  --muted-foreground: oklch(0.74 0.01 85);
-  --accent: oklch(0.3 0.008 75);
-  --accent-foreground: oklch(0.95 0.006 85);
+  --background: oklch(0.185 calc(0.006 * var(--c)) var(--h));
+  --foreground: oklch(0.95 calc(0.006 * var(--c)) var(--h));
+  --card: oklch(0.235 calc(0.007 * var(--c)) var(--h));
+  --card-foreground: oklch(0.95 calc(0.006 * var(--c)) var(--h));
+  --popover: oklch(0.255 calc(0.007 * var(--c)) var(--h));
+  --popover-foreground: oklch(0.95 calc(0.006 * var(--c)) var(--h));
+  --primary: oklch(0.9 calc(0.01 * var(--c)) var(--h));
+  --primary-foreground: oklch(0.25 calc(0.01 * var(--c)) var(--h));
+  --secondary: oklch(0.3 calc(0.008 * var(--c)) var(--h));
+  --secondary-foreground: oklch(0.95 calc(0.006 * var(--c)) var(--h));
+  --muted: oklch(0.3 calc(0.008 * var(--c)) var(--h));
+  --muted-foreground: oklch(0.74 calc(0.01 * var(--c)) var(--h));
+  --accent: oklch(0.3 calc(0.008 * var(--c)) var(--h));
+  --accent-foreground: oklch(0.95 calc(0.006 * var(--c)) var(--h));
   --destructive: oklch(0.75 0.14 22.2);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 18%);
-  --ring: oklch(0.65 0.015 80);
+  --ring: oklch(0.65 calc(0.015 * var(--c)) var(--h));
   --done: oklch(0.76 0.13 155);
   --done-foreground: oklch(0.18 0.03 155);
   --star: oklch(0.8 0.14 75);
   --flame: oklch(0.76 0.12 50);
-  --bar: oklch(0.58 0.01 80);
+  --bar: oklch(0.58 calc(0.01 * var(--c)) var(--h));
   --shadow-card: 0 0 0 1px oklch(1 0 0 / 5%);
   --shadow-pop: 0 0 0 1px oklch(1 0 0 / 8%), 0 24px 64px -16px oklch(0 0 0 / 50%);
+}
+
+/*
+  The Style page (lib/theme.ts). Every neutral above takes its hue and strength from --h and --c, which index.html holds
+  with the page colours so the first paint has them. An accent is the fill of buttons and choices: the darker shade under
+  white in light, the brighter one under dark in dark, each at least 4.5:1. The rules match any element, so a swatch can
+  show one that is not in use.
+*/
+[data-accent="coral"] { --a-l: 0.56; --a-h: 25; }
+[data-accent="amber"] { --a-l: 0.56; --a-h: 60; }
+[data-accent="mint"] { --a-l: 0.52; --a-h: 160; }
+[data-accent="sky"] { --a-l: 0.54; --a-h: 250; }
+[data-accent="iris"] { --a-l: 0.56; --a-h: 290; }
+[data-accent]:not([data-accent="ink"]) { --primary: oklch(var(--a-l) 0.13 var(--a-h)); --primary-foreground: oklch(0.99 0.003 85); }
+.dark[data-accent]:not([data-accent="ink"]), .dark [data-accent]:not([data-accent="ink"]) { --primary: oklch(0.76 0.11 var(--a-h)); --primary-foreground: oklch(0.2 0.01 70); }
+/* the tints are too faint to tell apart this small, so their swatches are stronger */
+.tint-dot { background: oklch(0.88 calc(0.035 * var(--c)) var(--h)); color: oklch(0.27 0.012 70); }
+/* the page alone is pure black, dark pixels off; what sits on it is a step darker than usual */
+.dark[data-black] {
+  --background: oklch(0 0 0);
+  --card: oklch(0.185 calc(0.007 * var(--c)) var(--h));
+  --popover: oklch(0.21 calc(0.007 * var(--c)) var(--h));
+  --secondary: oklch(0.26 calc(0.008 * var(--c)) var(--h));
+  --muted: var(--secondary);
+  --accent: var(--secondary);
+}
+:root[data-corners="sharp"] { --radius: 0.3rem; }
+:root[data-corners="round"] { --radius: 1.25rem; }
+/* The pattern behind the cards. The rules match any element, so a swatch on the Style page can show one that is not the page's. */
+[data-pattern] {
+  --pattern: none;
+  --pattern-size: auto;
+  --pattern-repeat: repeat;
+  --pattern-ink: color-mix(in oklch, var(--foreground) 7%, transparent);
+}
+[data-pattern="dots"] {
+  --pattern: radial-gradient(circle, color-mix(in oklch, var(--foreground) 16%, transparent) 1px, transparent 1.5px);
+  --pattern-size: 12px 12px;
+}
+[data-pattern="grid"] {
+  --pattern: linear-gradient(var(--pattern-ink) 1px, transparent 1px), linear-gradient(90deg, var(--pattern-ink) 1px, transparent 1px);
+  --pattern-size: 20px 20px;
+}
+[data-pattern="ruled"] {
+  --pattern: linear-gradient(transparent 21px, var(--pattern-ink) 21px);
+  --pattern-size: 100% 22px;
+}
+/* a 1px line across the corner of a 12px tile: half the gradient's length is the tile's diagonal, so the lines meet */
+[data-pattern="hatch"] {
+  --pattern: repeating-linear-gradient(45deg, var(--pattern-ink) 0, var(--pattern-ink) 1px, transparent 0, transparent 50%);
+  --pattern-size: 12px 12px;
+}
+[data-pattern="hatchrev"] {
+  --pattern: repeating-linear-gradient(-45deg, var(--pattern-ink) 0, var(--pattern-ink) 1px, transparent 0, transparent 50%);
+  --pattern-size: 12px 12px;
+}
+/* two dot grids that do not line up, so it reads as texture and not as a grid */
+[data-pattern="grain"] {
+  --pattern: radial-gradient(circle, var(--pattern-ink) 1px, transparent 1px), radial-gradient(circle, var(--pattern-ink) 1px, transparent 1px);
+  --pattern-size: 3px 3px, 5px 5px;
+}
+/* drawn in mid grey, which reads on a light page and a dark one alike (an image cannot take a theme colour) */
+[data-pattern="waves"] {
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='16'%3E%3Cpath d='M0 8q12-8 24 0t24 0' fill='none' stroke='%23808080' stroke-opacity='.25'/%3E%3C/svg%3E");
+}
+[data-pattern="plus"] {
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M14 11v6M11 14h6' fill='none' stroke='%23808080' stroke-opacity='.4'/%3E%3C/svg%3E");
+}
+/* the accent colour, fading down from the top of the page; in light any stronger and grey text on it drops under 4.5:1 */
+[data-pattern="glow"] {
+  --glow: 11%;
+  --pattern: radial-gradient(ellipse 80% 100% at 50% 0, color-mix(in oklch, var(--primary) var(--glow), transparent), transparent);
+  --pattern-size: 100% min(100%, 26rem);
+  --pattern-repeat: no-repeat;
+}
+.dark[data-pattern="glow"], .dark [data-pattern="glow"] { --glow: 20%; }
+.page-pattern {
+  background-image: var(--pattern, none);
+  background-size: var(--pattern-size, auto);
+  background-repeat: var(--pattern-repeat, repeat);
 }
 
 @layer base {
