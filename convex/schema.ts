@@ -48,7 +48,25 @@ export default defineSchema({
     dayStart: v.optional(v.number()),
     theme: v.optional(v.union(v.literal("system"), v.literal("light"), v.literal("dark"))),
     onboarded: v.optional(v.boolean()),
+    quoteKinds: v.optional(v.array(v.string())), quoteOwn: v.optional(v.string()),
   }).index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
+
+  /** Looking back on a week; the key is "w:" and its Monday. */
+  reflections: defineTable({ ...synced, best: v.optional(v.string()), drained: v.optional(v.string()), next: v.optional(v.string()) })
+    .index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
+
+  /** The quote for a day; the key is its date. Written only by convex/quotes.ts. */
+  quotes: defineTable({ ...synced, text: v.string(), by: v.optional(v.string()), prefs: v.string(), used: v.number() })
+    .index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
+
+  /** Behind the daily quote, one per account and never sent to a device: quotes waiting to be shown, the ones shown lately, and what has been asked of Claude. */
+  quoteState: defineTable({
+    userId: v.id("users"), prefs: v.string(),
+    stock: v.array(v.object({ text: v.string(), by: v.optional(v.string()) })), recent: v.array(v.string()),
+    /** Calls to Claude on `callDay` (UTC). */
+    calls: v.number(), callDay: v.string(),
+    busyUntil: v.number(), retryAt: v.number(),
+  }).index("by_user", ["userId"]),
 
   /** Photo files. Only ever served to their owner, by convex/photos.ts. */
   photos: defineTable({ userId: v.id("users"), key: v.string(), storageId: v.id("_storage"), size: v.number() })

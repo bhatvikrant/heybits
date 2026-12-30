@@ -1,6 +1,6 @@
 # HeyBits
 
-A daily tracker: habits, tasks, mood, a photo, what you learned, and a rating out of ten. It opens and takes entries with no signal, and syncs when the signal is back.
+A daily tracker: habits, tasks, mood, a photo, what you learned, and a rating out of ten, with a week, month and year to look back on. It opens and takes entries with no signal, and syncs when the signal is back.
 
 React, Vite, Tailwind and Convex, the same base as UnMoney.
 
@@ -19,21 +19,25 @@ npm run auth:setup
 
 Google sign-in needs `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET` set on the Convex deployment.
 
+The daily quote asks Claude (Haiku 5.5) when `ANTHROPIC_API_KEY` is set on the Convex deployment. Without it, quotes come from the checked list in `shared/quotes.ts`.
+
 ## Test
 
 ```bash
 npm test
 npm run test:e2e
+npm run quotes:check
 ```
 
-`npm test` covers the day rules, the offline store and the backend. `test:e2e` drives the real app and needs `dev:all` running and `auth:setup` done. It signs in through a password provider that exists only on a local deployment with `E2E_AUTH=1`; production builds leave out the hook that calls it.
+`npm test` covers the day, week and quote rules, the offline store and the backend. `test:e2e` drives the real app and needs `dev:all` running and `auth:setup` done. It signs in through a password provider that exists only on a local deployment with `E2E_AUTH=1`; production builds leave out the hook that calls it. `quotes:check` compares every credited quote with the book on Project Gutenberg; run it after adding one.
 
 ## Where things are
 
 - `shared/` has the rules both sides use: dates, when a day ends, streaks, what is due.
 - `convex/` is the backend. Every function checks who is signed in and touches only their rows.
 - `src/store/` keeps a copy of the data in the browser and queues changes until they can be sent.
-- `src/components/day/` is the Today screen and the day card.
+- `src/components/day/` is the Today screen and the day card, `review/` the week, month and year, `quote/` the daily quote.
+- `shared/quoteAi.ts` holds what Claude is asked for the quote and the checks on its answer. A line Claude writes never carries a name.
 
 ## How days work
 

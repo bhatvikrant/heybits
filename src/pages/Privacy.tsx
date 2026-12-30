@@ -5,11 +5,12 @@ import { Logo } from "@/components/shell/Logo";
 const sections: { title: string; body: string[] }[] = [
   { title: "What HeyBits keeps", body: [
     "Your name, email address and profile picture, which Google sends when you sign in.",
-    "What you enter: habits, tasks, moods, ratings, learnings, notes and photos.",
-    "Your settings.",
+    "What you enter: habits, tasks, moods, ratings, learnings, notes, photos and your weekly reflections.",
+    "Your settings, including the kinds of quote you like, and the quotes you’ve been shown.",
   ] },
   { title: "Who else handles it", body: [
     "Convex stores it and runs the server. Vercel serves the app. Google signs you in.",
+    "Claude, made by Anthropic, picks or writes your daily quote. It gets the kinds you chose, anything you typed about quotes, and the quotes you had lately. It never gets your name, days, habits or photos.",
     "Nobody else is sent anything. There are no ads and no visitor tracking.",
     "Other people using HeyBits cannot open your days or photos. The person who runs it has access to the database, as with any hosted app.",
   ] },

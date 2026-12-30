@@ -1,6 +1,6 @@
 /** Everything a person can do, as changes to documents (shared/model.ts). */
 import { addDays } from "@shared/dates";
-import { SETTINGS_KEY, op, tickKey, type Habit, type Patch, type Schedule, type Task, type Tick } from "@shared/model";
+import { SETTINGS_KEY, op, tickKey, weekKey, type Habit, type Patch, type Schedule, type Task, type Tick } from "@shared/model";
 import { movedKey, reschedule } from "@shared/rules";
 import { guessIcon } from "@/lib/icons";
 import { newKey, type Store } from "./store";
@@ -50,6 +50,7 @@ export function actions(store: Store) {
 
     setDay(date: string, patch: Patch<"days">) { store.dispatch(op("days", date, patch)); },
     setSettings(patch: Patch<"settings">) { store.dispatch(op("settings", SETTINGS_KEY, patch)); },
+    reflect(monday: string, patch: Patch<"reflections">) { store.dispatch(op("reflections", weekKey(monday), patch)); },
     tomorrow: (today: string) => addDays(today, 1),
   };
 }

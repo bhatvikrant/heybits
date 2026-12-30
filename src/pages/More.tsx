@@ -10,6 +10,7 @@ import { isStopped, reschedule, scheduleOn, streak } from "@shared/rules";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { daysText } from "@/components/day/DayPicker";
 import { EditHabit } from "@/components/day/EditDialogs";
+import { QuoteKinds } from "@/components/quote/QuoteKinds";
 import { Card, CardTitle, Page } from "@/components/shell/Page";
 import { Button } from "@/components/ui/button";
 import { habitIcon } from "@/lib/icons";
@@ -36,6 +37,7 @@ export default function MorePage() {
       <div className="grid gap-3">
         <Habits />
         <Preferences />
+        <QuoteCard />
         <Account />
         <p className="px-1 text-sm text-muted-foreground"><Link to="/privacy" className="inline-flex min-h-11 items-center underline decoration-from-font underline-offset-4 hover:text-foreground">Privacy</Link><span className="ml-3">Version {import.meta.env.VITE_APP_VERSION}</span></p>
       </div>
@@ -132,6 +134,16 @@ function Preferences() {
         {install.canPrompt ? <Row label="Install HeyBits" hint="Opens from your home screen, full screen."><Button size="lg" variant="secondary" className="text-sm" onClick={() => void install.install()}>Install</Button></Row> : null}
         {install.manual ? <Row label="Add to your home screen" hint="In Safari, tap Share, then Add to Home Screen." /> : null}
       </div>
+    </Card>
+  );
+}
+
+function QuoteCard() {
+  return (
+    <Card aria-labelledby="quote-kinds">
+      <CardTitle id="quote-kinds">Daily quote</CardTitle>
+      <p className="mt-0.5 mb-3 text-sm text-pretty text-muted-foreground">Pick any mix, or none for a bit of everything.</p>
+      <QuoteKinds labelledBy="quote-kinds" />
     </Card>
   );
 }

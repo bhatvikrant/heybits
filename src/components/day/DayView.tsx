@@ -3,6 +3,8 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { addDays, dayMonth, dayName, longDate } from "@shared/dates";
 import { dayItems, hasEntry } from "@shared/rules";
+import { DailyQuote } from "@/components/quote/DailyQuote";
+import { OneThing, ReflectInvite } from "@/components/review/OnToday";
 import { Card, CardTitle, Page } from "@/components/shell/Page";
 import { Button } from "@/components/ui/button";
 import { useActions, useAppState } from "@/store/context";
@@ -28,6 +30,7 @@ export function DayView({ date, today }: { date: string; today: string }) {
     <Page wide title={isToday ? "Today" : date === addDays(today, -1) ? "Yesterday" : dayName(date)}
       sub={isToday || date === addDays(today, -1) ? `${dayName(date)}, ${dayMonth(date)}` : `${dayMonth(date)}${yearShown ? ` ${date.slice(0, 4)}` : ""}`}
       right={<DayNav date={date} today={today} />}>
+      {isToday ? <><DailyQuote today={today} /><OneThing today={today} /><ReflectInvite today={today} /></> : null}
       {card ? (
         <div className="mx-auto mb-3 w-full max-w-xl lg:mb-4">
           <DayCard date={date} day={day} />

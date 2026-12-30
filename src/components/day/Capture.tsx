@@ -1,4 +1,4 @@
-import { Camera, RefreshCw, Trash2 } from "lucide-react";
+import { Camera, CloudOff, RefreshCw, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { MAX_LEARNINGS, type Day } from "@shared/model";
@@ -95,8 +95,8 @@ function Photo({ date, day }: { date: string; day: Day | undefined }) {
 }
 
 /** Holds its space while the photo is fetched, so nothing below it jumps. */
-export function PhotoFrame({ url, className = "aspect-4/3 rounded-xl" }: { url: string | null | undefined; className?: string }) {
+export function PhotoFrame({ url, className = "aspect-4/3 rounded-xl", alt = "Your photo of the day", small = false }: { url: string | null | undefined; className?: string; alt?: string; /** Too small for words. */ small?: boolean }) {
   return url
-    ? <img src={url} alt="Your photo of the day" className={`photo appear w-full object-cover ${className}`} />
-    : <div className={`flex w-full items-center justify-center bg-secondary px-6 text-center text-sm text-muted-foreground ${className}`}>{url === null ? "This photo will show when you’re back online" : null}</div>;
+    ? <img src={url} alt={alt} className={`photo appear w-full object-cover ${className}`} />
+    : <div className={`flex w-full items-center justify-center bg-secondary px-6 text-center text-sm text-muted-foreground ${className}`}>{url !== null ? null : small ? <CloudOff className="size-5" aria-label="Not on this device yet" /> : "This photo will show when you’re back online"}</div>;
 }

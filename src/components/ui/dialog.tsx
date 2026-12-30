@@ -1,6 +1,6 @@
 import { Dialog as Primitive } from "radix-ui";
 import { XIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
 
@@ -12,6 +12,7 @@ export const DialogFooter = ({ children }: { children: ReactNode }) => (
 
 /** A sheet from the bottom on a phone, a small window on anything wider (index.css, .sheet). */
 export function DialogContent({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
+  const opener = useRef<Element | null>(null);
   return (
     <Primitive.Portal>
       <Primitive.Overlay className="sheet-overlay fixed inset-0 z-50 bg-black/30 dark:bg-black/60" />
@@ -20,8 +21,16 @@ export function DialogContent({ title, children, className }: { title: string; c
           // a phone would open its keyboard over the sheet
           onOpenAutoFocus={(e) => {
             e.preventDefault();
+            opener.current = document.activeElement;
             const box = e.currentTarget as HTMLElement;
             (window.matchMedia("(pointer: coarse)").matches ? box : (box.querySelector("input") ?? box)).focus();
+          }}
+          // back to what opened it; without a Trigger of its own Radix leaves focus nowhere
+          onCloseAutoFocus={(e) => {
+            const el = opener.current;
+            if (!(el instanceof HTMLElement) || !el.isConnected || el === document.body) return;
+            e.preventDefault();
+            el.focus({ preventScroll: true });
           }}
           className={cn("sheet pointer-events-auto max-h-[90dvh] w-full overflow-y-auto overscroll-contain rounded-t-2xl bg-popover p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] text-popover-foreground shadow-pop outline-none sm:max-w-md sm:rounded-2xl sm:pb-5", className)}>
           <div className="mb-4 flex items-center justify-between gap-3">

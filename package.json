@@ -14,9 +14,11 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "auth:setup": "./scripts/setup-auth-env.sh",
+    "quotes:check": "node scripts/check-quotes.mjs",
     "icons": "node scripts/gen-icons.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@auth/core": "^0.41.3",
     "@convex-dev/auth": "^0.0.101",
     "@fontsource-variable/geist": "^5.3.1",

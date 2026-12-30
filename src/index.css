@@ -30,6 +30,7 @@
   --color-done-foreground: var(--done-foreground);
   --color-star: var(--star);
   --color-flame: var(--flame);
+  --color-bar: var(--bar);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -67,6 +68,8 @@
   --done-foreground: oklch(1 0 0);
   --star: oklch(0.62 0.14 65);
   --flame: oklch(0.58 0.17 45);
+  /* a graph's ordinary bars; the one worth noticing takes the text colour */
+  --bar: oklch(0.66 0 0);
   --radius: 0.625rem;
   --shadow-card: 0 0 0 1px oklch(0 0 0 / 5%), 0 1px 2px oklch(0 0 0 / 4%), 0 4px 12px -4px oklch(0 0 0 / 5%);
   --shadow-pop: 0 0 0 1px oklch(0 0 0 / 7%), 0 2px 6px oklch(0 0 0 / 6%), 0 16px 48px -12px oklch(0 0 0 / 22%);
@@ -97,6 +100,7 @@
   --done-foreground: oklch(0.18 0.03 155);
   --star: oklch(0.8 0.14 75);
   --flame: oklch(0.74 0.15 50);
+  --bar: oklch(0.56 0 0);
   --shadow-card: 0 0 0 1px oklch(1 0 0 / 7%);
   --shadow-pop: 0 0 0 1px oklch(1 0 0 / 11%);
 }
@@ -162,4 +166,24 @@ html.no-transitions *, html.no-transitions *::before, html.no-transitions *::aft
   .bar-fill { transition: none; }
   .sheet[data-state="open"] { animation: fade-in 150ms ease-out; }
   .sheet[data-state="closed"] { animation: fade-out 120ms ease-out forwards; }
+}
+
+/* The year's squares (YearView). One hue, stronger for more. */
+.heat { background: var(--secondary); color: var(--foreground); }
+.heat[data-level="1"] { background: color-mix(in oklab, var(--done) 18%, var(--card)); }
+.heat[data-level="2"] { background: color-mix(in oklab, var(--done) 36%, var(--card)); }
+.heat[data-level="3"] { background: color-mix(in oklab, var(--done) 54%, var(--card)); }
+.heat[data-level="4"] { background: color-mix(in oklab, var(--done) 72%, var(--card)); }
+.heat[data-level="5"] { background: var(--done); color: var(--done-foreground); }
+.dark .heat[data-level="4"] { color: var(--done-foreground); }
+/* --m and --d are the month's and the day's line: columns and rows on a phone, the other way round with room */
+.year { display: grid; grid-template-columns: 1.25rem repeat(12, minmax(0, 1fr)); grid-template-rows: 1.25rem repeat(31, 1.5rem); }
+.year-cell { grid-column: var(--m); grid-row: var(--d); }
+.year-month { grid-column: var(--m); grid-row: 1; text-align: center; }
+.year-day { grid-column: 1; grid-row: var(--d); align-self: center; }
+@media (min-width: 64rem) {
+  .year { grid-template-columns: 2rem repeat(31, minmax(0, 1fr)); grid-template-rows: 1.25rem repeat(12, 1.75rem); }
+  .year-cell { grid-column: var(--d); grid-row: var(--m); }
+  .year-month { grid-column: 1; grid-row: var(--m); align-self: center; text-align: start; }
+  .year-day { grid-column: var(--d); grid-row: 1; text-align: center; }
 }

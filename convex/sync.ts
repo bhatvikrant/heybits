@@ -90,6 +90,21 @@ export const apply = mutation({
   },
 });
 
+/** Changes the server makes itself, for the account's devices to follow like any other. */
+export async function write(ctx: MutationCtx, userId: Id<"users">, changes: Pick<Op, "table" | "key" | "patch">[]): Promise<void> {
+  if (!changes.length) return;
+  const state = await stateOf(ctx, userId);
+  const rev = (state?.rev ?? 0) + 1;
+  for (const c of changes) {
+    const row = await ctx.db.query(c.table).withIndex("by_user_key", (q) => q.eq("userId", userId).eq("key", c.key)).unique();
+    const value = { ...applyPatch(row ? strip(row) : undefined, { ...c, at: Date.now() }), userId, rev };
+    if (row) await ctx.db.replace(c.table, row._id, value as never);
+    else await ctx.db.insert(c.table, value as never);
+  }
+  if (state) await ctx.db.patch("syncState", state._id, { rev });
+  else await ctx.db.insert("syncState", { userId, rev });
+}
+
 async function applyOne(ctx: MutationCtx, userId: Id<"users">, rev: number, op: Op): Promise<"changed" | "same" | { error: string }> {
   const row = await ctx.db.query(op.table).withIndex("by_user_key", (q) => q.eq("userId", userId).eq("key", op.key)).unique();
   const before = row ? strip(row) : undefined;

@@ -6,14 +6,18 @@
  * Each field remembers when it was last set (`stamps`), and the later one wins: a phone that was
  * offline all day cannot undo something changed on the laptop since.
  */
-import { isDate } from "./dates.ts";
+import { isDate, weekday } from "./dates.ts";
 
-export const TABLES = ["habits", "ticks", "tasks", "days", "settings"] as const;
+export const TABLES = ["habits", "ticks", "tasks", "days", "settings", "reflections", "quotes"] as const;
 export type Table = (typeof TABLES)[number];
 
 export const MOODS = ["great", "good", "okay", "low", "bad"] as const;
 export type Mood = (typeof MOODS)[number];
 export const MAX_LEARNINGS = 3;
+
+export const QUOTE_KINDS = ["motivating", "calm", "funny", "stoic", "discipline", "gratitude", "creativity"] as const;
+export type QuoteKind = (typeof QUOTE_KINDS)[number];
+export const MAX_QUOTE_OWN = 80;
 
 type Base = { key: string; stamps: Record<string, number>; rev?: number };
 /** Which weekdays a habit is due, from a day on. An empty list means stopped. */
@@ -34,9 +38,16 @@ export type Day = Base & {
   /** The photo's own key (convex/photos.ts). */
   photo?: string; photoStar?: boolean;
 };
-export type Settings = Base & { dayStart?: number; theme?: "system" | "light" | "dark"; onboarded?: boolean };
+export type Settings = Base & { dayStart?: number; theme?: "system" | "light" | "dark"; onboarded?: boolean;
+  /** What the daily quote should be like: any of the kinds, and the person's own words. */
+  quoteKinds?: QuoteKind[]; quoteOwn?: string;
+};
+/** Looking back on a week; the key is weekKey. Every answer is optional. */
+export type Reflection = Base & { best?: string; drained?: string; next?: string };
+/** The quote for a day; the key is its date. Written only by the server (convex/quotes.ts). `by` is there only on one from the checked list. */
+export type Quote = Base & { text: string; by?: string; /** What it was chosen for (prefsKey). */ prefs: string; /** New ones asked for that day. */ used: number };
 
-export type DocOf = { habits: Habit; ticks: Tick; tasks: Task; days: Day; settings: Settings };
+export type DocOf = { habits: Habit; ticks: Tick; tasks: Task; days: Day; settings: Settings; reflections: Reflection; quotes: Quote };
 export type AnyDoc = DocOf[Table];
 /** Fields to set; null takes a field away. */
 export type Patch<T extends Table = Table> = { [K in Exclude<keyof DocOf[T], keyof Base>]?: DocOf[T][K] | null };
@@ -45,6 +56,9 @@ export const op = <T extends Table>(table: T, key: string, patch: Patch<T>): Pic
 
 export const tickKey = (habit: string, date: string) => `${habit}:${date}`;
 export const SETTINGS_KEY = "settings";
+/** `monday` is the day the week starts on. */
+export const weekKey = (monday: string) => `w:${monday}`;
+const isWeekKey = (k: string) => k.startsWith("w:") && isDate(k.slice(2)) && weekday(k.slice(2)) === 0;
 
 /* ---- what each field may hold ---- */
 type Check = (v: unknown) => boolean;
@@ -64,6 +78,8 @@ const schedules: Check = (v) =>
 const learnings: Check = (v) =>
   Array.isArray(v) && v.length <= MAX_LEARNINGS && v.every((l) => isObject(l) && onlyKeys(l, ["text", "star"]) && text(500)(l.text) && (l.star === undefined || bool(l.star)));
 
+const kinds: Check = (v) => Array.isArray(v) && v.length <= QUOTE_KINDS.length && v.every(oneOf(...QUOTE_KINDS)) && new Set(v).size === v.length;
+
 type Fields = Record<string, { check: Check; required?: boolean }>;
 const req = (check: Check) => ({ check, required: true });
 const opt = (check: Check) => ({ check });
@@ -72,14 +88,17 @@ const FIELDS: Record<Table, Fields> = {
   ticks: { habit: req(isKey), date: req(isDate), state: req(oneOf("done", "skipped", "none")) },
   tasks: { title: req(text(200)), date: req(isDate), order: req(num), done: req(bool), movedTo: opt(isDate), dismissed: opt(bool), deleted: opt(bool) },
   days: { mood: opt(oneOf(...MOODS)), rating: opt(int(1, 10)), learnings: opt(learnings), note: opt(text(10_000)), noteStar: opt(bool), photo: opt(isKey), photoStar: opt(bool) },
-  settings: { dayStart: opt(int(0, 6)), theme: opt(oneOf("system", "light", "dark")), onboarded: opt(bool) },
+  settings: { dayStart: opt(int(0, 6)), theme: opt(oneOf("system", "light", "dark")), onboarded: opt(bool), quoteKinds: opt(kinds), quoteOwn: opt(text(MAX_QUOTE_OWN)) },
+  reflections: { best: opt(text(2000)), drained: opt(text(2000)), next: opt(text(500)) },
+  quotes: {},
 };
 
 /** Why a change cannot be made, or null. */
 export function problem(o: Pick<Op, "table" | "key" | "patch">, existing: AnyDoc | undefined): string | null {
   const fields = Object.hasOwn(FIELDS, o.table) ? FIELDS[o.table] : undefined;
-  if (!fields) return "Unknown kind of change";
-  if (!isKey(o.key) || (o.table === "days" && !isDate(o.key)) || (o.table === "settings" && o.key !== SETTINGS_KEY)) return "Unknown item";
+  // a quote comes from the server; nobody can write their own under someone's name
+  if (!fields || o.table === "quotes") return "Unknown kind of change";
+  if (!isKey(o.key) || (o.table === "days" && !isDate(o.key)) || (o.table === "settings" && o.key !== SETTINGS_KEY) || (o.table === "reflections" && !isWeekKey(o.key))) return "Unknown item";
   if (!isObject(o.patch)) return "Nothing to change";
   for (const [k, v] of Object.entries(o.patch)) {
     const f = Object.hasOwn(fields, k) ? fields[k] : undefined;
