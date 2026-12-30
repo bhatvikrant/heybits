@@ -1,7 +1,7 @@
 /** Looking back on a week. Like the day's numbers (rules.ts), nothing here is stored. */
 import { addDays, daysBetween, weekday } from "./dates.ts";
 import type { Day, Habit, Mood, Reflection, Task } from "./model.ts";
-import { dayItems, isScheduled, startOf, stateOn, type Ticks } from "./rules.ts";
+import { dayItems, isScheduled, startOf, stateOn, weekCount, type Ticks, type WeekCount } from "./rules.ts";
 
 export type WeekData = { habits: ReadonlyMap<string, Habit>; ticks: Ticks; tasks: ReadonlyMap<string, Task>; days: ReadonlyMap<string, Day> };
 
@@ -36,13 +36,15 @@ export function totals(dates: string[], d: WeekData): Totals {
 
 /** `open`: still to come, or today and not done yet. `off`: not due that day. */
 export type Cell = "done" | "missed" | "skipped" | "open" | "off";
-export type HabitWeek = { habit: Habit; cells: Cell[]; done: number; due: number };
+export type HabitWeek = { habit: Habit; cells: Cell[]; done: number; due: number; /** With a weekly number, which is then what is due. */ week?: WeekCount };
 
 export function habitWeek(monday: string, today: string, d: Pick<WeekData, "habits" | "ticks">): HabitWeek[] {
   const dates = weekDates(monday);
   return [...d.habits.values()]
     .sort((a, b) => a.order - b.order || a.key.localeCompare(b.key))
-    .map((habit) => {
+    .map((habit): HabitWeek => {
+      const week = weekCount(habit, monday, d.ticks);
+      if (week) return { habit, cells: dates.map((date): Cell => (stateOn(habit, date, d.ticks) === "done" ? "done" : "off")), done: week.done, due: week.times, week };
       const cells = dates.map((date): Cell => {
         const state = stateOn(habit, date, d.ticks);
         if (state === "done") return "done";
@@ -53,7 +55,7 @@ export function habitWeek(monday: string, today: string, d: Pick<WeekData, "habi
       const done = cells.filter((c) => c === "done").length;
       return { habit, cells, done, due: done + cells.filter((c, i) => c === "missed" || (c === "open" && dates[i] === today)).length };
     })
-    .filter((h) => h.cells.some((c) => c !== "off"));
+    .filter((h) => h.week || h.cells.some((c) => c !== "off"));
 }
 
 export type WeekDay = { date: string; rating?: number; mood?: Mood; future: boolean };

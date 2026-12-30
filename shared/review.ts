@@ -1,7 +1,7 @@
 /** Looking back on a month or a year. Worked out each time from what was entered, so a late edit corrects it. */
 import { addDays, addMonths, daysBetween, monthDays, weekday } from "./dates.ts";
 import { AREAS, MOODS, type Area, type Goal, type Habit, type Mood } from "./model.ts";
-import { STREAK_SHOWN_FROM, isScheduled, startOf, stateOn } from "./rules.ts";
+import { STREAK_SHOWN_FROM, isDue, runs, stateOn, unitOf, type Unit } from "./rules.ts";
 import { mondayOf, totals, type Totals, type WeekData } from "./week.ts";
 
 export type ReviewData = WeekData & { goals: ReadonlyMap<string, Goal> };
@@ -13,8 +13,7 @@ export function habitsKept(dates: string[], d: Pick<WeekData, "habits" | "ticks"
   return [...d.habits.values()].sort((a, b) => a.order - b.order || a.key.localeCompare(b.key)).flatMap((habit) => {
     let [done, due] = [0, 0];
     for (const date of dates) {
-      const state = stateOn(habit, date, d.ticks);
-      if (state === "done") { done++; due++; } else if (state === "none" && date >= startOf(habit) && isScheduled(habit, date)) due++;
+      if (stateOn(habit, date, d.ticks) === "done") { done++; due++; } else if (isDue(habit, date, d.ticks)) due++;
     }
     return due ? [{ habit, done, due }] : [];
   });
@@ -27,16 +26,14 @@ export function areasKept(habits: HabitKept[]): (Kept & { area: Area })[] {
   });
 }
 
-/** The longest run of scheduled days done within these days; null when none is long enough to name. */
-export function longestRun(dates: string[], today: string, d: Pick<WeekData, "habits" | "ticks">): { habit: Habit; days: number } | null {
-  let best: { habit: Habit; days: number } | null = null;
+export type Run = { habit: Habit; count: number; unit: Unit };
+/** The longest run within these days; null when none is long enough to name. Weeks and days are compared by how long they took. */
+export function longestRun(dates: string[], today: string, d: Pick<WeekData, "habits" | "ticks">): Run | null {
+  let best: Run | null = null;
+  const span = (r: Run) => r.count * (r.unit === "week" ? 7 : 1);
   for (const habit of [...d.habits.values()].sort((a, b) => a.order - b.order)) {
-    let run = 0;
-    for (const date of dates) {
-      const state = stateOn(habit, date, d.ticks);
-      if (state === "done") { if (++run >= STREAK_SHOWN_FROM && run > (best?.days ?? 0)) best = { habit, days: run }; }
-      else if (state === "none" && date !== today && isScheduled(habit, date)) run = 0;
-    }
+    const run: Run = { habit, count: runs(habit, dates, d.ticks, today).longest, unit: unitOf(habit) };
+    if (run.count >= STREAK_SHOWN_FROM[run.unit] && (!best || span(run) > span(best))) best = run;
   }
   return best;
 }
@@ -84,7 +81,7 @@ export type Month = {
   habits: HabitKept[];
   areas: (Kept & { area: Area })[];
   best: { date: string; rating: number } | null;
-  streak: { habit: Habit; days: number } | null;
+  streak: Run | null;
   keptBest: HabitKept | null;
   photos: Photo[]; learnings: Learned[]; achievements: Achievement[];
 };
@@ -129,7 +126,7 @@ export type YearReview = {
   days: number;
   totals: Totals;
   bestMonth: { first: string; rating: number } | null;
-  streak: { habit: Habit; days: number } | null;
+  streak: Run | null;
   moods: { mood: Mood; days: number }[];
   /** The weekday most often great or good, when one stands out. 0 is Monday. */
   brightest: number | null;

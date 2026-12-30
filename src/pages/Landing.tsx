@@ -77,7 +77,7 @@ function Demo() {
         <ul>
           {SAMPLE.map((s, i) => {
             const Icon = s.icon ? habitIcon(s.icon) : null;
-            return <ItemRow key={s.name} name={s.name} icon={Icon ? <Icon aria-hidden /> : undefined} streak={s.streak + (done[i] && s.streak && i ? 1 : 0)} state={done[i] ? "done" : "none"} onToggle={() => setDone(done.map((d, j) => (j === i ? !d : d)))} />;
+            return <ItemRow key={s.name} name={s.name} icon={Icon ? <Icon aria-hidden /> : undefined} streak={s.streak ? { count: s.streak + (done[i] && i ? 1 : 0), unit: "day" } : undefined} state={done[i] ? "done" : "none"} onToggle={() => setDone(done.map((d, j) => (j === i ? !d : d)))} />;
           })}
         </ul>
       </Card>

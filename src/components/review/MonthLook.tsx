@@ -9,6 +9,7 @@ import { Rating } from "@/components/day/Rating";
 import { StarMark } from "@/components/day/Star";
 import { Card, CardTitle } from "@/components/shell/Page";
 import { cn } from "@/lib/utils";
+import { runText } from "@/lib/when";
 import { useActions, useAppState } from "@/store/context";
 import { Achieved, BarRow, Moods, PhotoTile, shortDay } from "./Parts";
 import { Figure, dayLink, one } from "./WeekView";
@@ -31,7 +32,7 @@ export function Highlights({ month, today }: { month: Month; today: string }) {
   const { best, streak, keptBest } = month;
   const rows: { label: string; value: ReactNode }[] = [];
   if (best) rows.push({ label: "Best day", value: <Link to={dayLink(best.date, today)} className="relative underline decoration-muted-foreground/50 decoration-from-font underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-3 hover:decoration-foreground">{dayMonth(best.date)}, rated {best.rating}</Link> });
-  if (streak) rows.push({ label: "Longest streak", value: `${streak.habit.name}, ${streak.days}\u00a0days` });
+  if (streak) rows.push({ label: "Longest streak", value: `${streak.habit.name}, ${runText(streak.count, streak.unit).replace(" ", "\u00a0")}` });
   if (keptBest) rows.push({ label: "Best-kept habit", value: `${keptBest.habit.name}, ${keptBest.done}\u00a0of\u00a0${keptBest.due}` });
   if (!rows.length) return null;
   return (
@@ -90,7 +91,7 @@ export function MonthHabits({ month }: { month: Month }) {
   return (
     <Card aria-labelledby="month-habits">
       <CardTitle id="month-habits">Habits</CardTitle>
-      <p className="mt-0.5 text-sm text-muted-foreground">Days done out of days due. Skipped days are left out.</p>
+      <p className="mt-0.5 text-sm text-muted-foreground">How often each was done, out of when it was due. Skipped ones are left out.</p>
       <ul className="mt-1">{habits.map((h) => row(h.habit.key, h.habit.name, h))}</ul>
       {areas.length
         ? <><h3 className="mt-3 border-t pt-3 text-sm font-medium">By life area</h3><ul>{areas.map((a) => row(a.area, AREA_LABEL[a.area], a))}</ul></>

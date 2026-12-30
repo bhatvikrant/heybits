@@ -21,7 +21,7 @@ import { useInstall } from "@/lib/install";
 import { leavePush } from "@/lib/push";
 import { applyTheme, storedTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
-import { when } from "@/lib/when";
+import { runText, when } from "@/lib/when";
 import { EVERY_DAY } from "@/store/actions";
 import { useActions, useAppState, useOffline, useSettings, useStore, useToday } from "@/store/context";
 
@@ -78,10 +78,10 @@ function Habits() {
       {active.length ? (
         <ul className="mt-1 divide-y">
           {active.map((h) => {
-            const { longest } = streak(h, data.ticks, today);
+            const { longest, unit } = streak(h, data.ticks, today);
             return (
               <li key={h.key} className="flex items-center gap-2 py-2">
-                {name(h, [daysText(scheduleOn(h, today)?.days ?? []), h.area ? AREA_LABEL[h.area] : null, longest > 1 ? `best run ${longest} days` : null].filter(Boolean).join(", "), when(h.time, h.cue))}
+                {name(h, [daysText(scheduleOn(h, today) ?? { days: [] }), h.area ? AREA_LABEL[h.area] : null, longest > 1 ? `best run ${runText(longest, unit)}` : null].filter(Boolean).join(", "), when(h.time, h.cue))}
                 <Button variant="ghost" size="lg" className="px-3 text-sm" aria-label={`Edit ${h.name}`} onClick={() => setEditing(h)}>Edit</Button>
                 <Button variant="ghost" size="lg" className="-mr-3 px-3 text-sm text-muted-foreground" aria-label={`Stop ${h.name}`}
                   onClick={() => { act.stopHabit(h, today); toast(`${h.name} stopped`, { duration: 6000, action: { label: "Undo", onClick: () => act.setSchedules(h, h.schedules) } }); }}>Stop</Button>
@@ -95,11 +95,11 @@ function Habits() {
           <h3 className="mt-4 text-sm font-medium text-muted-foreground">Stopped</h3>
           <ul className="mt-1 divide-y">
             {stopped.map((h) => {
-              const last = h.schedules.filter((s) => s.days.length).at(-1)?.days ?? EVERY_DAY;
+              const last = h.schedules.filter((s) => s.days.length).at(-1) ?? { days: EVERY_DAY, times: undefined };
               return (
                 <li key={h.key} className="flex items-center gap-2 py-2">
                   {name(h, "Its past days are kept")}
-                  <Button variant="ghost" size="lg" className="-mr-3 px-3 text-sm" aria-label={`Start ${h.name} again`} onClick={() => act.setSchedules(h, reschedule(h.schedules, today, last))}>Start again</Button>
+                  <Button variant="ghost" size="lg" className="-mr-3 px-3 text-sm" aria-label={`Start ${h.name} again`} onClick={() => act.setSchedules(h, reschedule(h.schedules, today, last.days, last.times))}>Start again</Button>
                 </li>
               );
             })}

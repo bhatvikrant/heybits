@@ -139,11 +139,11 @@ function Habits({ habits }: { habits: HabitWeek[] }) {
         <div aria-hidden="true" className="grid w-42 shrink-0 max-[359px]:w-34 grid-cols-7 text-center text-xs text-muted-foreground">{WEEKDAYS.map((d, i) => <span key={i}>{d[0]}</span>)}</div>
       </div>
       <ul className="mt-1 divide-y">
-        {habits.map(({ habit, cells, done, due }) => (
+        {habits.map(({ habit, cells, done, due, week }) => (
           <li key={habit.key} className="flex items-center justify-between gap-3 py-2.5">
             <div className="min-w-0">
               <span className="block leading-snug wrap-anywhere">{habit.name}</span>
-              <span className="text-sm text-muted-foreground tabular">{due ? `${done} of ${due}` : "Not due yet"}</span>
+              <span className="text-sm text-muted-foreground tabular">{week ? `${done} of ${due}, any days${week.skipped ? ", skipped" : ""}` : due ? `${done} of ${due}` : "Not due yet"}</span>
               <span className="sr-only">{cells.map((c, i) => (SAID[c] ? `, ${WEEKDAYS_LONG[i]} ${SAID[c]}` : "")).join("")}</span>
             </div>
             <div aria-hidden="true" className="grid w-42 shrink-0 max-[359px]:w-34 grid-cols-7">{cells.map((c, i) => <span key={i} className="flex h-5 items-center justify-center">{MARK[c]}</span>)}</div>

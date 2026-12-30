@@ -12,6 +12,7 @@ import { yearTitle } from "@/components/review/YearView";
 import { Page } from "@/components/shell/Page";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { runText } from "@/lib/when";
 import { useActions, useAppState, useSettings, useToday } from "@/store/context";
 
 /** More than this on one card is a list, not a memory. */
@@ -66,7 +67,7 @@ function cardsOf(r: YearReview, squares: ReactNode): CardOf[] {
     r.bestMonth || r.streak ? { key: "best", label: "Highlights", body: (
       <div className="space-y-8">
         {r.bestMonth ? <div><p className="mb-1 text-sm">Best month</p><Big>{monthName(r.bestMonth.first).split(" ")[0]}</Big><Small>Your highest rated, at {one(r.bestMonth.rating)} out of 10 on average.</Small></div> : null}
-        {r.streak ? <div><p className="mb-1 text-sm">Longest streak</p><Big>{r.streak.days} days</Big><Small>{r.streak.habit.name}, every time it was due.</Small></div> : null}
+        {r.streak ? <div><p className="mb-1 text-sm">Longest streak</p><Big>{runText(r.streak.count, r.streak.unit)}</Big><Small>{r.streak.habit.name}, {r.streak.unit === "week" ? "as many times a week as you aimed for" : "every time it was due"}.</Small></div> : null}
       </div>
     ) } : null,
     r.moods.some((m) => m.days) ? { key: "moods", label: "Mood", body: <><Moods moods={r.moods} />{r.brightest !== null ? <p className="mt-6 text-pretty"><b className="font-semibold">{WEEKDAYS_LONG[r.brightest]}s</b> were most often great or good.</p> : null}</> } : null,

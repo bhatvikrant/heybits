@@ -24,8 +24,13 @@ export type QuoteKind = (typeof QUOTE_KINDS)[number];
 export const MAX_QUOTE_OWN = 80;
 
 type Base = { key: string; stamps: Record<string, number>; rev?: number };
-/** Which weekdays a habit is due, from a day on. An empty list means stopped. */
-export type Schedule = { from: string; days: number[] };
+/**
+ * Which weekdays a habit is due, from a day on. An empty list means stopped. With `times` it is instead a number
+ * of days a week, whichever they are; `days` then has all seven, which a version from before `times` reads as every day.
+ */
+export type Schedule = { from: string; days: number[]; times?: number };
+/** Seven times a week is every day. */
+export const MAX_TIMES = 6;
 export type Habit = Base & {
   name: string; icon: string; schedules: Schedule[]; order: number;
   /** What it follows, in the person's words: "After dinner". Doing it at the same moment each time is what makes it a habit. */
@@ -100,8 +105,8 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "obj
 
 const schedules: Check = (v) =>
   Array.isArray(v) && v.length >= 1 && v.length <= 500 &&
-  v.every((s, i) => isObject(s) && onlyKeys(s, ["from", "days"]) && isDate(s.from) && Array.isArray(s.days) && s.days.length <= 7 &&
-    s.days.every(int(0, 6)) && new Set(s.days).size === s.days.length && (i === 0 || (v[i - 1] as Schedule).from < (s.from as string)));
+  v.every((s, i) => isObject(s) && onlyKeys(s, ["from", "days", "times"]) && isDate(s.from) && Array.isArray(s.days) && s.days.length <= 7 &&
+    s.days.every(int(0, 6)) && new Set(s.days).size === s.days.length && (s.times === undefined || (int(1, MAX_TIMES)(s.times) && s.days.length === 7)) && (i === 0 || (v[i - 1] as Schedule).from < (s.from as string)));
 const learnings: Check = (v) =>
   Array.isArray(v) && v.length <= MAX_LEARNINGS && v.every((l) => isObject(l) && onlyKeys(l, ["text", "star"]) && text(500)(l.text) && (l.star === undefined || bool(l.star)));
 

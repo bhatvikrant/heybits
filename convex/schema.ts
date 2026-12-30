@@ -13,11 +13,11 @@ const area = v.optional(v.union(v.literal("health"), v.literal("career"), v.lite
 export default defineSchema({
   ...authTables,
 
-  /** Anything that repeats. `schedules` is the history of which days it is due (0 is Monday); an empty list of days is a stopped habit. */
+  /** Anything that repeats. `schedules` is the history of which days it is due (0 is Monday); an empty list of days is a stopped habit, and `times` is a number of days a week, whichever they are. */
   habits: defineTable({
     ...synced,
     name: v.string(), icon: v.string(), order: v.number(),
-    schedules: v.array(v.object({ from: v.string(), days: v.array(v.number()) })),
+    schedules: v.array(v.object({ from: v.string(), days: v.array(v.number()), times: v.optional(v.number()) })),
     cue: v.optional(v.string()), time: v.optional(v.string()), area,
   }).index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
 

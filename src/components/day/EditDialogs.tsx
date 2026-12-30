@@ -7,7 +7,7 @@ import { HABIT_ICONS } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { EVERY_DAY } from "@/store/actions";
 import { useActions } from "@/store/context";
-import { DayPicker } from "./DayPicker";
+import { DEFAULT_TIMES, DayPicker, TIMES_HINT, TimesPicker } from "./DayPicker";
 import { AreaField, CueField, TimeField, field } from "./Fields";
 
 export function EditHabit({ habit, today, onClose }: { habit: Habit | null; today: string; onClose: () => void }) {
@@ -22,13 +22,16 @@ function HabitForm({ habit, today, onClose }: { habit: Habit; today: string; onC
   const [name, setName] = useState(habit.name);
   const [icon, setIcon] = useState(habit.icon);
   const [days, setDays] = useState(() => scheduleOn(habit, today)?.days ?? EVERY_DAY);
+  const [weekly, setWeekly] = useState(() => !!scheduleOn(habit, today)?.times);
+  const [times, setTimes] = useState(() => scheduleOn(habit, today)?.times ?? DEFAULT_TIMES);
+  const ready = !!name.trim() && (weekly || days.length > 0);
   const [cue, setCue] = useState(habit.cue ?? "");
   const [time, setTime] = useState(habit.time ?? "");
   const [area, setArea] = useState(habit.area ?? null);
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !days.length) return;
-    act.editHabit(habit, { name, icon, days, cue, time, area }, today);
+    if (!ready) return;
+    act.editHabit(habit, { name, icon, days, times: weekly ? times : null, cue, time, area }, today);
     onClose();
   };
   return (
@@ -36,9 +39,15 @@ function HabitForm({ habit, today, onClose }: { habit: Habit; today: string; onC
       <label className="block text-sm font-medium">Name<input type="text" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} autoComplete="off" className={cn(field, "mt-1.5 font-normal")} /></label>
       <CueField value={cue} onChange={setCue} />
       <div>
-        <div className="mb-1.5 text-sm font-medium">Days</div>
-        <DayPicker value={days} onChange={setDays} />
-        <p className="mt-1.5 text-sm text-muted-foreground">{days.length ? "New days count from today. Earlier days stay as they were." : "Pick at least one day."}</p>
+        <div id="often" className="mb-1.5 text-sm font-medium">How often</div>
+        <div role="group" aria-labelledby="often" className="mb-1.5 grid grid-cols-2 gap-1.5">
+          {[{ is: false, label: "Set days" }, { is: true, label: "Times a week" }].map((c) => (
+            <button key={c.label} type="button" aria-pressed={weekly === c.is} onClick={() => setWeekly(c.is)}
+              className={cn("h-11 rounded-lg text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50", weekly === c.is ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground")}>{c.label}</button>
+          ))}
+        </div>
+        {weekly ? <TimesPicker value={times} onChange={setTimes} /> : <DayPicker value={days} onChange={setDays} />}
+        <p className="mt-1.5 text-sm text-pretty text-muted-foreground">{weekly ? `${TIMES_HINT} Earlier weeks stay as they were.` : days.length ? "New days count from today. Earlier days stay as they were." : "Pick at least one day."}</p>
       </div>
       <TimeField value={time} onChange={setTime} />
       <AreaField value={area} onChange={setArea} hint="Optional. The month review adds up each area, past days too." />
@@ -53,7 +62,7 @@ function HabitForm({ habit, today, onClose }: { habit: Habit; today: string; onC
           ))}
         </div>
       </div>
-      <DialogFooter><Button type="submit" size="lg" className="w-full" disabled={!name.trim() || !days.length}>Save</Button></DialogFooter>
+      <DialogFooter><Button type="submit" size="lg" className="w-full" disabled={!ready}>Save</Button></DialogFooter>
     </form>
   );
 }

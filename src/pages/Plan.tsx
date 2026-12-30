@@ -4,7 +4,7 @@ import { Link, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { addDays, dayMonth, dayName, daysBetween, isDate, longDate, timeText } from "@shared/dates";
 import type { Habit, Task } from "@shared/model";
-import { WEEKS_AHEAD, planDay, type PlanDay, type PlanItem } from "@shared/plan";
+import { WEEKS_AHEAD, anyDay, planDay, type PlanDay, type PlanItem } from "@shared/plan";
 import { mondayOf, weekDates } from "@shared/week";
 import { EditHabit } from "@/components/day/EditDialogs";
 import { TaskSheet, dayWord, type TaskTarget } from "@/components/day/TaskSheet";
@@ -28,6 +28,7 @@ export default function PlanPage() {
   const ahead = daysBetween(thisWeek, monday) / 7;
   const go = (n: number) => { const to = addDays(monday, n * 7); setParams(to === thisWeek ? {} : { week: to }, { replace: true }); };
   const days = useMemo(() => weekDates(monday).map((d) => planDay(d, data, dayStart)), [monday, data, dayStart]);
+  const anytime = useMemo(() => anyDay(monday, data), [monday, data]);
   const [target, setTarget] = useState<TaskTarget | null>(null);
   const [habit, setHabit] = useState<Habit | null>(null);
   const [dragged, setDragged] = useState<Task | null>(null);
@@ -49,6 +50,24 @@ export default function PlanPage() {
           <Button variant="ghost" size="icon-lg" aria-label="The week after" disabled={ahead === WEEKS_AHEAD} onClick={() => go(1)}><ChevronRight className="size-5" /></Button>
         </div>
       }>
+      {anytime.length ? (
+        <section aria-labelledby="any-day" className="mb-3 rounded-2xl bg-card p-3 shadow-card">
+          <h2 id="any-day" className="px-1 text-sm font-medium">Any day this week</h2>
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {anytime.map(({ habit: h, week }) => {
+              const Icon = habitIcon(h.icon);
+              return (
+                <li key={h.key} className="min-w-0">
+                  <button type="button" onClick={() => setHabit(h)} className="flex min-h-11 items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left text-sm leading-snug outline-none hover:bg-secondary/60 focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-secondary">
+                    {week.done >= week.times ? <Check className="size-4 shrink-0 text-done" strokeWidth={3} aria-hidden /> : <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
+                    <span className="min-w-0 wrap-anywhere">{h.name}</span><span className="shrink-0 text-muted-foreground tabular">{week.skipped ? "Skipped" : `${week.done} of ${week.times}`}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
       <ol className="grid gap-3 xl:grid-cols-7 xl:items-stretch xl:gap-2">
         {days.map((d) => (d.date < today
           ? <Past key={d.date} day={d} />

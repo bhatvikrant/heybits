@@ -1,14 +1,15 @@
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { addDays, dayName } from "@shared/dates";
-import type { Habit, Task } from "@shared/model";
-import { STREAK_SHOWN_FROM, dayItems, leftovers, startOf, isStopped, streak } from "@shared/rules";
+import { mondayOf } from "@shared/week";
+import { tickKey, type Habit, type Task } from "@shared/model";
+import { STREAK_SHOWN_FROM, dayItems, leftovers, startOf, isStopped, streak, type HabitItem } from "@shared/rules";
 import { Card, CardTitle } from "@/components/shell/Page";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { celebrate } from "@/lib/celebrate";
 import { habitIcon } from "@/lib/icons";
-import { when } from "@/lib/when";
+import { weekNote, when } from "@/lib/when";
 import { useActions, useAppState, useSettings } from "@/store/context";
 import { AddItem } from "./AddItem";
 import { EditHabit } from "./EditDialogs";
@@ -22,8 +23,9 @@ export function DayList({ date, today }: { date: string; today: string }) {
   const act = useActions();
   const dayStart = useSettings()?.dayStart;
   const isToday = date === today;
+  const which = mondayOf(date) === mondayOf(today) ? "this week" : "that week";
   const items = useMemo(() => dayItems(date, data.habits.values(), data.ticks, data.tasks.values(), dayStart), [date, data.habits, data.ticks, data.tasks, dayStart]);
-  const streaks = useMemo(() => new Map(isToday ? [...data.habits.values()].map((h) => [h.key, streak(h, data.ticks, today).current]) : []), [isToday, data.habits, data.ticks, today]);
+  const streaks = useMemo(() => new Map(isToday ? [...data.habits.values()].map((h) => [h.key, streak(h, data.ticks, today)]) : []), [isToday, data.habits, data.ticks, today]);
   const [editing, setEditing] = useState<Habit | null>(null);
   const [changing, setChanging] = useState<TaskTarget | null>(null);
   const bar = useRef<HTMLDivElement>(null);
@@ -33,15 +35,20 @@ export function DayList({ date, today }: { date: string; today: string }) {
   const { done, due } = items;
   const all = due > 0 && done === due;
   /** A tap that finishes the list sets it off; one more arriving from another device does not. */
-  const finished = (was: "done" | "none" | "skipped", becomes: "done" | "none" | "skipped") => {
-    const after = { done: done - +(was === "done") + +(becomes === "done"), due: due - +(was !== "skipped") + +(becomes !== "skipped") };
-    if (isToday && !all && after.done > 0 && after.done === after.due && bar.current) celebrate(date, bar.current);
+  const finished = (after: { done: number; due: number }) => { if (isToday && !all && after.done > done && after.done === after.due && bar.current) celebrate(date, bar.current); };
+  type State = HabitItem["state"];
+  const setHabit = (h: Habit, to: State) => {
+    // a week's number can make a day count or stop counting, so what comes after is worked out the same way as what is shown
+    const key = tickKey(h.key, date);
+    finished(dayItems(date, data.habits.values(), new Map(data.ticks).set(key, { key, habit: h.key, date, state: to, stamps: {} }), items.tasks));
+    act.tick(h.key, date, to);
   };
-  const setHabit = (h: Habit, was: "done" | "none" | "skipped", to: "done" | "none" | "skipped") => { finished(was, to); act.tick(h.key, date, to); };
-  const skip = (h: Habit, was: "done" | "none" | "skipped") => {
-    if (was === "skipped") return act.tick(h.key, date, "none");
-    setHabit(h, was, "skipped");
-    undo(`${h.name} skipped`, () => act.tick(h.key, date, was));
+  const skip = ({ habit: h, state, week }: HabitItem) => {
+    if (state === "skipped") return week ? act.unskipWeek(h, date) : act.tick(h.key, date, "none");
+    // the mark would take the place of today's tick
+    if (week && state === "done") return;
+    setHabit(h, "skipped");
+    undo(week ? `${h.name} skipped ${which}` : `${h.name} skipped`, () => act.tick(h.key, date, state));
   };
 
   return (
@@ -58,14 +65,16 @@ export function DayList({ date, today }: { date: string; today: string }) {
       {isToday ? <CarryOver today={today} /> : null}
       {items.habits.length || items.tasks.length ? (
         <ul aria-labelledby="list" className="mt-1">
-          {items.habits.map(({ habit: h, state }) => {
+          {items.habits.map((item) => {
+            const { habit: h, state, week } = item;
             const Icon = habitIcon(h.icon);
-            const run = streaks.get(h.key) ?? 0;
+            const run = streaks.get(h.key);
             return (
-              <ItemRow key={h.key} name={h.name} icon={<Icon aria-hidden />} state={state} note={when(h.time, h.cue)} streak={run >= STREAK_SHOWN_FROM ? run : 0}
-                onToggle={() => setHabit(h, state, state === "done" ? "none" : "done")} onHold={() => skip(h, state)}
+              <ItemRow key={h.key} name={h.name} icon={<Icon aria-hidden />} state={state} quiet={!!week && week.done >= week.times} skipped={week ? `Skipped ${which}` : undefined}
+                note={week ? weekNote(week, which, h.time, h.cue) : when(h.time, h.cue)} streak={run && run.current >= STREAK_SHOWN_FROM[run.unit] ? { count: run.current, unit: run.unit } : undefined}
+                onToggle={() => setHabit(h, state === "done" ? "none" : "done")} onHold={() => skip(item)}
                 menu={<>
-                  <DropdownMenuItem onSelect={() => skip(h, state)}>{state === "skipped" ? "Don’t skip" : isToday ? "Skip today" : "Skip this day"}</DropdownMenuItem>
+                  {week && state === "done" ? null : <DropdownMenuItem onSelect={() => skip(item)}>{state === "skipped" ? "Don’t skip" : week ? `Skip ${which}` : isToday ? "Skip today" : "Skip this day"}</DropdownMenuItem>}
                   <DropdownMenuItem onSelect={() => setEditing(h)}>Edit</DropdownMenuItem>
                   {isToday ? <DropdownMenuItem onSelect={() => { act.stopHabit(h, today); undo(`${h.name} stopped`, () => act.setSchedules(h, h.schedules)); }}>Stop this habit</DropdownMenuItem> : null}
                 </>} />
@@ -73,7 +82,7 @@ export function DayList({ date, today }: { date: string; today: string }) {
           })}
           {items.tasks.map((t) => (
             <ItemRow key={t.key} name={t.title} state={t.done ? "done" : "none"} note={t.movedTo && !t.done ? (t.movedTo === today ? "Moved to today" : `Moved to ${dayName(t.movedTo)}`) : when(t.time)}
-              onToggle={() => { finished(t.done ? "done" : "none", t.done ? "none" : "done"); act.editTask(t, { done: !t.done }); }}
+              onToggle={() => { if (!t.done) finished({ done: done + 1, due }); act.editTask(t, { done: !t.done }); }}
               menu={<>
                 {isToday && !t.done && !t.movedTo ? <DropdownMenuItem onSelect={() => { const to = addDays(today, 1); act.moveTasks([t], to); undo("Moved to tomorrow", () => act.unmoveTasks([t], to)); }}>Move to tomorrow</DropdownMenuItem> : null}
                 <DropdownMenuItem onSelect={() => setChanging({ task: t })}>Edit</DropdownMenuItem>

@@ -39,10 +39,10 @@ test("habits: skipped days are left out, areas add up, the best kept and longest
   }));
   expect(m.habits.map((h) => [h.habit.key, h.done, h.due])).toEqual([["run", 6, 9], ["sleep", 4, 10], ["read", 10, 10], ["late", 2, 2]]);
   expect(m.areas).toEqual([{ area: "health", done: 10, due: 19 }, { area: "learning", done: 10, due: 10 }]);
-  expect(m.streak).toMatchObject({ habit: { key: "read" }, days: 10 });
+  expect(m.streak).toMatchObject({ habit: { key: "read" }, count: 10, unit: "day" });
   expect(m.keptBest!.habit.key).toBe("read");
   // a skip in the middle neither adds nor breaks
-  expect(monthOf("2027-01-01", "2027-01-07", data({ habits: [habit("run")], ticks: [...days.slice(0, 5).map((x) => tick("run", x)), tick("run", days[5], "skipped"), tick("run", days[6])] })).streak!.days).toBe(6);
+  expect(monthOf("2027-01-01", "2027-01-07", data({ habits: [habit("run")], ticks: [...days.slice(0, 5).map((x) => tick("run", x)), tick("run", days[5], "skipped"), tick("run", days[6])] })).streak!.count).toBe(6);
 });
 
 test("achievements are what was starred and the steps ticked in the month", () => {
@@ -75,7 +75,7 @@ test("the year starts at the first entry and is finished on 31 December", () => 
     days: days.map((key, i) => ({ key, mood: (Date.parse(key) / 864e5 + 4) % 7 === 6 ? "great" as const : "okay" as const, rating: key < "2027-04-01" ? 5 : 8, photo: `p${i}`, ...(i === 0 ? { photoStar: true } : {}) })),
   });
   const y = yearReview(2027, "2027-05-20", d)!;
-  expect(y).toMatchObject({ from: "2027-03-10", to: "2027-05-20", finished: false, days: 60, bestMonth: { first: "2027-05-01", rating: 8 }, streak: { days: 7 }, brightest: 5 });
+  expect(y).toMatchObject({ from: "2027-03-10", to: "2027-05-20", finished: false, days: 60, bestMonth: { first: "2027-05-01", rating: 8 }, streak: { count: 7 }, brightest: 5 });
   expect(y.photos).toHaveLength(9);
   expect(y.photos[0].key).toBe("p0");
   // days before the first entry do not count as missed
