@@ -13,6 +13,7 @@ import { DayCard } from "./DayCard";
 import { DayList } from "./DayList";
 import { MoodPicker } from "./Mood";
 import { Rating } from "./Rating";
+import { RatedHigher, Tiles } from "./Tiles";
 
 /** Any day, today's included. A past day opens as its card and is edited in place. */
 export function DayView({ date, today }: { date: string; today: string }) {
@@ -30,7 +31,7 @@ export function DayView({ date, today }: { date: string; today: string }) {
     <Page wide title={isToday ? "Today" : date === addDays(today, -1) ? "Yesterday" : dayName(date)}
       sub={isToday || date === addDays(today, -1) ? `${dayName(date)}, ${dayMonth(date)}` : `${dayMonth(date)}${yearShown ? ` ${date.slice(0, 4)}` : ""}`}
       right={<DayNav date={date} today={today} />}>
-      {isToday ? <><DailyQuote today={today} /><OneThing today={today} /><ReflectInvite today={today} /></> : null}
+      {isToday ? <><DailyQuote today={today} /><OneThing today={today} /><ReflectInvite today={today} /><Tiles today={today} /></> : null}
       {card ? (
         <div className="mx-auto mb-3 w-full max-w-xl lg:mb-4">
           <DayCard date={date} day={day} />
@@ -52,7 +53,7 @@ export function DayView({ date, today }: { date: string; today: string }) {
               <CardTitle id="rating">Rate the day</CardTitle>
               <Rating labelledBy="rating" value={day?.rating} onChange={(rating) => act.setDay(date, { rating })} />
             </Card>
-            {isToday ? <LookBack today={today} /> : null}
+            {isToday ? <><RatedHigher today={today} /><LookBack today={today} /></> : null}
             {isToday ? null : <Button size="lg" onClick={() => { setEditing(false); window.scrollTo(0, 0); }}>Done</Button>}
           </div>
         </div>

@@ -66,7 +66,7 @@ function GoalRow({ goal, today, onEdit }: { goal: Goal; today: string; onEdit: (
               <li key={m.id}>
                 <button type="button" role="checkbox" aria-checked={!!m.done} onClick={() => act.tickMilestone(goal, m.id, m.done ? null : today)}
                   className="-mx-2 flex min-h-11 w-[calc(100%+1rem)] items-center gap-3 rounded-xl px-2 py-1.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-secondary pointer-fine:hover:bg-secondary/50">
-                  <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-full border-2", m.done ? "border-transparent bg-done text-done-foreground" : "border-muted-foreground/60")}>{m.done ? <Check className="size-4" strokeWidth={3} aria-hidden /> : null}</span>
+                  <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-full border-[1.5px]", m.done ? "border-transparent bg-done text-done-foreground" : "border-muted-foreground/70")}>{m.done ? <Check className="size-4" strokeWidth={3} aria-hidden /> : null}</span>
                   <span className={cn("min-w-0 flex-1 leading-snug wrap-anywhere", m.done && "text-muted-foreground")}>{m.text}</span>
                 </button>
               </li>

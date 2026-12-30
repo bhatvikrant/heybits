@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 function Tick({ skipped }: { skipped: boolean }) {
   return (
-    <span className={cn("relative flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-muted-foreground/60 in-aria-checked:border-transparent", skipped && "border-dashed")}>
+    <span className={cn("relative flex size-7 shrink-0 items-center justify-center rounded-full border-[1.5px] border-muted-foreground/70 in-aria-checked:border-transparent", skipped && "border-dashed")}>
       {skipped ? <span className="h-0.5 w-2.5 rounded-full bg-muted-foreground" /> : null}
       <span className="tick-disc absolute -inset-0.5 rounded-full bg-done" />
       <svg viewBox="0 0 24 24" className="absolute size-4.5 text-done-foreground opacity-0 in-aria-checked:opacity-100" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

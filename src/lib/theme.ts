@@ -15,7 +15,7 @@ export function applyTheme(theme: Theme): void {
     root.classList.toggle("dark", dark);
     requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("no-transitions")));
   }
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", dark ? "#0d0d0d" : "#f7f7f7"));
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", dark ? "#141210" : "#f9f6f2"));
 }
 
 export function storedTheme(): Theme {

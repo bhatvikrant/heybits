@@ -109,7 +109,7 @@ function DayColumn({ day, today, dragged, onDrag, onDrop, onAdd, onTask, onHabit
       onDragOver={(e) => { if (canDrop) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; setOver(true); } }}
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false); }}
       onDrop={(e) => { e.preventDefault(); setOver(false); onDrop(); }}
-      className={cn("min-w-0 rounded-2xl bg-card p-3 xl:min-h-96", isToday ? "shadow-[0_0_0_2px_var(--foreground)]" : "shadow-card", over && canDrop && "bg-secondary")}>
+      className={cn("min-w-0 rounded-2xl bg-card p-3 xl:min-h-96", isToday ? "shadow-[0_0_0_1.5px_var(--primary),var(--shadow-card)]" : "shadow-card", over && canDrop && "bg-secondary")}>
       <div className="flex items-start justify-between gap-2 pl-1">
         <div className="min-w-0 pt-2 xl:pt-1"><Heading date={date} /><span className={cn("text-sm font-medium text-done", !isToday && "hidden xl:invisible xl:block")} aria-hidden={!isToday}>Today</span></div>
         <Button variant="ghost" size="icon-lg" className="shrink-0" aria-label={`Add a task to ${isToday ? "today" : `${dayName(date)}, ${dayMonth(date)}`}`} onClick={onAdd}><Plus className="size-5" /></Button>

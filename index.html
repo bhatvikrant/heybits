@@ -5,8 +5,8 @@
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
-    <meta name="theme-color" content="#f7f7f7" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f9f6f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)" />
     <!-- Dark mode is a class on <html> (src/lib/theme.ts keeps it in step with the user's setting). Set it
          here, before the first paint, so a dark-mode device never flashes the light theme while the app
          loads. vercel.json's Content-Security-Policy names this script by its hash: tests/unit/csp.test.ts
@@ -26,8 +26,8 @@
          connection shows the app (in the right theme) while the bundle downloads, instead of a blank
          page. React replaces it on its first render. -->
     <style>
-      html { background: #f7f7f7; color: #0a0a0a; }
-      html.dark { background: #0d0d0d; color: #fafafa; }
+      html { background: #f9f6f2; color: #2a2520; }
+      html.dark { background: #141210; color: #f0eeea; }
       .boot { display: flex; min-height: 100vh; min-height: 100dvh; align-items: center; justify-content: center; }
       .boot-mark { display: inline-flex; align-items: center; gap: 10px; animation: boot-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; font: 600 17px/1.5 "Geist Variable", system-ui, -apple-system, sans-serif; letter-spacing: -0.025em; }
       .boot-mark { --tile: #171717; --bit: #fafafa; --tick: #35c57c; }

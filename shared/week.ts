@@ -19,7 +19,7 @@ export type Totals = {
 
 /** A run of days added up. */
 export function totals(dates: string[], d: WeekData): Totals {
-  const [from, to] = [dates[0], dates[dates.length - 1]];
+  const [from, to] = [dates[0] ?? "", dates[dates.length - 1] ?? ""];
   const tasks = [...d.tasks.values()].filter((t) => t.date >= from && t.date <= to);
   const t: Totals = { tasksDone: 0, tasksDue: 0, habitsDone: 0, habitsDue: 0, rating: null, any: false };
   const ratings: number[] = [];

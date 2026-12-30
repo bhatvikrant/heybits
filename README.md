@@ -55,6 +55,7 @@ npm run quotes:check
 - A day ends at 3 am unless changed in More.
 - Skipped habits do not count for or against a streak or the day's total.
 - A habit can have set days or a number of days a week. With a number it is on the list every day, and a day counts it only when it was done or could no longer be put off. Its streak is in weeks, and skipping covers the week.
+- The tiles on Today leave out anything with nothing to say. A habit is set against day ratings only with at least 8 rated days on each side and a gap of 0.7.
 - Moving a task from today leaves it there as not done, with a copy on the new day. A task still to come just changes day.
 - Editing a habit's days applies from today. Earlier days stay as they were.
 

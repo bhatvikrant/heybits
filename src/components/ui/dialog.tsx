@@ -15,7 +15,7 @@ export function DialogContent({ title, children, className }: { title: string; c
   const opener = useRef<Element | null>(null);
   return (
     <Primitive.Portal>
-      <Primitive.Overlay className="sheet-overlay fixed inset-0 z-50 bg-black/30 dark:bg-black/60" />
+      <Primitive.Overlay className="sheet-overlay fixed inset-0 z-50 bg-[oklch(0.3_0.02_75/28%)] dark:bg-black/55" />
       <div className="pointer-events-none fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
         <Primitive.Content aria-describedby={undefined}
           // a phone would open its keyboard over the sheet

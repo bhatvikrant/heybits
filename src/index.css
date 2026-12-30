@@ -43,66 +43,66 @@
   --ease-spring: linear(0, 0.21 9%, 0.63 21%, 0.95 33%, 1.09 43%, 1.12 51%, 1.08 62%, 1.01 78%, 0.99 88%, 1);
 }
 
-/* The un-apps' neutrals, on a grey page so the white cards lift. The first --background is also in index.html, lib/theme.ts and the manifest. */
+/* Soft: every neutral leans a little towards butter, nothing is pure black or white, corners are round and shadows spread wide. The first --background is also in index.html, lib/theme.ts and the manifest. */
 :root {
-  --background: oklch(0.976 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.955 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.955 0 0);
-  --muted-foreground: oklch(0.5 0 0);
-  --accent: oklch(0.955 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --background: oklch(0.975 0.007 85);
+  --foreground: oklch(0.27 0.012 70);
+  --card: oklch(0.997 0.002 85);
+  --card-foreground: oklch(0.27 0.012 70);
+  --popover: oklch(0.997 0.002 85);
+  --popover-foreground: oklch(0.27 0.012 70);
+  --primary: oklch(0.36 0.014 70);
+  --primary-foreground: oklch(0.985 0.004 85);
+  --secondary: oklch(0.955 0.009 85);
+  --secondary-foreground: oklch(0.32 0.013 70);
+  --muted: oklch(0.955 0.009 85);
+  --muted-foreground: oklch(0.5 0.012 75);
+  --accent: oklch(0.955 0.009 85);
+  --accent-foreground: oklch(0.32 0.013 70);
   --destructive: oklch(0.55 0.22 27.3);
-  --border: oklch(0.915 0 0);
-  --input: oklch(0.88 0 0);
-  --ring: oklch(0.5 0 0);
+  --border: oklch(0.925 0.009 85);
+  --input: oklch(0.89 0.011 85);
+  --ring: oklch(0.55 0.02 75);
   /* the one accent: something done. Reads as text on white (4.5:1) and holds a white tick. */
-  --done: oklch(0.52 0.13 155);
+  --done: oklch(0.52 0.12 155);
   --done-foreground: oklch(1 0 0);
   --star: oklch(0.62 0.14 65);
-  --flame: oklch(0.58 0.17 45);
+  --flame: oklch(0.58 0.15 45);
   /* a graph's ordinary bars; the one worth noticing takes the text colour */
-  --bar: oklch(0.66 0 0);
-  --radius: 0.625rem;
-  --shadow-card: 0 0 0 1px oklch(0 0 0 / 5%), 0 1px 2px oklch(0 0 0 / 4%), 0 4px 12px -4px oklch(0 0 0 / 5%);
-  --shadow-pop: 0 0 0 1px oklch(0 0 0 / 7%), 0 2px 6px oklch(0 0 0 / 6%), 0 16px 48px -12px oklch(0 0 0 / 22%);
+  --bar: oklch(0.68 0.012 80);
+  --radius: 0.875rem;
+  --shadow-card: 0 0 0 1px oklch(0.4 0.03 75 / 4%), 0 2px 4px -1px oklch(0.4 0.03 75 / 4%), 0 10px 28px -10px oklch(0.4 0.03 75 / 9%);
+  --shadow-pop: 0 0 0 1px oklch(0.4 0.03 75 / 5%), 0 4px 12px oklch(0.4 0.03 75 / 6%), 0 24px 64px -16px oklch(0.35 0.03 75 / 24%);
   /* the phone tab bar: its tabs, its top border and the home-indicator area */
   --tabbar-h: calc(3.5rem + 1px + env(safe-area-inset-bottom, 0px));
   --toast-bottom: calc(var(--tabbar-h) + 0.75rem);
 }
 .dark {
-  --background: oklch(0.159 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.215 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.235 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.285 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.285 0 0);
-  --muted-foreground: oklch(0.73 0 0);
-  --accent: oklch(0.285 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.72 0.17 22.2);
+  --background: oklch(0.185 0.006 75);
+  --foreground: oklch(0.95 0.006 85);
+  --card: oklch(0.235 0.007 75);
+  --card-foreground: oklch(0.95 0.006 85);
+  --popover: oklch(0.255 0.007 75);
+  --popover-foreground: oklch(0.95 0.006 85);
+  --primary: oklch(0.9 0.01 85);
+  --primary-foreground: oklch(0.25 0.01 70);
+  --secondary: oklch(0.3 0.008 75);
+  --secondary-foreground: oklch(0.95 0.006 85);
+  --muted: oklch(0.3 0.008 75);
+  --muted-foreground: oklch(0.74 0.01 85);
+  --accent: oklch(0.3 0.008 75);
+  --accent-foreground: oklch(0.95 0.006 85);
+  --destructive: oklch(0.75 0.14 22.2);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 18%);
-  --ring: oklch(0.65 0 0);
-  --done: oklch(0.74 0.16 155);
+  --ring: oklch(0.65 0.015 80);
+  --done: oklch(0.76 0.13 155);
   --done-foreground: oklch(0.18 0.03 155);
   --star: oklch(0.8 0.14 75);
-  --flame: oklch(0.74 0.15 50);
-  --bar: oklch(0.56 0 0);
-  --shadow-card: 0 0 0 1px oklch(1 0 0 / 7%);
-  --shadow-pop: 0 0 0 1px oklch(1 0 0 / 11%);
+  --flame: oklch(0.76 0.12 50);
+  --bar: oklch(0.58 0.01 80);
+  --shadow-card: 0 0 0 1px oklch(1 0 0 / 5%);
+  --shadow-pop: 0 0 0 1px oklch(1 0 0 / 8%), 0 24px 64px -16px oklch(0 0 0 / 50%);
 }
 
 @layer base {
@@ -119,6 +119,10 @@
   button, a, input, textarea, select, label, [role="button"] { touch-action: manipulation; }
   button, [role="button"], nav { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+  button, a, summary, input, textarea, select { transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
+  /* a choice gives a little under the finger; Button has its own */
+  button[aria-pressed]:not([data-slot]) { transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, scale 200ms var(--ease-swift); }
+  button[aria-pressed]:not([data-slot]):active { scale: 0.97; }
   h1, h2, h3 { text-wrap: balance; }
 }
 html.no-transitions *, html.no-transitions *::before, html.no-transitions *::after { transition: none !important; }
@@ -164,6 +168,7 @@ html.no-transitions *, html.no-transitions *::before, html.no-transitions *::aft
   .tick-disc, [aria-checked="true"] .tick-disc { transform: none; transition: opacity 120ms ease-out; }
   .tick-mark, [aria-checked="true"] .tick-mark { stroke-dashoffset: 0; transition: none; }
   .pick-pop, [aria-pressed="true"] > .pick-pop { transform: none; transition: none; }
+  button[aria-pressed]:not([data-slot]):active { scale: none; }
   .switch-knob { transition: none; }
   .bar-fill { transition: none; }
   .sheet[data-state="open"] { animation: fade-in 150ms ease-out; }

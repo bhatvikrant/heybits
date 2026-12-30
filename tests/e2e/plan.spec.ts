@@ -84,7 +84,7 @@ test("the plan: from today it is a move, back again it is the same task; draggin
   await tab(page, "Plan").click();
   await offline(true);
   const [today, thursday, saturday] = [day(page, /^Wednesday/), day(page, /^Thursday/), day(page, /^Saturday/)];
-  const parcel = page.getByRole("button", { name: "Post the parcel" });
+  const parcel = page.getByRole("button", { name: "Post the parcel", exact: true });
   await parcel.dragTo(thursday);
   await expect(thursday.getByRole("button", { name: "Post the parcel" })).toBeVisible();
   await expect(parcel).toHaveCount(1);
