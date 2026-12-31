@@ -6,7 +6,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { QuoteKinds } from "./QuoteKinds";
 import { useQuote } from "./useQuote";
 
-/** One line under the date. Tapping it is how to get another, or a different kind. */
+/** One line to start with. Tapping it is how to get another, or a different kind. */
 export function DailyQuote({ today }: { today: string }) {
   const [open, setOpen] = useState(false);
   const { quote, left, busy, offline, refresh } = useQuote(today, open);
@@ -17,11 +17,11 @@ export function DailyQuote({ today }: { today: string }) {
     if (problem) toast.error(problem);
   };
   return (
-    <div className="-mt-1 mb-3 min-h-11">
+    <div className="min-h-19">
       {quote ? (
         <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog"
-          className="-mx-2 block min-h-11 max-w-[65ch] rounded-lg px-2 py-1.5 text-left leading-snug text-pretty outline-none hover:bg-secondary/60 focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-secondary">
-          <span key={quote.text} className="appear"><span className="sr-only">Today’s quote: </span>{quote.text}{quote.by ? <span className="text-sm whitespace-nowrap text-muted-foreground"> {quote.by}</span> : null}</span>
+          className="on-card block min-h-19 w-full rounded-3xl bg-card p-4 text-left leading-snug font-medium text-pretty outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+          <span key={quote.text} className="appear"><span className="mb-1 block text-sm font-normal text-muted-foreground">Today’s quote<span className="sr-only">: </span></span>{quote.text}{quote.by ? <span className="mt-1 block text-sm font-normal text-muted-foreground">{quote.by}</span> : null}</span>
         </button>
       ) : null}
       <Dialog open={open} onOpenChange={setOpen}>

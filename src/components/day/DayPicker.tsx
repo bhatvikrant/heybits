@@ -9,7 +9,7 @@ export function DayPicker({ value, onChange }: { value: number[]; onChange: (day
         const on = value.includes(i);
         return (
           <button key={d} type="button" aria-pressed={on} aria-label={d} onClick={() => onChange(on ? value.filter((x) => x !== i) : [...value, i].sort((a, b) => a - b))}
-            className={cn("flex h-11 items-center justify-center rounded-lg text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50", on ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground")}>
+            className={cn("flex h-11 items-center justify-center rounded-pill text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50", on ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground")}>
             {d.slice(0, 2)}
           </button>
         );
@@ -23,7 +23,7 @@ export function TimesPicker({ value, onChange }: { value: number; onChange: (tim
     <div role="group" aria-label="How many times a week" className="grid grid-cols-6 gap-1">
       {Array.from({ length: MAX_TIMES }, (_, i) => i + 1).map((n) => (
         <button key={n} type="button" aria-pressed={n === value} aria-label={timesText(n)} onClick={() => onChange(n)}
-          className={cn("flex h-11 items-center justify-center rounded-lg text-sm font-medium tabular outline-none focus-visible:ring-3 focus-visible:ring-ring/50", n === value ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground")}>{n}</button>
+          className={cn("flex h-11 items-center justify-center rounded-pill text-sm font-medium tabular outline-none focus-visible:ring-3 focus-visible:ring-ring/50", n === value ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground")}>{n}</button>
       ))}
     </div>
   );

@@ -55,7 +55,7 @@ export default function Onboarding({ today }: { today: string }) {
       </ul>
       <form onSubmit={add} className="mt-3 flex gap-2">
         <input type="text" aria-label="Your own habit" placeholder="Your own" value={text} maxLength={80} autoComplete="off" enterKeyHint="done" onChange={(e) => setText(e.target.value)}
-          className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-card px-3 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 pointer-fine:text-sm" />
+          className="h-11 min-w-0 flex-1 rounded-pill border border-input bg-card px-3 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 pointer-fine:text-sm" />
         <Button type="submit" variant="outline" size="lg" className="bg-card" disabled={!text.trim()}><Plus />Add</Button>
       </form>
       <div className="mt-5 grid gap-2">

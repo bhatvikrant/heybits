@@ -34,9 +34,23 @@ export async function signUp(page: Page, habits: string[] = ["Exercise", "Read"]
   await expect(page.getByRole("heading", { name: "What do you want to keep up?" })).toBeVisible();
   for (const h of habits) await page.getByRole("button", { name: h, exact: true }).click();
   await page.getByRole("button", { name: habits.length ? `Start with ${habits.length}` : "Skip for now" }).click();
-  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: HELLO })).toBeVisible();
   return email;
 }
+
+/** Opens the Add sheet from Today's list; the last button in it saves. */
+export async function openAdd(page: Page) {
+  await page.getByRole("region", { name: "Today’s plan" }).getByRole("button", { name: "Add", exact: true }).click();
+  return page.getByRole("dialog", { name: "Add" });
+}
+export async function add(page: Page, text: string, often?: string) {
+  const sheet = await openAdd(page);
+  await sheet.getByLabel("Add something").fill(text);
+  if (often) await sheet.getByRole("button", { name: often, exact: true }).click();
+  await sheet.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(sheet).toBeHidden();
+}
+export const HELLO = /^(Morning|Afternoon|Evening|Still up)/;
 
 /** Changes and photos the device has not sent yet. */
 export const waiting = (page: Page) => page.evaluate(() => new Promise<number>((resolve) => {

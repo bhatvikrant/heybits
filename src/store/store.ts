@@ -35,7 +35,7 @@ export type State = {
   memoryOnly: boolean;
 };
 
-const empty = (): Data => ({ habits: new Map(), ticks: new Map(), tasks: new Map(), days: new Map(), settings: new Map(), reflections: new Map(), quotes: new Map(), goals: new Map() });
+const empty = (): Data => ({ habits: new Map(), ticks: new Map(), tasks: new Map(), days: new Map(), settings: new Map(), reflections: new Map(), quotes: new Map(), goals: new Map(), foods: new Map(), inbox: new Map(), commitments: new Map(), focus: new Map() });
 const uuid = () => crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 export const newKey = uuid;
 
@@ -126,6 +126,8 @@ export class Store {
     this.rev = null;
     this.photosPending.clear();
     this.set({ loaded: false, profile: null, data: empty() });
+    // kept by the focus timer and the timetable studio
+    try { localStorage.removeItem("heybits:focus"); localStorage.removeItem("heybits:stickers"); } catch { /* no storage, nothing to clear */ }
     await this.local.wipe().catch(() => {});
   }
 

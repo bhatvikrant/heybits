@@ -32,10 +32,10 @@ export function DialogContent({ title, children, className }: { title: string; c
             e.preventDefault();
             el.focus({ preventScroll: true });
           }}
-          className={cn("sheet pointer-events-auto max-h-[90dvh] w-full overflow-y-auto overscroll-contain rounded-t-2xl bg-popover p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] text-popover-foreground shadow-pop outline-none sm:max-w-md sm:rounded-2xl sm:pb-5", className)}>
+          className={cn("sheet pointer-events-auto max-h-[90dvh] w-full overflow-y-auto overscroll-contain rounded-t-[1.75rem] bg-popover p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] text-popover-foreground shadow-pop outline-none sm:max-w-md sm:rounded-2xl sm:pb-5", className)}>
           <div className="mb-4 flex items-center justify-between gap-3">
-            <Primitive.Title className="text-lg font-semibold">{title}</Primitive.Title>
-            <Primitive.Close asChild><Button variant="ghost" size="icon" aria-label="Close" className="-mr-2"><XIcon /></Button></Primitive.Close>
+            <Primitive.Title className="text-2xl leading-tight font-bold tracking-[-0.035em]">{title}</Primitive.Title>
+            <Primitive.Close asChild><Button variant="secondary" size="icon-lg" aria-label="Close" className="self-start"><XIcon /></Button></Primitive.Close>
           </div>
           {children}
         </Primitive.Content>

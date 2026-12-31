@@ -1,7 +1,7 @@
 /**
  * Days as plain "YYYY-MM-DD" strings in the user's own time. A day is a label, never an instant, so
  * nothing here can slip across midnight or a time zone. A day runs until `dayStart` o'clock the next
- * morning (3:00 unless changed in More): ticking a habit at 1 am still counts for the evening before.
+ * morning (3:00 unless changed in Profile): ticking a habit at 1 am still counts for the evening before.
  */
 export const DAY_START = 3;
 const MS = 86_400_000;
@@ -50,12 +50,8 @@ export function monthDays(date: string): string[] {
 
 /* ---- times of day, "HH:MM" ---- */
 export const isTime = (v: unknown): v is string => typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
-/** "7 pm", "7:30 pm". */
-export function timeText(time: string): string {
-  const h = Number(time.slice(0, 2));
-  const m = time.slice(3);
-  return `${h % 12 || 12}${m === "00" ? "" : `:${m}`} ${h < 12 ? "am" : "pm"}`;
-}
+/** As the planner writes it, "19:00". */
+export const timeText = (time: string): string => time;
 /** Minutes into the day, for sorting. Before the hour the day ends it is still the night before, so it comes last. */
 export const timeOrder = (time: string, dayStart = DAY_START): number => {
   const h = Number(time.slice(0, 2));

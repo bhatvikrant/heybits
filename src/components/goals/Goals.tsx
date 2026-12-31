@@ -1,5 +1,6 @@
 import { Check, ChevronDown, Plus, X } from "lucide-react";
 import { useMemo, useRef, useState, type FormEvent } from "react";
+import { Link } from "react-router";
 import { toast } from "sonner";
 import { addMonths, monthName } from "@shared/dates";
 import { MAX_MILESTONES, type Goal } from "@shared/model";
@@ -30,10 +31,16 @@ export function Goals() {
       </div>
       {goals.length ? <ul className="divide-y lg:grid lg:grid-cols-2 lg:gap-x-8 lg:divide-y-0">{goals.map((g) => <GoalRow key={g.key} goal={g} today={today} onEdit={() => setEditing(g)} />)}</ul>
         : <p className="text-sm text-pretty text-muted-foreground">Something bigger than a day, in a few steps you can tick off.</p>}
-      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
-        <DialogContent title={editing === "new" ? "Add a goal" : "Edit goal"}>{editing ? <GoalForm goal={editing === "new" ? null : editing} today={today} onClose={() => setEditing(null)} /> : null}</DialogContent>
-      </Dialog>
+      <GoalDialog editing={editing} today={today} onClose={() => setEditing(null)} />
     </Card>
+  );
+}
+
+export function GoalDialog({ editing, today, onClose, onDeleted }: { editing: Goal | "new" | null; today: string; onClose: () => void; onDeleted?: () => void }) {
+  return (
+    <Dialog open={!!editing} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent title={editing === "new" ? "Add a goal" : "Edit goal"}>{editing ? <GoalForm goal={editing === "new" ? null : editing} today={today} onClose={onClose} onDeleted={onDeleted} /> : null}</DialogContent>
+    </Dialog>
   );
 }
 
@@ -72,19 +79,22 @@ function GoalRow({ goal, today, onEdit }: { goal: Goal; today: string; onEdit: (
               </li>
             ))}
           </ul>
-          <Button variant="secondary" size="lg" className="mt-2 text-sm" aria-label={`Edit ${goal.name}`} onClick={onEdit}>Edit goal</Button>
+          <div className="mt-2 flex gap-2"><Button asChild size="lg" className="text-sm"><Link to={`/goals/${goal.key}`}>See the road</Link></Button><Button variant="secondary" size="lg" className="text-sm" aria-label={`Edit ${goal.name}`} onClick={onEdit}>Edit goal</Button></div>
         </div>
       </details>
     </li>
   );
 }
 
-function GoalForm({ goal, today, onClose }: { goal: Goal | null; today: string; onClose: () => void }) {
+function GoalForm({ goal, today, onClose, onDeleted }: { goal: Goal | null; today: string; onClose: () => void; onDeleted?: () => void }) {
   const act = useActions();
   const [name, setName] = useState(goal?.name ?? "");
   const [steps, setSteps] = useState(() => goal?.milestones.length ? goal.milestones : [{ id: newKey(), text: "" }]);
   const [area, setArea] = useState(goal?.area ?? null);
   const [month, setMonth] = useState(goal?.month ?? "");
+  const [why, setWhy] = useState(goal?.why ?? "");
+  const [target, setTarget] = useState(goal?.target ? String(goal.target) : "");
+  const [unit, setUnit] = useState(goal?.unit ?? "");
   const list = useRef<HTMLUListElement>(null);
   const kept = steps.filter((s) => s.text.trim()).map((s) => ({ ...s, text: s.text.trim() }));
   const months = Array.from({ length: 24 }, (_, i) => addMonths(today, i).slice(0, 7));
@@ -95,7 +105,9 @@ function GoalForm({ goal, today, onClose }: { goal: Goal | null; today: string; 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !kept.length) return;
-    act.saveGoal(goal, { name: name.trim(), milestones: kept, area, month: month || null });
+    const n = Number(target.replace(",", "."));
+    const measured = n > 0 && n <= 1_000_000;
+    act.saveGoal(goal, { name: name.trim(), milestones: kept, area, month: month || null, why: why.trim() || null, target: measured ? n : null, unit: measured && unit.trim() ? unit.trim() : null, current: measured ? (goal?.current ?? null) : null }, today);
     onClose();
   };
   const remove = () => {
@@ -103,6 +115,7 @@ function GoalForm({ goal, today, onClose }: { goal: Goal | null; today: string; 
     act.deleteGoal(goal, true);
     toast("Goal deleted", { duration: 6000, action: { label: "Undo", onClick: () => act.deleteGoal(goal, false) } });
     onClose();
+    onDeleted?.();
   };
   return (
     <form onSubmit={submit} className="space-y-5">
@@ -128,6 +141,15 @@ function GoalForm({ goal, today, onClose }: { goal: Goal | null; today: string; 
           {months.map((m) => <option key={m} value={m}>{monthName(`${m}-01`)}</option>)}
         </select>
       </label>
+      <label className="block text-sm font-medium">Why it matters<input type="text" value={why} maxLength={200} placeholder="To feel strong again" onChange={(e) => setWhy(e.target.value)} autoComplete="off" className={cn(field, "mt-1.5 font-normal")} /></label>
+      <fieldset>
+        <legend className="mb-1.5 text-sm font-medium">Measure it</legend>
+        <div className="flex gap-2">
+          <input type="text" inputMode="decimal" value={target} maxLength={9} aria-label="Target" placeholder="10" onChange={(e) => setTarget(e.target.value)} autoComplete="off" className={cn(field, "w-24 flex-none")} />
+          <input type="text" value={unit} maxLength={20} aria-label="Unit" placeholder="km, pages, kg" onChange={(e) => setUnit(e.target.value)} autoComplete="off" autoCapitalize="none" className={field} />
+        </div>
+        <p className="mt-1.5 text-sm text-pretty text-muted-foreground">Optional. Without a number, the milestones are what counts.</p>
+      </fieldset>
       <AreaField value={area} onChange={setArea} />
       <DialogFooter>
         <div className="flex gap-2">

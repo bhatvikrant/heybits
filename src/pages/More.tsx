@@ -25,7 +25,7 @@ import { runText, when } from "@/lib/when";
 import { EVERY_DAY } from "@/store/actions";
 import { useActions, useAppState, useOffline, useSettings, useStore, useToday } from "@/store/context";
 
-const hour = (h: number) => (h === 0 ? "Midnight" : `${h}:00 am`);
+const hour = (h: number) => (h === 0 ? "Midnight" : `0${h}:00`);
 
 function Row({ label, hint, children }: { label: ReactNode; hint?: ReactNode; children?: ReactNode }) {
   return (
@@ -38,7 +38,7 @@ function Row({ label, hint, children }: { label: ReactNode; hint?: ReactNode; ch
 
 export default function MorePage() {
   return (
-    <Page title="More">
+    <Page title="Profile">
       <div className="grid gap-3">
         <Habits />
         <Preferences />

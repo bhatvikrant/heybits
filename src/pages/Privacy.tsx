@@ -5,7 +5,7 @@ import { Logo } from "@/components/shell/Logo";
 const sections: { title: string; body: string[] }[] = [
   { title: "What HeyBits keeps", body: [
     "Your name, email address and profile picture, which Google sends when you sign in.",
-    "What you enter: habits, tasks, moods, ratings, learnings, notes, photos, goals and your weekly and monthly reflections.",
+    "What you enter: habits, tasks, the hours you mark as taken, what waits in your inbox, food, focus sessions, moods, energy, ratings, learnings, notes, photos, goals and your weekly and monthly reflections.",
     "Your settings, including the kinds of quote you like, and the quotes you’ve been shown.",
   ] },
   { title: "Who else handles it", body: [
@@ -21,10 +21,11 @@ const sections: { title: string; body: string[] }[] = [
   ] },
   { title: "On your device", body: [
     "A copy of your days stays in this browser so the app opens with no signal. Signing out clears it.",
+    "A focus session that is running, and the stickers on your timetable, stay in this browser and are not sent.",
   ] },
   { title: "Taking it with you, or deleting it", body: [
-    "More has an Export button that saves everything you’ve entered, photos included.",
-    "More also has a Delete account button. It removes everything listed here from HeyBits.",
+    "Profile has an Export button that saves everything you’ve entered, photos included.",
+    "Profile also has a Delete account button. It removes everything listed here from HeyBits.",
   ] },
 ];
 
@@ -34,7 +35,7 @@ export default function Privacy() {
     <div className="mx-auto min-h-dvh max-w-2xl px-5 pt-[env(safe-area-inset-top,0px)]">
       <header className="flex h-18 items-center"><Link to="/" aria-label="HeyBits home" className="flex min-h-11 items-center rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"><Logo /></Link></header>
       <main className="pt-4 pb-16">
-        <h1 className="text-3xl font-semibold tracking-[-0.02em]">Privacy</h1>
+        <h1 className="text-3xl font-bold tracking-[-0.045em]">Privacy</h1>
         {sections.map((s) => (
           <section key={s.title} className="mt-8">
             <h2 className="text-lg font-semibold">{s.title}</h2>

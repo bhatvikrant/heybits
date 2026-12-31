@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { EVERY_DAY } from "@/store/actions";
 import { useActions } from "@/store/context";
 import { DEFAULT_TIMES, DayPicker, TIMES_HINT, TimesPicker } from "./DayPicker";
-import { AreaField, CueField, TimeField, field } from "./Fields";
+import { AreaField, CueField, GoalField, LengthField, TimeField, field } from "./Fields";
 
 export function EditHabit({ habit, today, onClose }: { habit: Habit | null; today: string; onClose: () => void }) {
   return (
@@ -28,10 +28,12 @@ function HabitForm({ habit, today, onClose }: { habit: Habit; today: string; onC
   const [cue, setCue] = useState(habit.cue ?? "");
   const [time, setTime] = useState(habit.time ?? "");
   const [area, setArea] = useState(habit.area ?? null);
+  const [mins, setMins] = useState(habit.mins ?? null);
+  const [goal, setGoal] = useState(habit.goal ?? null);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!ready) return;
-    act.editHabit(habit, { name, icon, days, times: weekly ? times : null, cue, time, area }, today);
+    act.editHabit(habit, { name, icon, days, times: weekly ? times : null, cue, time, area, mins, goal }, today);
     onClose();
   };
   return (
@@ -43,20 +45,22 @@ function HabitForm({ habit, today, onClose }: { habit: Habit; today: string; onC
         <div role="group" aria-labelledby="often" className="mb-1.5 grid grid-cols-2 gap-1.5">
           {[{ is: false, label: "Set days" }, { is: true, label: "Times a week" }].map((c) => (
             <button key={c.label} type="button" aria-pressed={weekly === c.is} onClick={() => setWeekly(c.is)}
-              className={cn("h-11 rounded-lg text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50", weekly === c.is ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground")}>{c.label}</button>
+              className={cn("h-11 rounded-pill text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50", weekly === c.is ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground")}>{c.label}</button>
           ))}
         </div>
         {weekly ? <TimesPicker value={times} onChange={setTimes} /> : <DayPicker value={days} onChange={setDays} />}
         <p className="mt-1.5 text-sm text-pretty text-muted-foreground">{weekly ? `${TIMES_HINT} Earlier weeks stay as they were.` : days.length ? "New days count from today. Earlier days stay as they were." : "Pick at least one day."}</p>
       </div>
       <TimeField value={time} onChange={setTime} />
+      <LengthField value={mins} onChange={setMins} />
+      <GoalField value={goal} onChange={setGoal} />
       <AreaField value={area} onChange={setArea} hint="Optional. The month review adds up each area, past days too." />
       <div>
         <div className="mb-1.5 text-sm font-medium">Icon</div>
         <div role="group" aria-label="Icon" className="grid grid-cols-6 gap-1 sm:grid-cols-8">
           {Object.entries(HABIT_ICONS).map(([key, { icon: Icon, label }]) => (
             <button key={key} type="button" aria-label={label} aria-pressed={icon === key} onClick={() => setIcon(key)}
-              className={cn("flex h-11 items-center justify-center rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50", icon === key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary")}>
+              className={cn("flex h-11 items-center justify-center rounded-pill outline-none focus-visible:ring-3 focus-visible:ring-ring/50", icon === key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary")}>
               <Icon className="size-5" aria-hidden />
             </button>
           ))}

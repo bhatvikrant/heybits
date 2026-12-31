@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { bigPhoto, cable, history, signIn, signUp, synced } from "./helpers";
+import { add, bigPhoto, cable, history, signIn, signUp, synced } from "./helpers";
 
 const tab = (page: Page, name: string) => page.getByRole("link", { name, exact: true }).filter({ visible: true });
 const card = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
@@ -41,7 +41,7 @@ test("the month: numbers against the last one, highlights, areas, and looking ba
   await expect(invite).toBeHidden();
 
   // tagging a habit covers the days it already has
-  await tab(page, "More").click();
+  await tab(page, "Profile").click();
   await page.getByRole("button", { name: /Edit Read/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Learning" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
@@ -122,7 +122,7 @@ test("the year in review: card by card, and offered on 31 December until opened"
   await page.getByRole("link", { name: "Close" }).click();
   await expect(page).toHaveURL(/year=now/);
   await tab(page, "Today").click();
-  await expect(page.getByText("To do")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Today’s plan" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Your 2027 is ready/ })).toHaveCount(0);
   // nothing entered that year
   await page.goto("/year/2025");
@@ -135,8 +135,7 @@ test("a quiet day brings back something from before", async ({ page }) => {
   await history(email, [{ table: "days", key: date(2, 3), patch: { learnings: [{ text: "Ask twice" }] } }]);
   const back = page.getByRole("link", { name: /From 3 February.*Ask twice/ });
   await expect(back).toBeVisible();
-  await page.getByLabel("Add something").fill("Post the letter");
-  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await add(page, "Post the letter");
   await expect(back).toHaveCount(0);
 });
 
@@ -163,7 +162,7 @@ const fakePush = (page: Page, answer: "granted" | "denied") => page.addInitScrip
 test("the evening reminder: off at first, on at a chosen time, and off again", async ({ page }) => {
   await fakePush(page, "granted");
   const email = await signUp(page, []);
-  await tab(page, "More").click();
+  await tab(page, "Profile").click();
   const box = card(page, "Evening reminder");
   const toggle = box.getByRole("switch", { name: "Evening reminder" });
   await expect(toggle).toHaveAttribute("aria-checked", "false");
@@ -176,7 +175,7 @@ test("the evening reminder: off at first, on at a chosen time, and off again", a
   const other = await (await page.context().browser()!.newContext()).newPage();
   await fakePush(other, "granted");
   await signIn(other, email, "signIn");
-  await tab(other, "More").click();
+  await tab(other, "Profile").click();
   const there = card(other, "Evening reminder");
   await expect(there.getByLabel("Time")).toHaveValue("20:15");
   await there.getByRole("button", { name: "Add this device" }).click();
@@ -189,7 +188,7 @@ test("the evening reminder: off at first, on at a chosen time, and off again", a
 test("the evening reminder says so when the browser refuses, and tells an iPhone to install first", async ({ page, browser }) => {
   await fakePush(page, "denied");
   await signUp(page, []);
-  await tab(page, "More").click();
+  await tab(page, "Profile").click();
   const box = card(page, "Evening reminder");
   await box.getByRole("switch").click();
   await expect(box.getByRole("status")).toContainText("blocked in this browser");
@@ -198,7 +197,7 @@ test("the evening reminder says so when the browser refuses, and tells an iPhone
   const phone = await (await browser.newContext({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1" })).newPage();
   await phone.addInitScript(() => { delete (window as { PushManager?: unknown }).PushManager; });
   await signUp(phone, []);
-  await tab(phone, "More").click();
+  await tab(phone, "Profile").click();
   await expect(card(phone, "Evening reminder").getByRole("status")).toContainText("Add to Home Screen");
   await expect(card(phone, "Evening reminder").getByRole("switch")).toBeDisabled();
   await phone.close();
@@ -211,7 +210,7 @@ test("export: one file with everything in it, photos too", async ({ page }) => {
   await page.getByLabel("Note").fill('She said "yes", then left\n=1+1');
   await page.getByRole("checkbox", { name: "Read" }).click();
   await synced(page);
-  await tab(page, "More").click();
+  await tab(page, "Profile").click();
   const waits = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export everything" }).click();
   const file = await (await waits).path();

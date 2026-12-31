@@ -1,6 +1,6 @@
 # HeyBits
 
-A daily tracker: habits, tasks, mood, a photo, what you learned, and a rating out of ten, with a week, month and year to look back on. It opens and takes entries with no signal, and syncs when the signal is back.
+A daily tracker: a week planned by the hour, habits, tasks, goals, food, focus sessions, mood, a photo, what you learned, and a rating out of ten, with a week, month and year to look back on. It opens and takes entries with no signal, and syncs when the signal is back.
 
 React, Vite, Tailwind and Convex, the same base as UnMoney.
 
@@ -27,7 +27,7 @@ The evening reminder needs a key pair to sign notifications with. While `dev:all
 npm run push:setup
 ```
 
-Without the pair, More does not offer the reminder. `npm run push:setup -- --prod` makes one for the live site. It never replaces a pair, because browsers that agreed to the old one would stop getting reminders.
+Without the pair, Profile does not offer the reminder. `npm run push:setup -- --prod` makes one for the live site. It never replaces a pair, because browsers that agreed to the old one would stop getting reminders.
 
 ## Test
 
@@ -44,7 +44,8 @@ npm run quotes:check
 - `shared/` has the rules both sides use: dates, when a day ends, streaks, what is due.
 - `convex/` is the backend. Every function checks who is signed in and touches only their rows.
 - `src/store/` keeps a copy of the data in the browser and queues changes until they can be sent.
-- `src/components/day/` is the Today screen and the day card, `review/` the week, month and year, `goals/` the goals, `more/` the reminder and export, `quote/` the daily quote. `src/pages/Plan.tsx` is the week planner.
+- `src/components/day/` is the plan, a past day and the day card, `today/` the Today screen, `plan/`, `food/`, `room/` and `art/` (every drawing) the screens of those names, `review/` the week, month and year, `goals/` the goals, `more/` the reminder and export, `quote/` the daily quote. `src/pages/Plan.tsx` is the week planner.
+- `shared/schedule.ts` lays a day out by the hour, finds free time, re-plans a day and works out a goal's pace. `shared/room.ts` has the points and what they buy. `src/lib/picture.ts` draws the timetable that can be saved.
 - `shared/review.ts` works out the month, the year in review and what counts for a goal. Nothing it returns is stored.
 - `convex/reminder.ts` books each evening's run and decides whether to send. `convex/push.ts` sends it. `public/push.js` shows it on the device.
 - `src/lib/export.ts` makes the export in the browser, from the copy already there plus the photos.
@@ -52,7 +53,9 @@ npm run quotes:check
 
 ## How days work
 
-- A day ends at 3 am unless changed in More.
+- A day ends at 3 am unless changed in Profile.
+- The day score is the share of the day's list that is done.
+- Points are worked out from what is recorded, never stored: 10 for a thing done, 4 for a minute of focus, 20 for a rated day, 500 for five sessions in a day.
 - Skipped habits do not count for or against a streak or the day's total.
 - A habit can have set days or a number of days a week. With a number it is on the list every day, and a day counts it only when it was done or could no longer be put off. Its streak is in weeks, and skipping covers the week.
 - The tiles on Today leave out anything with nothing to say. A habit is set against day ratings only with at least 8 rated days on each side and a gap of 0.7.

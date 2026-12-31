@@ -19,10 +19,10 @@ const SETTLE_MS = 600;
 
 function Tile({ label, title, note, action, swap }: { /** Fades the words in when it changes. */ swap?: string; label: string; title: ReactNode; note?: ReactNode; action?: ReactNode }) {
   return (
-    <li className="flex min-w-0 flex-col rounded-2xl bg-card p-3.5 shadow-card first:nth-last-[odd]:col-span-2">
+    <li className="flex min-w-0 flex-col on-card rounded-2xl bg-card p-3.5 first:nth-last-[odd]:col-span-2">
       <h3 className="text-sm text-muted-foreground">{label}</h3>
       <div key={swap} className="appear mt-0.5 mb-3">
-        <p className="line-clamp-3 leading-snug font-semibold wrap-anywhere">{title}</p>
+        <p className="line-clamp-3 leading-snug font-bold tracking-[-0.02em] wrap-anywhere">{title}</p>
         {note ? <p className="mt-0.5 line-clamp-3 text-sm leading-snug text-pretty text-muted-foreground wrap-anywhere">{note}</p> : null}
       </div>
       {action ? <div className="mt-auto">{action}</div> : null}

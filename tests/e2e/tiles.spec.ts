@@ -36,9 +36,9 @@ test("tiles: do the next thing, keep a streak and take a step, with no signal, t
   await expect(tiles(page)).toContainText("Run 10 km, 0 of 2");
   await page.clock.runFor(1000);
   await tiles(page).getByRole("button", { name: "Done: Post the parcel" }).click();
-  await expect(page.getByRole("region", { name: "To do" })).toContainText("All 3 done");
+  await expect(page.getByRole("region", { name: "Day score" })).toContainText("All 3 done");
   await offline(false);
   await synced(page);
   await tiles(page).getByRole("link", { name: "Plan tomorrow" }).click();
-  await expect(page.getByRole("heading", { name: "Plan", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your week", exact: true })).toBeVisible();
 });

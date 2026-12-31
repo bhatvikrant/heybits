@@ -18,7 +18,7 @@ export function QuoteKinds({ labelledBy }: { labelledBy: string }) {
           const on = kinds.includes(k);
           return (
             <button key={k} type="button" aria-pressed={on} onClick={() => { const next = on ? kinds.filter((x) => x !== k) : [...kinds, k]; act.setSettings({ quoteKinds: next.length ? next : null }); }}
-              className={cn("h-11 rounded-lg px-3.5 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50", on ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground")}>
+              className={cn("h-11 rounded-pill px-3.5 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50", on ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground")}>
               {LABEL[k]}
             </button>
           );

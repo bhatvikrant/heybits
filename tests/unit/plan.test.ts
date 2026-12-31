@@ -17,11 +17,11 @@ const live = (tasks: Map<string, Task>) => [...tasks.values()].filter((t) => !t.
 test("times", () => {
   expect(["00:00", "19:30", "23:59"].every(isTime)).toBe(true);
   expect(["24:00", "9:00", "19:60", "", null, "19:30:00"].some(isTime)).toBe(false);
-  expect(["00:05", "07:00", "12:00", "19:30"].map(timeText)).toEqual(["12:05 am", "7 am", "12 pm", "7:30 pm"]);
+  expect(["00:05", "07:00", "12:00", "19:30"].map(timeText)).toEqual(["00:05", "07:00", "12:00", "19:30"]);
   // half past midnight is still the evening before, unless the day ends at midnight
   expect(timeOrder("00:30")).toBeGreaterThan(timeOrder("23:00"));
   expect(timeOrder("00:30", 0)).toBeLessThan(timeOrder("06:00", 0));
-  expect([when(), when("19:00"), when(undefined, "After dinner"), when("19:00", "After dinner"), when("19:00", "I get home")]).toEqual([undefined, "7 pm", "After dinner", "7 pm, after dinner", "7 pm, I get home"]);
+  expect([when(), when("19:00"), when(undefined, "After dinner"), when("19:00", "After dinner"), when("19:00", "I get home")]).toEqual([undefined, "19:00", "After dinner", "19:00, after dinner", "19:00, I get home"]);
 });
 
 test("a time or cue that is not one is refused", () => {

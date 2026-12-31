@@ -112,7 +112,7 @@ function Deck({ cards }: { cards: CardOf[] }) {
       <ul ref={deck} tabIndex={0} aria-label="The year, card by card" onScroll={onScroll} onKeyDown={onKeyDown}
         className="deck relative -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 pt-1 pb-3 outline-none">
         {cards.map((c, i) => (
-          <li key={c.key} aria-label={`${i + 1} of ${cards.length}: ${c.label}`} className="flex min-h-112 w-full shrink-0 snap-center flex-col rounded-2xl bg-card p-6 shadow-card">
+          <li key={c.key} aria-label={`${i + 1} of ${cards.length}: ${c.label}`} className="flex min-h-112 w-full shrink-0 snap-center flex-col rounded-2xl bg-card p-6">
             <h2 className="text-sm font-medium text-muted-foreground">{c.label}</h2>
             <div className="mt-5 flex-1">{c.body}</div>
           </li>

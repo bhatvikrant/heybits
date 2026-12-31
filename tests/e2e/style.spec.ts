@@ -6,7 +6,7 @@ test("style: choices show at once, survive a reload with no flash, reach another
   const email = await signUp(page, []);
   const root = page.locator("html");
   const pick = (group: string, name: string) => page.getByRole("group", { name: group, exact: true }).getByRole("button", { name, exact: true });
-  await page.getByRole("link", { name: "More", exact: true }).first().click();
+  await page.getByRole("link", { name: "Profile", exact: true }).first().click();
   await page.getByRole("link", { name: /^Style/ }).click();
   await expect(page.getByRole("button", { name: "Back to the usual style" })).toBeHidden();
   await offline(true);

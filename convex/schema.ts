@@ -18,7 +18,7 @@ export default defineSchema({
     ...synced,
     name: v.string(), icon: v.string(), order: v.number(),
     schedules: v.array(v.object({ from: v.string(), days: v.array(v.number()), times: v.optional(v.number()) })),
-    cue: v.optional(v.string()), time: v.optional(v.string()), area,
+    cue: v.optional(v.string()), time: v.optional(v.string()), area, mins: v.optional(v.number()), goal: v.optional(v.string()),
   }).index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
 
   /** One habit on one day. */
@@ -31,7 +31,7 @@ export default defineSchema({
   /** A one-off for a day. */
   tasks: defineTable({
     ...synced,
-    title: v.string(), date: v.string(), order: v.number(), done: v.boolean(), time: v.optional(v.string()),
+    title: v.string(), date: v.string(), order: v.number(), done: v.boolean(), time: v.optional(v.string()), mins: v.optional(v.number()), goal: v.optional(v.string()),
     movedTo: v.optional(v.string()), dismissed: v.optional(v.boolean()), deleted: v.optional(v.boolean()),
   }).index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
 
@@ -43,6 +43,7 @@ export default defineSchema({
     learnings: v.optional(v.array(v.object({ text: v.string(), star: v.optional(v.boolean()) }))),
     note: v.optional(v.string()), noteStar: v.optional(v.boolean()),
     photo: v.optional(v.string()), photoStar: v.optional(v.boolean()),
+    energy: v.optional(v.union(v.literal("low"), v.literal("ok"), v.literal("great"))), light: v.optional(v.boolean()),
   }).index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
 
   /** One document per account. */
@@ -54,6 +55,8 @@ export default defineSchema({
     onboarded: v.optional(v.boolean()),
     quoteKinds: v.optional(v.array(v.string())), quoteOwn: v.optional(v.string()),
     yearSeen: v.optional(v.number()),
+    kcal: v.optional(v.number()), protein: v.optional(v.number()), carbs: v.optional(v.number()), fat: v.optional(v.number()),
+    pet: v.optional(v.string()), room: v.optional(v.array(v.string())), roomOff: v.optional(v.array(v.string())),
   }).index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
 
   /** Looking back on a week (the key is "w:" and its Monday) or a month ("m:2027-01"). */
@@ -66,8 +69,26 @@ export default defineSchema({
   /** Something to reach, in steps. `done` is the day a step was ticked. */
   goals: defineTable({
     ...synced, name: v.string(), order: v.number(), area, month: v.optional(v.string()), deleted: v.optional(v.boolean()),
+    why: v.optional(v.string()), unit: v.optional(v.string()), target: v.optional(v.number()), current: v.optional(v.number()), begun: v.optional(v.string()),
     milestones: v.array(v.object({ id: v.string(), text: v.string(), done: v.optional(v.string()) })),
   }).index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
+
+  /** Eaten, or planned for a day to come. */
+  foods: defineTable({
+    ...synced, date: v.string(), meal: v.union(v.literal("breakfast"), v.literal("lunch"), v.literal("snack"), v.literal("dinner")), name: v.string(), order: v.number(),
+    kcal: v.number(), protein: v.optional(v.number()), carbs: v.optional(v.number()), fat: v.optional(v.number()), deleted: v.optional(v.boolean()),
+  }).index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
+  /** Written down to be planned later. */
+  inbox: defineTable({ ...synced, title: v.string(), order: v.number(), mins: v.optional(v.number()), deleted: v.optional(v.boolean()) })
+    .index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
+  /** Hours taken every week: work, classes, sleep. */
+  commitments: defineTable({
+    ...synced, title: v.string(), days: v.array(v.number()), start: v.string(), end: v.string(),
+    kind: v.union(v.literal("work"), v.literal("study"), v.literal("sleep"), v.literal("other")), deleted: v.optional(v.boolean()),
+  }).index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
+  /** Finished focus sessions. */
+  focus: defineTable({ ...synced, date: v.string(), mins: v.number(), what: v.optional(v.string()) })
+    .index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
 
   /** The quote for a day; the key is its date. Written only by convex/quotes.ts. */
   quotes: defineTable({ ...synced, text: v.string(), by: v.optional(v.string()), prefs: v.string(), used: v.number() })

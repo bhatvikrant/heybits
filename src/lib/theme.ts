@@ -14,7 +14,7 @@ const scheme = window.matchMedia("(prefers-color-scheme: dark)");
 /** A CSS colour as #rrggbb: browsers differ on what they read in the theme-color tag. */
 function hex(color: string): string {
   const c = document.createElement("canvas").getContext("2d");
-  if (!c) return "#f9f6f2";
+  if (!c) return "#f5f1e6";
   c.fillStyle = color;
   c.fillRect(0, 0, 1, 1);
   return `#${[...c.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((n) => n.toString(16).padStart(2, "0")).join("")}`;

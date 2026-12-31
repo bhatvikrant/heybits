@@ -95,7 +95,7 @@ export function MonthHabits({ month }: { month: Month }) {
       <ul className="mt-1">{habits.map((h) => row(h.habit.key, h.habit.name, h))}</ul>
       {areas.length
         ? <><h3 className="mt-3 border-t pt-3 text-sm font-medium">By life area</h3><ul>{areas.map((a) => row(a.area, AREA_LABEL[a.area], a))}</ul></>
-        : <p className="mt-2 border-t pt-3 text-sm text-pretty text-muted-foreground">To see these by life area, <Link to="/more" className="relative text-foreground underline underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-3">edit a habit in More</Link> and choose one.</p>}
+        : <p className="mt-2 border-t pt-3 text-sm text-pretty text-muted-foreground">To see these by life area, <Link to="/more" className="relative text-foreground underline underline-offset-4 after:absolute after:-inset-x-2 after:-inset-y-3">edit a habit in Profile</Link> and choose one.</p>}
     </Card>
   );
 }

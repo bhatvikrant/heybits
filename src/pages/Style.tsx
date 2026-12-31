@@ -1,6 +1,5 @@
-import { Check, ChevronLeft } from "lucide-react";
+import { Check } from "lucide-react";
 import type { ReactNode } from "react";
-import { Link } from "react-router";
 import { ACCENTS, PATTERNS, TINTS, type Accent, type Corner, type Pattern, type Tint } from "@shared/model";
 import { Card, CardTitle, Page } from "@/components/shell/Page";
 import { Button } from "@/components/ui/button";
@@ -10,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { useActions, useSettings } from "@/store/context";
 
 export const ACCENT_LABEL: Record<Accent, string> = { ink: "Ink", coral: "Coral", amber: "Amber", mint: "Mint", sky: "Sky", iris: "Iris" };
-export const TINT_LABEL: Record<Tint, string> = { butter: "Butter", plain: "Plain", sage: "Sage", mist: "Mist", rose: "Rose" };
+export const TINT_LABEL: Record<Tint, string> = { cream: "Cream", butter: "Butter", plain: "Plain", sage: "Sage", mist: "Mist", rose: "Rose" };
 const PATTERN_LABEL: Record<Pattern, string> = { none: "None", dots: "Dots", grid: "Graph paper", ruled: "Ruled", hatch: "Hatch", hatchrev: "Hatch, reversed", grain: "Grain", waves: "Waves", plus: "Crosses", glow: "Glow" };
 const CORNER_LABEL: Record<Corner, string> = { soft: "Soft", sharp: "Sharp", round: "Round" };
 const MODE_LABEL: Record<Theme, string> = { system: "Automatic", light: "Light", dark: "Dark" };
@@ -30,7 +29,7 @@ function Words<T extends string>({ id, options, value, onPick }: { id: string; o
   return (
     <div role="group" aria-labelledby={id} className="mt-2 grid grid-cols-3 gap-1.5">
       {(Object.keys(options) as T[]).map((k) => (
-        <button key={k} type="button" aria-pressed={value === k} onClick={() => onPick(k)} className={cn("h-11 rounded-lg text-sm font-medium", ring, value === k ? "bg-primary text-primary-foreground" : "bg-secondary")}>{options[k]}</button>
+        <button key={k} type="button" aria-pressed={value === k} onClick={() => onPick(k)} className={cn("h-11 rounded-pill text-sm font-medium", ring, value === k ? "bg-primary text-primary-foreground" : "bg-secondary")}>{options[k]}</button>
       ))}
     </div>
   );
@@ -58,10 +57,9 @@ export default function StylePage() {
   const mode: Theme = settings?.theme ?? storedTheme();
   const look = lookOf(settings ?? {});
   const set = (patch: Look) => { applyLook({ ...look, ...patch }); act.setSettings(patch); };
-  const usual = look.accent === "ink" && look.tint === "butter" && look.pattern === "none" && look.corners === "soft" && !look.trueBlack;
+  const usual = look.accent === "ink" && look.tint === "cream" && look.pattern === "none" && look.corners === "soft" && !look.trueBlack;
   return (
-    <Page title="Style" sub="The same on all your devices."
-      right={<Button asChild variant="ghost" size="lg" className="-mr-2 px-3 text-sm"><Link to="/more"><ChevronLeft />More</Link></Button>}>
+    <Page title="Style" sub="The same on all your devices." back={{ to: "/more", label: "Back to Profile" }}>
       <div className="grid gap-3">
         <Card aria-labelledby="colour">
           <CardTitle id="colour">Colour</CardTitle>

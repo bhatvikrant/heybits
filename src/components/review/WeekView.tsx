@@ -16,10 +16,10 @@ import { useActions, useAppState, useToday } from "@/store/context";
 
 export const dayLink = (date: string, today: string) => (date === today ? "/" : `/day/${date}`);
 const shortDate = (date: string) => { const [d, m] = dayMonth(date).split(" "); return `${d} ${m.slice(0, 3)}`; };
-/** "28 Dec to 3 Jan", or "4 to 10 Jan". */
+/** "28 Dec – 3 Jan", or "4 – 10 Jan". */
 export const weekRange = (monday: string) => {
   const sunday = addDays(monday, 6);
-  return monday.slice(0, 7) === sunday.slice(0, 7) ? `${Number(monday.slice(8))} to ${shortDate(sunday)}` : `${shortDate(monday)} to ${shortDate(sunday)}`;
+  return monday.slice(0, 7) === sunday.slice(0, 7) ? `${Number(monday.slice(8))} – ${shortDate(sunday)}` : `${shortDate(monday)} – ${shortDate(sunday)}`;
 };
 
 export const one = (n: number) => n.toFixed(1).replace(/\.0$/, "");

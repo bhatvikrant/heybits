@@ -5,8 +5,8 @@
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
-    <meta name="theme-color" content="#f9f6f2" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f1e6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#120f0b" media="(prefers-color-scheme: dark)" />
     <!-- Dark mode is a class on <html> (src/lib/theme.ts keeps it in step with the user's setting), and the Style page's choices are data attributes. Set it
          here, before the first paint, so a dark-mode device never flashes the light theme while the app
          loads. vercel.json's Content-Security-Policy names this script by its hash: tests/unit/csp.test.ts
@@ -27,16 +27,17 @@
          page. React replaces it on its first render. -->
     <style>
       /* the page's tint (the Style page): the hue and strength of every neutral, here and in src/index.css */
-      html { --h: 80; --c: 1; background: var(--background, oklch(0.975 calc(0.007 * var(--c)) var(--h))); color: #2a2520; }
-      html.dark { background: var(--background, oklch(0.185 calc(0.006 * var(--c)) var(--h))); color: #f0eeea; }
+      html { --h: 91; --hc: 62; --c: 1; background: var(--background, oklch(0.958 calc(0.0147 * var(--c)) var(--h))); color: #141414; }
+      html.dark { background: var(--background, oklch(0.17 calc(0.006 * var(--c)) var(--h))); color: #f0eeea; }
       html.dark[data-black] { background: #000; }
-      [data-tint="butter"] { --h: 80; --c: 1; }
-      [data-tint="plain"] { --h: 80; --c: 0; }
-      [data-tint="sage"] { --h: 155; --c: 1.8; }
-      [data-tint="mist"] { --h: 245; --c: 1.8; }
-      [data-tint="rose"] { --h: 10; --c: 1.8; }
+      [data-tint="cream"] { --h: 91; --hc: 62; --c: 1; }
+      [data-tint="butter"] { --h: 95; --hc: 92; --c: 1.5; }
+      [data-tint="plain"] { --h: 91; --hc: 91; --c: 0; }
+      [data-tint="sage"] { --h: 155; --hc: 155; --c: 1.1; }
+      [data-tint="mist"] { --h: 255; --hc: 260; --c: 1.1; }
+      [data-tint="rose"] { --h: 10; --hc: 5; --c: 1; }
       .boot { display: flex; min-height: 100vh; min-height: 100dvh; align-items: center; justify-content: center; }
-      .boot-mark { display: inline-flex; align-items: center; gap: 10px; animation: boot-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; font: 600 17px/1.5 "Geist Variable", system-ui, -apple-system, sans-serif; letter-spacing: -0.025em; }
+      .boot-mark { display: inline-flex; align-items: center; gap: 10px; animation: boot-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; font: 750 17px/1.5 "Inter Variable", system-ui, -apple-system, sans-serif; letter-spacing: -0.025em; }
       .boot-mark { --tile: #171717; --bit: #fafafa; --tick: #35c57c; }
       html.dark .boot-mark { --tile: #fafafa; --bit: #171717; --tick: #0a7d45; }
       @keyframes boot-pulse { 50% { opacity: 0.5; } }

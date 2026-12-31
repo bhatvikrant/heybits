@@ -74,7 +74,7 @@ test("the quote: there on opening, a new one on asking, kinds kept, and still th
   expect(now).not.toBe(first);
   await synced(page);
 
-  await tab(page, "More").click();
+  await tab(page, "Profile").click();
   await expect(page.getByRole("button", { name: "Funny" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByLabel("Or in your own words")).toHaveValue("Mark Twain");
   await tab(page, "Today").click();

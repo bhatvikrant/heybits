@@ -1,9 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
-import { cable, history, signIn, signUp, synced } from "./helpers";
+import { cable, openAdd, history, signIn, signUp, synced } from "./helpers";
 
 const tab = (page: Page, name: string) => page.getByRole("link", { name, exact: true }).filter({ visible: true });
 const row = (page: Page, name: string) => page.getByRole("checkbox", { name: new RegExp(`^${name}`) });
-const list = (page: Page) => page.getByRole("region", { name: "To do" });
+const list = (page: Page) => page.getByRole("region", { name: "Day score" });
 
 test("a number of days a week: added, ticked with no signal, planned, changed, stopped and started again", async ({ page, browser }) => {
   const offline = await cable(page);
@@ -11,11 +11,12 @@ test("a number of days a week: added, ticked with no signal, planned, changed, s
   const email = await signUp(page, []);
   await synced(page);
   await offline(true);
-  await page.getByLabel("Add something").fill("Climb");
-  await page.getByRole("button", { name: "Times a week" }).click();
-  await expect(page.getByRole("button", { name: "3 times a week", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Twice a week" }).click();
-  await page.getByRole("button", { name: "Add", exact: true }).click();
+  const form = await openAdd(page);
+  await form.getByLabel("Add something").fill("Climb");
+  await form.getByRole("button", { name: "Times a week" }).click();
+  await expect(form.getByRole("button", { name: "3 times a week", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await form.getByRole("button", { name: "Twice a week" }).click();
+  await form.getByRole("button", { name: "Add", exact: true }).click();
   await expect(row(page, "Climb")).toContainText("0 of 2 this week");
   // nothing has to be done today, so nothing is counted yet
   await expect(list(page)).not.toContainText("0 of 1");
@@ -43,7 +44,7 @@ test("a number of days a week: added, ticked with no signal, planned, changed, s
   await edit.getByRole("button", { name: "Save" }).click();
   await expect(any).toContainText("1 of 4");
 
-  await tab(page, "More").click();
+  await tab(page, "Profile").click();
   const habits = page.getByRole("region", { name: "Habits", exact: true });
   await expect(habits).toContainText("4 times a week");
   await page.clock.setSystemTime(new Date(2027, 0, 6, 9));

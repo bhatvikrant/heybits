@@ -28,7 +28,7 @@ export function OneThing({ today }: { today: string }) {
 /** A way to somewhere worth a look now. */
 export function Invite({ to, title, text, className, end }: { to: string; title: string; text: string; className?: string; end?: ReactNode }) {
   return (
-    <div className={cn("mb-3 flex items-stretch rounded-2xl bg-card shadow-card lg:mb-4", className)}>
+    <div className={cn("mb-3 flex items-stretch rounded-2xl bg-card lg:mb-4", className)}>
       <Link to={to} className="flex min-h-14 min-w-0 flex-1 items-center justify-between gap-3 rounded-2xl px-4 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-secondary">
         <span><span className="block font-medium">{title}</span><span className="block text-sm text-pretty text-muted-foreground">{text}</span></span>
         <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
@@ -75,7 +75,7 @@ export function LookBack({ today }: { today: string }) {
   if (!found || (!found.text && url === null)) return null;
   const year = found.date.slice(0, 4) === today.slice(0, 4) ? "" : ` ${found.date.slice(0, 4)}`;
   return (
-    <Link to={`/day/${found.date}`} className="flex min-w-0 items-center gap-3 rounded-2xl bg-card p-3 shadow-card outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-secondary">
+    <Link to={`/day/${found.date}`} className="flex min-w-0 items-center gap-3 rounded-2xl bg-card p-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-secondary">
       {found.photo && url !== null ? <span className="block w-20 shrink-0"><PhotoFrame small url={url} alt="" className="aspect-square rounded-xl" /></span> : null}
       <span className="min-w-0 flex-1 px-1">
         <span className="block text-sm text-muted-foreground">From {dayMonth(found.date)}{year}</span>

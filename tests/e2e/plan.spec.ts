@@ -1,18 +1,20 @@
 import { expect, test, type Page } from "@playwright/test";
-import { cable, signIn, signUp, synced } from "./helpers";
+import { add, cable, openAdd, signIn, signUp, synced } from "./helpers";
 
 const tab = (page: Page, name: string) => page.getByRole("link", { name, exact: true }).filter({ visible: true });
-const day = (page: Page, name: RegExp) => page.getByRole("listitem", { name });
+const hours = (page: Page) => page.getByRole("list", { name: "The day by the hour" });
+const pickDay = (page: Page, name: RegExp) => page.getByRole("button", { name }).click();
 // a Wednesday
 const NOW = new Date(2027, 1, 10, 9);
 
 test("habit cues: on adding, on editing, and under the name on every device", async ({ page }) => {
   const email = await signUp(page, ["Read"]);
-  await page.getByLabel("Add something").fill("Floss");
-  await expect(page.getByLabel("What does it follow?")).toBeHidden();
-  await page.getByRole("button", { name: "Every day" }).click();
-  await page.getByLabel("What does it follow?").fill("After I brush my teeth");
-  await page.getByRole("button", { name: "Add", exact: true }).click();
+  const form = await openAdd(page);
+  await form.getByLabel("Add something").fill("Floss");
+  await expect(form.getByLabel("What does it follow?")).toBeHidden();
+  await form.getByRole("button", { name: "Every day" }).click();
+  await form.getByLabel("What does it follow?").fill("After I brush my teeth");
+  await form.getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.getByRole("checkbox", { name: /Floss/ })).toContainText("After I brush my teeth");
 
   await page.getByRole("button", { name: "More for Read" }).click();
@@ -21,11 +23,11 @@ test("habit cues: on adding, on editing, and under the name on every device", as
   await sheet.getByRole("button", { name: "Before bed" }).click();
   await sheet.getByLabel("Time").fill("22:30");
   await sheet.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("checkbox", { name: /Read/ })).toContainText("10:30 pm, before bed");
+  await expect(page.getByRole("checkbox", { name: /Read/ })).toContainText("22:30, before bed");
   await synced(page);
   const other = await (await page.context().browser()!.newContext()).newPage();
   await signIn(other, email, "signIn");
-  await expect(other.getByRole("checkbox", { name: /Read/ })).toContainText("10:30 pm, before bed");
+  await expect(other.getByRole("checkbox", { name: /Read/ })).toContainText("22:30, before bed");
   await other.close();
 
   await page.getByRole("button", { name: "More for Read" }).click();
@@ -40,38 +42,42 @@ test("the plan: add to a day, change its time and day, undo, next week, and find
   await page.clock.install({ time: NOW });
   await signUp(page, ["Exercise"]);
   await tab(page, "Plan").click();
-  await expect(page.getByText("This week 8 to 14 Feb")).toBeVisible();
-  await expect(page.getByRole("link", { name: /Monday 8 February/ })).toBeVisible();
-
-  await page.getByRole("button", { name: "Add a task to Friday, 12 February" }).click();
+  await expect(page.getByText("8 – 14 Feb")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Monday,? 8 February/ })).toBeVisible();
+  await pickDay(page, /Friday,? 12 February/);
+  await hours(page).getByRole("button", { name: /^Free.*at 07:00/ }).click();
   const add = page.getByRole("dialog", { name: "Add a task" });
   await add.getByLabel("Name").fill("Dentist");
+  await expect(add.getByLabel("Time")).toHaveValue("07:00");
   await add.getByLabel("Time").fill("16:15");
   await add.getByRole("button", { name: "Add", exact: true }).click();
-  const friday = day(page, /^Friday,? 12 February/);
-  await expect(friday.getByRole("button", { name: /Dentist/ })).toContainText("4:15 pm");
-  await expect(friday.getByText("1 habit", { exact: true })).toBeVisible();
+  const dentist = hours(page).getByRole("button", { name: /Dentist/ });
+  await expect(dentist).toContainText("16:15–16:45");
+  await expect(page.getByText("2 things planned.")).toBeVisible();
 
-  await friday.getByRole("button", { name: /Dentist/ }).click();
+  await dentist.click();
   const edit = page.getByRole("dialog", { name: "Edit task" });
   await expect(edit.getByRole("button", { name: /Tuesday,? 9 February/ })).toBeDisabled();
   await edit.getByRole("button", { name: /Saturday,? 13 February/ }).click();
   await edit.getByRole("button", { name: "Save" }).click();
-  await expect(day(page, /^Saturday/).getByRole("button", { name: /Dentist/ })).toBeVisible();
-  await expect(friday.getByRole("button", { name: /Dentist/ })).toHaveCount(0);
+  await expect(dentist).toHaveCount(0);
+  await pickDay(page, /Saturday,? 13 February/);
+  await expect(dentist).toBeVisible();
   await page.getByRole("button", { name: "Undo" }).click();
-  await expect(friday.getByRole("button", { name: /Dentist/ })).toBeVisible();
+  await expect(dentist).toHaveCount(0);
 
-  await friday.getByRole("button", { name: /Dentist/ }).click();
+  await pickDay(page, /Friday,? 12 February/);
+  await dentist.click();
   await edit.getByLabel("Or another date").fill("2027-02-17");
   await edit.getByRole("button", { name: "Save" }).click();
   await page.getByRole("button", { name: "The week after" }).click();
-  await expect(page.getByText("Next week 15 to 21 Feb")).toBeVisible();
-  await expect(day(page, /^Wednesday/).getByRole("button", { name: /Dentist/ })).toBeVisible();
+  await expect(page.getByText("15 – 21 Feb").first()).toBeVisible();
+  await pickDay(page, /Wednesday,? 17 February/);
+  await expect(dentist).toBeVisible();
   await synced(page);
   await page.clock.setSystemTime(new Date(2027, 1, 17, 9));
   await page.goto("/");
-  await expect(page.getByRole("checkbox", { name: /Dentist/ })).toContainText("4:15 pm");
+  await expect(page.getByRole("checkbox", { name: /Dentist/ })).toContainText("16:15");
 });
 
 test("the plan: from today it is a move, back again it is the same task; dragging works; offline too", async ({ page }) => {
@@ -79,30 +85,77 @@ test("the plan: from today it is a move, back again it is the same task; draggin
   const offline = await cable(page);
   await page.clock.install({ time: NOW });
   await signUp(page, []);
-  await page.getByLabel("Add something").fill("Post the parcel");
-  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await add(page, "Post the parcel");
   await tab(page, "Plan").click();
   await offline(true);
-  const [today, thursday, saturday] = [day(page, /^Wednesday/), day(page, /^Thursday/), day(page, /^Saturday/)];
   const parcel = page.getByRole("button", { name: "Post the parcel", exact: true });
-  await parcel.dragTo(thursday);
-  await expect(thursday.getByRole("button", { name: "Post the parcel" })).toBeVisible();
-  await expect(parcel).toHaveCount(1);
+  const strip = (name: RegExp) => page.getByRole("button", { name });
+  await parcel.dragTo(strip(/Thursday,? 11 February/));
+  await expect(parcel).toHaveCount(0);
   await tab(page, "Today").click();
   await expect(page.getByRole("checkbox", { name: /Post the parcel/ })).toContainText("Moved to Thursday");
   await tab(page, "Plan").click();
-  await parcel.dragTo(saturday);
-  await expect(saturday.getByRole("button", { name: "Post the parcel" })).toBeVisible();
-  await expect(parcel).toHaveCount(1);
+  await pickDay(page, /Thursday,? 11 February/);
+  await parcel.dragTo(strip(/Saturday,? 13 February/));
+  await expect(parcel).toHaveCount(0);
+  await pickDay(page, /Saturday,? 13 February/);
   // a day gone by takes nothing
-  await parcel.dragTo(page.getByRole("link", { name: /Monday 8 February/ }));
-  await expect(saturday.getByRole("button", { name: "Post the parcel" })).toBeVisible();
-  await parcel.dragTo(today);
-  await expect(today.getByRole("button", { name: "Post the parcel" })).toBeVisible();
+  await parcel.dragTo(page.getByRole("link", { name: /Monday,? 8 February/ }));
+  await expect(parcel).toHaveCount(1);
+  await parcel.dragTo(strip(/Wednesday,? 10 February/));
+  await expect(parcel).toHaveCount(0);
+  await pickDay(page, /Wednesday,? 10 February/);
   await expect(parcel).toHaveCount(1);
   await offline(false);
   await synced(page);
   await tab(page, "Today").click();
   await expect(page.getByRole("checkbox", { name: /Post the parcel/ })).toHaveCount(1);
   await expect(page.getByRole("checkbox", { name: /Post the parcel/ })).not.toContainText("Moved");
+});
+
+test("back on track: a missed morning is planned again, seen first, and can be undone", async ({ page }) => {
+  await page.clock.install({ time: NOW });
+  await signUp(page, []);
+  await add(page, "Write the report today at 8:00");
+  await tab(page, "Plan").click();
+  const report = hours(page).getByRole("button", { name: /Write the report/ });
+  await expect(report).toContainText("08:00");
+  await page.getByRole("button", { name: "Re-plan" }).click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByRole("button", { name: /I woke up late/ }).click();
+  await expect(sheet).toContainText("Write the report");
+  await sheet.getByRole("button", { name: "Accept the new plan" }).click();
+  await expect(report).not.toContainText("08:00");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(report).toContainText("08:00");
+});
+
+test("the inbox and fixed hours: jotted down with no signal, planned around work", async ({ page }) => {
+  const offline = await cable(page);
+  await page.clock.install({ time: NOW });
+  await signUp(page, []);
+  await synced(page);
+  await tab(page, "Plan").click();
+  await offline(true);
+  const fixed = page.getByRole("region", { name: "Fixed commitments" });
+  await fixed.getByRole("button", { name: "+ Add" }).click();
+  const form = page.getByRole("dialog", { name: "Add a commitment" });
+  await form.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(fixed).toContainText("Weekdays");
+  await expect(hours(page).getByRole("button", { name: /^Work/ })).toContainText("09:00–17:00");
+  const inbox = page.getByRole("region", { name: "Inbox" });
+  for (const t of ["Email landlord", "Gym tomorrow at 7pm"]) { await inbox.getByLabel("Jot something down").fill(t); await page.keyboard.press("Enter"); }
+  await expect(inbox).toContainText("2 waiting");
+  await inbox.getByRole("button", { name: "Plan Gym tomorrow at 7pm" }).click();
+  await expect(inbox.getByRole("status")).toContainText("Gym: planned for tomorrow at 19:00.");
+  // the first room there is comes after work
+  await inbox.getByRole("button", { name: "Plan Email landlord" }).click();
+  await expect(inbox.getByRole("status")).toContainText("Email landlord: planned for today at 17:00.");
+  await expect(hours(page).getByRole("button", { name: /Email landlord/ })).toBeVisible();
+  await inbox.getByRole("button", { name: "Undo" }).click();
+  await expect(inbox).toContainText("1 waiting");
+  await expect(hours(page).getByRole("button", { name: /Email landlord/ })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Where your week goes" })).toContainText("Work40 h");
+  await offline(false);
+  await synced(page);
 });

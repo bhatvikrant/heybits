@@ -1,11 +1,13 @@
 import { WEEKDAYS, addDays, isDate, isTime, longDate } from "@shared/dates";
-import { AREAS, MAX_CUE, type Area } from "@shared/model";
+import { AREAS, MAX_CUE, type Area, type Goal } from "@shared/model";
+import { span } from "@shared/schedule";
 import { mondayOf } from "@shared/week";
 import { WEEKS_AHEAD } from "@shared/plan";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useAppState } from "@/store/context";
 
-export const field = "h-11 w-full min-w-0 appearance-none rounded-lg border border-input bg-transparent px-3 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 pointer-fine:text-sm";
+export const field = "h-11 w-full min-w-0 appearance-none rounded-lg border border-input bg-field px-3 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 pointer-fine:text-sm";
 const CUES = ["After I wake up", "After breakfast", "After work", "After dinner", "Before bed"];
 
 /** What a habit follows. One tap for the common ones, or the person's own words. */
@@ -18,7 +20,7 @@ export function CueField({ value, onChange }: { value: string; onChange: (v: str
       <div role="group" aria-label="Common moments" className="mt-1.5 flex flex-wrap gap-1.5">
         {CUES.map((c) => (
           <button key={c} type="button" aria-pressed={value === c} onClick={() => onChange(value === c ? "" : c)}
-            className={cn("h-11 rounded-lg px-3 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50", value === c ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground")}>{c}</button>
+            className={cn("h-11 rounded-pill px-3 text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50", value === c ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground")}>{c}</button>
         ))}
       </div>
       <p className="mt-1.5 text-sm text-pretty text-muted-foreground">Optional. A habit sticks better tied to something you already do.</p>
@@ -35,7 +37,7 @@ export function AreaField({ value, onChange, hint }: { value: Area | null; onCha
       <div role="group" aria-labelledby="area" className="flex flex-wrap gap-1.5">
         {AREAS.map((a) => (
           <button key={a} type="button" aria-pressed={value === a} onClick={() => onChange(value === a ? null : a)}
-            className={cn("h-11 rounded-lg px-3 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50", value === a ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground")}>{AREA_LABEL[a]}</button>
+            className={cn("h-11 rounded-pill px-3 text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50", value === a ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground")}>{AREA_LABEL[a]}</button>
         ))}
       </div>
       {hint ? <p className="mt-1.5 text-sm text-pretty text-muted-foreground">{hint}</p> : null}
@@ -43,13 +45,13 @@ export function AreaField({ value, onChange, hint }: { value: Area | null; onCha
   );
 }
 
-export function TimeField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+export function TimeField({ value, onChange, label = "Time", plain }: { value: string; onChange: (v: string) => void; label?: string; /** It must have one. */ plain?: boolean }) {
   return (
     <div className="flex items-end gap-2">
-      <label className="block min-w-0 flex-1 text-sm font-medium">Time
+      <label className="block min-w-0 flex-1 text-sm font-medium">{label}
         <input type="time" value={value} onChange={(e) => { if (!e.target.value || isTime(e.target.value)) onChange(e.target.value); }} className={cn(field, "mt-1.5 block text-left font-normal")} />
       </label>
-      <Button type="button" variant="secondary" size="lg" className="text-sm" disabled={!value} onClick={() => onChange("")}>Any time</Button>
+      {plain ? null : <Button type="button" variant="secondary" size="lg" className="text-sm" disabled={!value} onClick={() => onChange("")}>Any time</Button>}
     </div>
   );
 }
@@ -75,5 +77,36 @@ export function DayField({ value, onChange, today }: { value: string; onChange: 
           onChange={(e) => { const v = e.target.value; if (isDate(v) && v >= today && v <= addDays(today, WEEKS_AHEAD * 7)) onChange(v); }} className={cn(field, "mt-1.5 block text-left font-normal")} />
       </label>
     </div>
+  );
+}
+
+const LENGTHS = [10, 15, 30, 45, 60, 90];
+/** How long it takes; the chosen one again takes it off. */
+export function LengthField({ value, onChange }: { value: number | null; onChange: (v: number | null) => void }) {
+  const all = value && !LENGTHS.includes(value) ? [...LENGTHS, value].sort((a, b) => a - b) : LENGTHS;
+  return (
+    <div>
+      <div id="length" className="mb-1.5 text-sm font-medium">How long</div>
+      <div role="group" aria-labelledby="length" className="flex flex-wrap gap-1.5">
+        {all.map((m) => (
+          <button key={m} type="button" aria-pressed={value === m} onClick={() => onChange(value === m ? null : m)}
+            className={cn("h-11 rounded-pill px-3.5 text-sm font-semibold tabular outline-none focus-visible:ring-3 focus-visible:ring-ring/50", value === m ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground")}>{span(m)}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+/** The goal it is for. Not there until there is one. */
+export function GoalField({ value, onChange }: { value: string | null; onChange: (v: string | null) => void }) {
+  const { data } = useAppState();
+  const goals: Goal[] = [...data.goals.values()].filter((g) => !g.deleted).sort((a, b) => a.order - b.order);
+  if (!goals.length) return null;
+  return (
+    <label className="block text-sm font-medium">For a goal
+      <select value={value ?? ""} onChange={(e) => onChange(e.target.value || null)} className={cn(field, "mt-1.5 appearance-auto font-normal")}>
+        <option value="">None</option>
+        {goals.map((g) => <option key={g.key} value={g.key}>{g.name}</option>)}
+      </select>
+    </label>
   );
 }

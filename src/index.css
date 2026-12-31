@@ -1,13 +1,13 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./styles/shadcn.css";
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/inter";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -31,6 +31,21 @@
   --color-star: var(--star);
   --color-flame: var(--flame);
   --color-bar: var(--bar);
+  --color-field: var(--field);
+  --color-link: var(--link);
+  --color-ink: var(--ink);
+  --color-cream: var(--cream);
+  --color-coal: var(--coal);
+  --color-blue: var(--blue);
+  --color-lime: var(--lime);
+  --color-teal: var(--teal);
+  --color-green: var(--green);
+  --color-yellow: var(--yellow);
+  --color-peach: var(--peach);
+  --color-navy: var(--navy);
+  --color-pink: var(--pink);
+  --color-free: var(--free);
+  --radius-pill: var(--pill);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -43,67 +58,99 @@
   --ease-spring: linear(0, 0.21 9%, 0.63 21%, 0.95 33%, 1.09 43%, 1.12 51%, 1.08 62%, 1.01 78%, 0.99 88%, 1);
 }
 
-/* Soft: every neutral leans a little towards butter, nothing is pure black or white, corners are round and shadows spread wide. The first --background is also in index.html, lib/theme.ts and the manifest. */
+/*
+  Flat and warm: a cream page, cards a step darker with no shadow, near-black pills, and a few poster colours that stay the
+  same in light and dark. --h and --hc are the hue of the page and of what lies on it. The first --background is also in
+  index.html, lib/theme.ts and the manifest.
+*/
 :root {
-  --background: oklch(0.975 calc(0.007 * var(--c)) var(--h));
-  --foreground: oklch(0.27 calc(0.012 * var(--c)) var(--h));
-  --card: oklch(0.997 calc(0.002 * var(--c)) var(--h));
-  --card-foreground: oklch(0.27 calc(0.012 * var(--c)) var(--h));
-  --popover: oklch(0.997 calc(0.002 * var(--c)) var(--h));
-  --popover-foreground: oklch(0.27 calc(0.012 * var(--c)) var(--h));
-  --primary: oklch(0.36 calc(0.014 * var(--c)) var(--h));
-  --primary-foreground: oklch(0.985 calc(0.004 * var(--c)) var(--h));
-  --secondary: oklch(0.955 calc(0.009 * var(--c)) var(--h));
-  --secondary-foreground: oklch(0.32 calc(0.013 * var(--c)) var(--h));
-  --muted: oklch(0.955 calc(0.009 * var(--c)) var(--h));
-  --muted-foreground: oklch(0.5 calc(0.012 * var(--c)) var(--h));
-  --accent: oklch(0.955 calc(0.009 * var(--c)) var(--h));
-  --accent-foreground: oklch(0.32 calc(0.013 * var(--c)) var(--h));
-  --destructive: oklch(0.55 0.22 27.3);
-  --border: oklch(0.925 calc(0.009 * var(--c)) var(--h));
-  --input: oklch(0.89 calc(0.011 * var(--c)) var(--h));
-  --ring: oklch(0.55 calc(0.02 * var(--c)) var(--h));
-  /* the one accent: something done. Reads as text on white (4.5:1) and holds a white tick. */
-  --done: oklch(0.52 0.12 155);
+  --background: oklch(0.958 calc(0.0147 * var(--c)) var(--h));
+  --foreground: oklch(0.19 calc(0.004 * var(--c)) var(--h));
+  --card: oklch(0.916 calc(0.023 * var(--c)) var(--hc));
+  --card-foreground: var(--foreground);
+  --popover: var(--background);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.19 calc(0.004 * var(--c)) var(--h));
+  --primary-foreground: oklch(0.975 calc(0.01 * var(--c)) var(--h));
+  /* what lies on a card is lighter than it, what lies on the page is the card's colour (.on-card) */
+  --inner: oklch(0.966 calc(0.012 * var(--c)) var(--h));
+  --secondary: var(--card);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--card);
+  --muted-foreground: oklch(0.455 calc(0.014 * var(--c)) var(--hc));
+  --accent: var(--card);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.49 0.19 27.3);
+  --border: oklch(0.84 calc(0.022 * var(--c)) var(--hc));
+  --input: oklch(0.78 calc(0.024 * var(--c)) var(--hc));
+  --ring: oklch(0.45 0.17 273);
+  --field: oklch(0.995 calc(0.003 * var(--c)) var(--h));
+  /* something done, as words and in the graphs */
+  --done: oklch(0.42 0.065 180);
   --done-foreground: oklch(1 0 0);
-  --star: oklch(0.62 0.14 65);
-  --flame: oklch(0.58 0.15 45);
+  --star: oklch(0.55 0.13 65);
+  --flame: oklch(0.56 0.16 42);
   /* a graph's ordinary bars; the one worth noticing takes the text colour */
-  --bar: oklch(0.68 calc(0.012 * var(--c)) var(--h));
-  --radius: 0.875rem;
-  --shadow-card: 0 0 0 1px oklch(0.4 0.03 75 / 4%), 0 2px 4px -1px oklch(0.4 0.03 75 / 4%), 0 10px 28px -10px oklch(0.4 0.03 75 / 9%);
-  --shadow-pop: 0 0 0 1px oklch(0.4 0.03 75 / 5%), 0 4px 12px oklch(0.4 0.03 75 / 6%), 0 24px 64px -16px oklch(0.35 0.03 75 / 24%);
-  /* the phone tab bar: its tabs, its top border and the home-indicator area */
-  --tabbar-h: calc(3.5rem + 1px + env(safe-area-inset-bottom, 0px));
-  --toast-bottom: calc(var(--tabbar-h) + 0.75rem);
+  --bar: oklch(0.66 calc(0.03 * var(--c)) var(--hc));
+  --free: oklch(0.79 0.018 55);
+  --link: oklch(0.45 0.17 273);
+  --ink: #141414;
+  --cream: #f6f1e4;
+  --coal: #141414;
+  --blue: #9aaefe;
+  --lime: #d5e65a;
+  --teal: #8ccbbd;
+  --green: #215850;
+  --yellow: #f6cc59;
+  --peach: #fbb795;
+  --navy: #3a48c0;
+  --pink: #f0a3bb;
+  --radius: 0.7rem;
+  --pill: 999px;
+  --shadow-card: 0 0 0 0 transparent;
+  --shadow-pop: 0 0 0 1px oklch(0.4 0.03 75 / 8%), 0 12px 40px -8px oklch(0.3 0.03 75 / 28%);
+  /* the phone tab bar floats: its height, the gap below it and the home-indicator area */
+  --tabbar-h: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  --toast-bottom: calc(var(--tabbar-h) + 0.25rem);
 }
 .dark {
-  --background: oklch(0.185 calc(0.006 * var(--c)) var(--h));
-  --foreground: oklch(0.95 calc(0.006 * var(--c)) var(--h));
-  --card: oklch(0.235 calc(0.007 * var(--c)) var(--h));
-  --card-foreground: oklch(0.95 calc(0.006 * var(--c)) var(--h));
-  --popover: oklch(0.255 calc(0.007 * var(--c)) var(--h));
-  --popover-foreground: oklch(0.95 calc(0.006 * var(--c)) var(--h));
-  --primary: oklch(0.9 calc(0.01 * var(--c)) var(--h));
-  --primary-foreground: oklch(0.25 calc(0.01 * var(--c)) var(--h));
-  --secondary: oklch(0.3 calc(0.008 * var(--c)) var(--h));
-  --secondary-foreground: oklch(0.95 calc(0.006 * var(--c)) var(--h));
-  --muted: oklch(0.3 calc(0.008 * var(--c)) var(--h));
-  --muted-foreground: oklch(0.74 calc(0.01 * var(--c)) var(--h));
-  --accent: oklch(0.3 calc(0.008 * var(--c)) var(--h));
-  --accent-foreground: oklch(0.95 calc(0.006 * var(--c)) var(--h));
-  --destructive: oklch(0.75 0.14 22.2);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 18%);
-  --ring: oklch(0.65 calc(0.015 * var(--c)) var(--h));
-  --done: oklch(0.76 0.13 155);
-  --done-foreground: oklch(0.18 0.03 155);
-  --star: oklch(0.8 0.14 75);
-  --flame: oklch(0.76 0.12 50);
-  --bar: oklch(0.58 calc(0.01 * var(--c)) var(--h));
-  --shadow-card: 0 0 0 1px oklch(1 0 0 / 5%);
-  --shadow-pop: 0 0 0 1px oklch(1 0 0 / 8%), 0 24px 64px -16px oklch(0 0 0 / 50%);
+  --background: oklch(0.17 calc(0.006 * var(--c)) var(--h));
+  --foreground: oklch(0.955 calc(0.01 * var(--c)) var(--h));
+  --card: oklch(0.243 calc(0.01 * var(--c)) var(--hc));
+  --popover: oklch(0.205 calc(0.007 * var(--c)) var(--h));
+  --primary: oklch(0.955 calc(0.012 * var(--c)) var(--h));
+  --primary-foreground: oklch(0.19 calc(0.004 * var(--c)) var(--h));
+  --inner: oklch(0.315 calc(0.012 * var(--c)) var(--hc));
+  --secondary: oklch(0.29 calc(0.011 * var(--c)) var(--hc));
+  --muted: var(--secondary);
+  --muted-foreground: oklch(0.76 calc(0.014 * var(--c)) var(--hc));
+  --accent: var(--secondary);
+  --destructive: oklch(0.78 0.13 22.2);
+  --border: oklch(1 0 0 / 13%);
+  --input: oklch(1 0 0 / 24%);
+  --ring: oklch(0.77 0.12 273);
+  --field: oklch(0.19 calc(0.006 * var(--c)) var(--h));
+  --done: oklch(0.79 0.075 180);
+  --done-foreground: oklch(0.18 0.03 180);
+  --star: oklch(0.83 0.14 80);
+  --flame: oklch(0.77 0.13 48);
+  --bar: oklch(0.56 calc(0.015 * var(--c)) var(--hc));
+  --free: oklch(0.5 0.012 55);
+  --link: oklch(0.79 0.11 273);
+  --coal: oklch(0.36 calc(0.012 * var(--c)) var(--hc));
+  --shadow-pop: 0 0 0 1px oklch(1 0 0 / 10%), 0 24px 64px -16px oklch(0 0 0 / 60%);
 }
+.on-card { --secondary: var(--inner); --muted: var(--inner); --accent: var(--inner); }
+/* On blue, lime, yellow and the like everything is ink, in dark mode too. The names are the page's, so what is put on one needs to know nothing. */
+.poster {
+  --foreground: var(--ink); --card-foreground: var(--ink); --muted-foreground: oklch(0.19 0 0 / 80%);
+  --primary: var(--ink); --primary-foreground: var(--cream);
+  --card: var(--cream); --inner: var(--cream); --secondary: var(--cream); --secondary-foreground: var(--ink); --muted: var(--cream); --accent: var(--cream);
+  --field: #fff; --border: oklch(0.19 0 0 / 28%); --input: oklch(0.19 0 0 / 45%); --ring: var(--ink); --link: var(--ink); --done: var(--ink);
+  color: var(--ink);
+}
+/* On black, navy and dark green. */
+.on-dark { --foreground: var(--cream); --muted-foreground: oklch(0.95 0.012 90 / 80%); --secondary: oklch(1 0 0 / 14%); --ring: var(--cream); --link: var(--cream); color: var(--cream); }
 
 /*
   The Style page (lib/theme.ts). Every neutral above takes its hue and strength from --h and --c, which index.html holds
@@ -119,18 +166,19 @@
 [data-accent]:not([data-accent="ink"]) { --primary: oklch(var(--a-l) 0.13 var(--a-h)); --primary-foreground: oklch(0.99 0.003 85); }
 .dark[data-accent]:not([data-accent="ink"]), .dark [data-accent]:not([data-accent="ink"]) { --primary: oklch(0.76 0.11 var(--a-h)); --primary-foreground: oklch(0.2 0.01 70); }
 /* the tints are too faint to tell apart this small, so their swatches are stronger */
-.tint-dot { background: oklch(0.88 calc(0.035 * var(--c)) var(--h)); color: oklch(0.27 0.012 70); }
+.tint-dot { background: oklch(0.86 calc(0.05 * var(--c)) var(--h)); color: oklch(0.27 0.012 70); }
 /* the page alone is pure black, dark pixels off; what sits on it is a step darker than usual */
 .dark[data-black] {
   --background: oklch(0 0 0);
-  --card: oklch(0.185 calc(0.007 * var(--c)) var(--h));
-  --popover: oklch(0.21 calc(0.007 * var(--c)) var(--h));
-  --secondary: oklch(0.26 calc(0.008 * var(--c)) var(--h));
+  --card: oklch(0.2 calc(0.009 * var(--c)) var(--hc));
+  --popover: oklch(0.17 calc(0.007 * var(--c)) var(--h));
+  --inner: oklch(0.28 calc(0.01 * var(--c)) var(--hc));
+  --secondary: oklch(0.25 calc(0.01 * var(--c)) var(--hc));
   --muted: var(--secondary);
   --accent: var(--secondary);
 }
-:root[data-corners="sharp"] { --radius: 0.3rem; }
-:root[data-corners="round"] { --radius: 1.25rem; }
+:root[data-corners="sharp"] { --radius: 0.2rem; --pill: 0.4rem; }
+:root[data-corners="round"] { --radius: 1.1rem; }
 /* The pattern behind the cards. The rules match any element, so a swatch on the Style page can show one that is not the page's. */
 [data-pattern] {
   --pattern: none;
@@ -203,7 +251,7 @@
   /* a choice gives a little under the finger; Button has its own */
   button[aria-pressed]:not([data-slot]) { transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, scale 200ms var(--ease-swift); }
   button[aria-pressed]:not([data-slot]):active { scale: 0.97; }
-  h1, h2, h3 { text-wrap: balance; }
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.025em; }
 }
 html.no-transitions *, html.no-transitions *::before, html.no-transitions *::after { transition: none !important; }
 
@@ -243,6 +291,16 @@ html.no-transitions *, html.no-transitions *::before, html.no-transitions *::aft
   .sheet[data-state="closed"] { animation: fade-out 120ms ease-out forwards; }
 }
 .appear { animation: fade-in 200ms ease-out; }
+/* A screen that rises over the one it was opened from. */
+@keyframes rise { from { opacity: 0; transform: translateY(2.5rem); } }
+.rise { animation: rise 320ms var(--ease-swift); }
+/* The one that keeps you company breathes. */
+@keyframes breathe { 50% { transform: translateY(1.5px) scaleY(0.985); } }
+.breathe { animation: breathe 4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(0.1); } }
+.blink { animation: blink 5s linear infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes steam { from { opacity: 0; transform: translateY(3px); } 40% { opacity: 1; } to { opacity: 0; transform: translateY(-5px); } }
+.steam { animation: steam 3.2s ease-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   .tick-disc, [aria-checked="true"] .tick-disc { transform: none; transition: opacity 120ms ease-out; }
@@ -251,6 +309,8 @@ html.no-transitions *, html.no-transitions *::before, html.no-transitions *::aft
   button[aria-pressed]:not([data-slot]):active { scale: none; }
   .switch-knob { transition: none; }
   .bar-fill { transition: none; }
+  .rise { animation: fade-in 200ms ease-out; }
+  .breathe, .blink, .steam { animation: none; }
   .sheet[data-state="open"] { animation: fade-in 150ms ease-out; }
   .sheet[data-state="closed"] { animation: fade-out 120ms ease-out forwards; }
 }
@@ -262,7 +322,7 @@ html.no-transitions *, html.no-transitions *::before, html.no-transitions *::aft
 .heat[data-level="3"] { background: color-mix(in oklab, var(--done) 54%, var(--card)); }
 .heat[data-level="4"] { background: color-mix(in oklab, var(--done) 72%, var(--card)); }
 .heat[data-level="5"] { background: var(--done); color: var(--done-foreground); }
-.dark .heat[data-level="4"] { color: var(--done-foreground); }
+.heat[data-level="4"] { color: var(--done-foreground); }
 /* --m and --d are the month's and the day's line: columns and rows on a phone, the other way round with room */
 .year { display: grid; grid-template-columns: 1.25rem repeat(12, minmax(0, 1fr)); grid-template-rows: 1.25rem repeat(31, 1.5rem); }
 .year-cell { grid-column: var(--m); grid-row: var(--d); }
@@ -279,3 +339,7 @@ html.no-transitions *, html.no-transitions *::before, html.no-transitions *::aft
 .deck { scrollbar-width: none; }
 .deck::-webkit-scrollbar { display: none; }
 .deck:focus-visible > li { box-shadow: var(--shadow-card), 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent); }
+
+/* Side-scrolling rows, with nothing to show for it but the row itself. */
+.no-bar { scrollbar-width: none; }
+.no-bar::-webkit-scrollbar { display: none; }

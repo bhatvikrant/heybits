@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { bigPhoto, cable, newEmail, signIn, signUp, synced, waiting } from "./helpers";
+import { HELLO, add, bigPhoto, cable, newEmail, signIn, signUp, synced, waiting } from "./helpers";
 
 test("a full day: set up, tick, capture, rate, and find it on another device", async ({ page, browser }) => {
   const errors: string[] = [];
@@ -10,12 +10,9 @@ test("a full day: set up, tick, capture, rate, and find it on another device", a
   await expect(page.getByText("1 of 2")).toBeVisible();
 
   // one-off, and a habit
-  await page.getByLabel("Add something").fill("Buy milk");
-  await page.keyboard.press("Enter");
+  await add(page, "Buy milk");
   await expect(page.getByRole("checkbox", { name: "Buy milk" })).toBeVisible();
-  await page.getByLabel("Add something").fill("Drink water");
-  await page.getByRole("button", { name: "Every day", exact: true }).click();
-  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await add(page, "Drink water", "Every day");
   await expect(page.getByText("1 of 4")).toBeVisible();
 
   // press and hold skips, and the release does not tick
@@ -59,7 +56,7 @@ test("offline: opens, takes a whole day, and sends it later", async ({ page }) =
   const photo = await bigPhoto(page, 200);
   await offline(true);
   await page.getByRole("checkbox", { name: "Exercise" }).click();
-  await page.getByRole("button", { name: "Great" }).click();
+  await page.getByRole("group", { name: "How are you today?" }).getByRole("button", { name: "Great" }).click();
   await page.getByTestId("photo-input").setInputFiles({ name: "a.jpg", mimeType: "image/jpeg", buffer: photo });
   await expect(page.getByAltText("Your photo of the day")).toBeVisible();
   await expect(page.getByText("Offline. Saved on this device")).toBeVisible();
@@ -90,7 +87,7 @@ test("past days: fill one in from before the habits, and see it in Review", asyn
   await expect(page.getByRole("checkbox", { name: "Paid rent" })).toBeVisible();
   await expect(page.getByText("Still open from before")).toBeHidden();
   await page.goto("/day/2999-01-01");
-  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: HELLO })).toBeVisible();
 });
 
 test("editing a habit, stopping it with undo, and signing out leaves nothing behind", async ({ page }) => {
@@ -106,16 +103,17 @@ test("editing a habit, stopping it with undo, and signing out leaves nothing beh
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(page.getByRole("checkbox", { name: "Exercise" })).toBeVisible();
   await synced(page);
-  await page.getByRole("link", { name: "More" }).filter({ visible: true }).click();
+  await page.getByRole("link", { name: "Profile", exact: true }).filter({ visible: true }).click();
   await page.getByRole("link", { name: /^Style/ }).click();
   await page.getByRole("button", { name: "Dark" }).click();
   await page.getByRole("button", { name: "Rose" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
   await expect(page.locator("html")).toHaveAttribute("data-tint", "rose");
-  await page.getByRole("main").getByRole("link", { name: "More" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Back to Profile" }).click();
+  await synced(page);
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
-  await expect(page.locator("html")).toHaveAttribute("data-tint", "butter");
+  await expect(page.locator("html")).toHaveAttribute("data-tint", "cream");
   // a different person on the same device starts empty
   await signIn(page, newEmail(), "signUp");
   await expect(page.getByRole("heading", { name: "What do you want to keep up?" })).toBeVisible();
@@ -126,7 +124,7 @@ test("deleting the account ends it everywhere", async ({ page, browser }) => {
   await synced(page);
   const other = await (await browser.newContext()).newPage();
   await signIn(other, email, "signIn");
-  await expect(other.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
+  await expect(other.getByRole("heading", { name: HELLO })).toBeVisible();
   await page.goto("/more");
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await page.getByRole("button", { name: "Delete everything" }).click();

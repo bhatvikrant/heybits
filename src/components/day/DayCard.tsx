@@ -23,7 +23,7 @@ export function DayCard({ date, day }: { date: string; day: Day | undefined }) {
       {day?.photo ? (
         <div className="relative">
           <PhotoFrame url={url} className="aspect-4/3 rounded-t-2xl" />
-          {day.photoStar ? <span className="absolute top-3 right-3 flex size-8 items-center justify-center rounded-full bg-card shadow-card [&_svg]:mt-0"><StarMark /></span> : null}
+          {day.photoStar ? <span className="absolute top-3 right-3 flex size-8 items-center justify-center rounded-full bg-card [&_svg]:mt-0"><StarMark /></span> : null}
         </div>
       ) : null}
       <div className="p-5">

@@ -4,11 +4,16 @@ import { FullPageLoader, useAuthDecision } from "@/components/shell/Gate";
 import { Page } from "@/components/shell/Page";
 import { Button } from "@/components/ui/button";
 import DayPage from "@/pages/DayPage";
+import FocusPage from "@/pages/Focus";
+import FoodPage from "@/pages/Food";
+import GoalPage from "@/pages/Goal";
 import Landing from "@/pages/Landing";
 import MorePage from "@/pages/More";
 import Privacy from "@/pages/Privacy";
 import PlanPage from "@/pages/Plan";
 import ReviewPage from "@/pages/Review";
+import RoomPage from "@/pages/Room";
+import StudioPage from "@/pages/Studio";
 import StylePage from "@/pages/Style";
 import TodayPage from "@/pages/Today";
 import YearReviewPage from "@/pages/YearReview";
@@ -45,6 +50,11 @@ export const router = createBrowserRouter([
         { path: "/", element: <TodayPage /> },
         { path: "/day/:date", element: <DayPage /> },
         { path: "/plan", element: <PlanPage /> },
+        { path: "/plan/studio", element: <StudioPage /> },
+        { path: "/goals/:key", element: <GoalPage /> },
+        { path: "/focus", element: <FocusPage /> },
+        { path: "/room", element: <RoomPage /> },
+        { path: "/food", element: <FoodPage /> },
         { path: "/review", element: <ReviewPage /> },
         { path: "/year/:year", element: <YearReviewPage /> },
         { path: "/more", element: <MorePage /> },
