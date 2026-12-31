@@ -16,6 +16,7 @@ import { AREA_LABEL } from "@/components/day/Fields";
 import { ExportCard } from "@/components/more/Export";
 import { Reminder } from "@/components/more/Reminder";
 import { QuoteKinds } from "@/components/quote/QuoteKinds";
+import { Avatar } from "@/components/shell/Avatar";
 import { Card, CardTitle, Page } from "@/components/shell/Page";
 import { Button } from "@/components/ui/button";
 import { habitIcon } from "@/lib/icons";
@@ -36,10 +37,23 @@ function Row({ label, hint, children }: { label: ReactNode; hint?: ReactNode; ch
   );
 }
 
+function Me() {
+  const { profile } = useAppState();
+  const name = profile?.name ?? profile?.email;
+  if (!name) return null;
+  return (
+    <div className="mb-1 flex items-center gap-3.5">
+      <Avatar className="size-16 text-2xl" />
+      <div className="min-w-0 leading-snug"><p className="text-xl font-bold tracking-[-0.035em] wrap-anywhere">{name}</p>{profile?.name && profile.email ? <p className="text-sm text-muted-foreground wrap-anywhere">{profile.email}</p> : null}</div>
+    </div>
+  );
+}
+
 export default function MorePage() {
   return (
     <Page title="Profile">
       <div className="grid gap-3">
+        <Me />
         <Habits />
         <Preferences />
         <Reminder />

@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { api } from "@convex/_generated/api";
 import { isTime } from "@shared/dates";
 import { REMIND_AT } from "@shared/remind";
-import { field } from "@/components/day/Fields";
+import { timeField } from "@/components/day/Fields";
 import { Card, CardTitle } from "@/components/shell/Page";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -88,7 +88,7 @@ export function Reminder() {
       {note ? <p role="status" className="mt-3 rounded-xl bg-secondary p-3 text-sm text-pretty">{note}</p> : null}
       {on || support === "yes" ? (
         <label className="mt-3 flex items-center justify-between gap-4">Time
-          <input type="time" value={time} disabled={!r || offline} onChange={(e) => { if (isTime(e.target.value)) setDraft(e.target.value); }} onBlur={saveTime} className={cn(field, "w-36 text-left")} />
+          <input type="time" value={time} disabled={!r || offline} onChange={(e) => { if (isTime(e.target.value)) setDraft(e.target.value); }} onBlur={saveTime} className={cn(timeField, "w-36")} />
         </label>
       ) : null}
       {on && here !== undefined && !thisDevice && support === "yes" && !blocked ? (

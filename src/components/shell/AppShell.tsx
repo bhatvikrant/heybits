@@ -8,6 +8,7 @@ import { AddSheet } from "@/components/day/AddSheet";
 import { ReminderZone } from "@/components/more/Reminder";
 import { useAppState, useSettings } from "@/store/context";
 import { FullPageLoader } from "./Gate";
+import { Avatar } from "./Avatar";
 import { Logo } from "./Logo";
 
 const tabs = [
@@ -41,7 +42,7 @@ export default function AppShell() {
             return (
               <NavLink key={t.to} to={t.to} aria-current={active ? "page" : undefined}
                 className={cn("flex min-h-11 items-center gap-3 rounded-pill px-4 text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50", active ? "bg-secondary" : "text-muted-foreground hover:bg-secondary/60")}>
-                <t.icon className="size-4.5" aria-hidden />{t.label}
+                {t.to === "/more" ? <Avatar className="-mx-0.5 size-5.5 text-[0.6875rem]" /> : <t.icon className="size-4.5" aria-hidden />}{t.label}
               </NavLink>
             );
           })}
@@ -70,7 +71,7 @@ function Tab({ tab: t, active }: { tab: (typeof tabs)[number]; active: boolean }
   return (
     <NavLink to={t.to} aria-current={active ? "page" : undefined}
       className={cn("flex min-w-0 flex-col items-center justify-center gap-1 rounded-pill text-[0.6875rem] font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/60", active && "bg-card")}>
-      <t.icon className={cn("size-5.5", active && t.to === "/" && "fill-current [&>path:first-child]:stroke-background")} strokeWidth={active ? 2.4 : 1.9} aria-hidden />{t.label}
+      {t.to === "/more" ? <Avatar className={cn("size-5.5 text-xs", active && "outline-2 outline-foreground")} /> : <t.icon className={cn("size-5.5", active && t.to === "/" && "fill-current [&>path:first-child]:stroke-background")} strokeWidth={active ? 2.4 : 1.9} aria-hidden />}{t.label}
     </NavLink>
   );
 }

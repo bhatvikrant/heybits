@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 import { useAppState } from "@/store/context";
 
 export const field = "h-11 w-full min-w-0 appearance-none rounded-lg border border-input bg-field px-3 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 pointer-fine:text-sm";
+/** Dates and times. iPhone Safari centres the value only in a flex box; Chrome needs a block to keep its icon at the end. */
+export const timeField = cn(field, "block items-center text-left font-normal supports-[-webkit-touch-callout:none]:flex");
 const CUES = ["After I wake up", "After breakfast", "After work", "After dinner", "Before bed"];
 
 /** What a habit follows. One tap for the common ones, or the person's own words. */
@@ -49,7 +51,7 @@ export function TimeField({ value, onChange, label = "Time", plain }: { value: s
   return (
     <div className="flex items-end gap-2">
       <label className="block min-w-0 flex-1 text-sm font-medium">{label}
-        <input type="time" value={value} onChange={(e) => { if (!e.target.value || isTime(e.target.value)) onChange(e.target.value); }} className={cn(field, "mt-1.5 block text-left font-normal")} />
+        <input type="time" value={value} onChange={(e) => { if (!e.target.value || isTime(e.target.value)) onChange(e.target.value); }} className={cn(timeField, "mt-1.5")} />
       </label>
       {plain ? null : <Button type="button" variant="secondary" size="lg" className="text-sm" disabled={!value} onClick={() => onChange("")}>Any time</Button>}
     </div>
@@ -74,7 +76,7 @@ export function DayField({ value, onChange, today }: { value: string; onChange: 
       </div>
       <label className="mt-3 block text-sm font-medium">Or another date
         <input type="date" value={value} min={today} max={addDays(today, WEEKS_AHEAD * 7)} required
-          onChange={(e) => { const v = e.target.value; if (isDate(v) && v >= today && v <= addDays(today, WEEKS_AHEAD * 7)) onChange(v); }} className={cn(field, "mt-1.5 block text-left font-normal")} />
+          onChange={(e) => { const v = e.target.value; if (isDate(v) && v >= today && v <= addDays(today, WEEKS_AHEAD * 7)) onChange(v); }} className={cn(timeField, "mt-1.5")} />
       </label>
     </div>
   );
