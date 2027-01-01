@@ -64,7 +64,7 @@ npm run quotes:check
 - A ritual is a habit with a group (morning, skin, hair, body, food, evening). The Rituals screen lists them with their days; on those days they are on Today’s plan like any habit.
 - The milestones at the top of Today are life areas. Each opens its goal, or a new one with a few steps filled in (`goals/starters.ts`).
 - Always remember (`src/pages/Remember.tsx`, opened from Profile) is a fixed list to read. Everyone who signs in sees the same one.
-- The to-do list belongs to no day. It never expires, and it counts towards no score, streak or points.
+- The to-do list belongs to no day. It never expires, and it counts towards no score, streak or points. One that was missed is crossed off instead of ticked.
 
 ## Deploy
 

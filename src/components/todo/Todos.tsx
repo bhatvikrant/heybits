@@ -1,26 +1,27 @@
-import { ChevronRight, Plus } from "lucide-react";
+import { Check, ChevronRight, Plus, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
 import type { Todo } from "@shared/model";
 import { field } from "@/components/day/Fields";
-import { ItemRow } from "@/components/day/ItemRow";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useActions, useAppState } from "@/store/context";
 
 const typing = { maxLength: 200, autoComplete: "off", "data-1p-ignore": true, "data-lpignore": "true", enterKeyHint: "done" } as const;
 
-/** Newest first. One ticked here keeps its place until the screen is left, so a slip is easy to take back. */
+const isSettled = (t: Todo) => t.done || !!t.missed;
+/** Newest first. One ticked or crossed off here keeps its place until the screen is left, so a slip is easy to take back. */
 export function useTodos() {
   const { data } = useAppState();
   const [kept, setKept] = useState<ReadonlySet<string>>(new Set());
   return useMemo(() => {
     const all = [...data.todos.values()].filter((t) => !t.deleted).sort((a, b) => b.order - a.order || a.key.localeCompare(b.key));
     return {
-      open: all.filter((t) => !t.done || kept.has(t.key)),
+      open: all.filter((t) => !isSettled(t) || kept.has(t.key)),
       done: all.filter((t) => t.done && !kept.has(t.key)).sort((a, b) => (b.stamps.done ?? 0) - (a.stamps.done ?? 0)),
-      left: all.filter((t) => !t.done).length,
+      missed: all.filter((t) => t.missed && !t.done && !kept.has(t.key)).sort((a, b) => (b.stamps.missed ?? 0) - (a.stamps.missed ?? 0)),
+      left: all.filter((t) => !isSettled(t)).length,
       keep: (key: string) => setKept((k) => new Set(k).add(key)),
     };
   }, [data.todos, kept]);
@@ -46,15 +47,33 @@ export function TodoRows({ todos, label, onTick }: { todos: Todo[]; label: strin
   const close = (key: string | undefined) => {
     setEditing(null);
     if (!key) return;
-    requestAnimationFrame(() => list.current?.querySelector<HTMLElement>(`[data-row="${CSS.escape(key)}"] button:last-of-type`)?.focus({ preventScroll: true }));
+    requestAnimationFrame(() => list.current?.querySelector<HTMLElement>(`[data-row="${CSS.escape(key)}"] [data-edit]`)?.focus({ preventScroll: true }));
   };
   return (
     <ul ref={list} aria-label={label} className="grid gap-2">
       {todos.map((t, i) => editing === t.key ? <EditTodo key={t.key} todo={t} onClose={() => close(t.key)} onDeleted={() => close((todos[i + 1] ?? todos[i - 1])?.key)} /> : (
-        <ItemRow key={t.key} id={t.key} name={t.title} fill="bg-field" state={t.done ? "done" : "none"}
-          onToggle={() => { if (!t.done) onTick?.(t.key); act.editTodo(t, { done: !t.done }); }} onEdit={() => setEditing(t.key)} />
+        <TodoRow key={t.key} todo={t} onEdit={() => setEditing(t.key)} onSettle={(as) => { if (as !== "open") onTick?.(t.key); act.settleTodo(t, as); }} />
       ))}
     </ul>
+  );
+}
+
+const mark = "flex size-11 shrink-0 items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&>span]:flex [&>span]:size-9 [&>span]:items-center [&>span]:justify-center [&>span]:rounded-full [&>span]:border-[1.5px] [&>span]:transition-transform [&>span]:duration-150 [&>span]:ease-out active:[&>span]:scale-90 motion-reduce:[&>span]:transition-none";
+/** Its words open it; the two buttons say how it went, and the chosen one again takes that back. */
+function TodoRow({ todo: t, onEdit, onSettle }: { todo: Todo; onEdit: () => void; onSettle: (as: "done" | "missed" | "open") => void }) {
+  const missed = !!t.missed && !t.done;
+  return (
+    <li data-row={t.key} className="flex min-h-15 items-center rounded-2xl bg-card pr-2">
+      <button type="button" data-edit aria-label={`Edit ${t.title}`} onClick={onEdit} className="min-h-15 min-w-0 flex-1 rounded-2xl py-2 pr-2 pl-4 text-left leading-snug outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+        <span className={cn("font-bold tracking-[-0.015em] wrap-anywhere", (t.done || missed) && "text-muted-foreground line-through decoration-[1.5px]")}>{t.title}</span>
+      </button>
+      <button type="button" role="checkbox" aria-checked={t.done} aria-label={`Done: ${t.title}`} onClick={() => onSettle(t.done ? "open" : "done")} className={mark}>
+        <span className={t.done ? "border-done bg-done text-done-foreground" : "border-muted-foreground/60 text-done"}><Check className="size-4.5" strokeWidth={2.8} aria-hidden /></span>
+      </button>
+      <button type="button" role="checkbox" aria-checked={missed} aria-label={`Missed: ${t.title}`} onClick={() => onSettle(missed ? "open" : "missed")} className={mark}>
+        <span className={missed ? "border-destructive bg-destructive text-background" : "border-muted-foreground/60 text-destructive"}><X className="size-4.5" strokeWidth={2.8} aria-hidden /></span>
+      </button>
+    </li>
   );
 }
 
@@ -90,32 +109,34 @@ function EditTodo({ todo, onClose, onDeleted }: { todo: Todo; onClose: () => voi
 const SHOWN = 4;
 /** The list on Today: the newest few, with the rest a tap away. */
 export function TodoCard() {
-  const { open, done, left, keep } = useTodos();
-  // what is ticked here stays in view without taking the place of what is still to do
-  const shown = open.slice(0, SHOWN + open.filter((t) => t.done).length);
+  const { open, done, missed, left, keep } = useTodos();
+  // what is settled here stays in view without taking the place of what is still to do
+  const shown = open.slice(0, SHOWN + open.filter(isSettled).length);
   return (
     <section aria-labelledby="todos" className="min-w-0">
       <div className="mb-1 flex min-h-11 items-center justify-between gap-3">
         <h2 id="todos" className="text-xl font-bold tracking-[-0.035em]">To-do list</h2>
-        {open.length || done.length ? <Link to="/todos" className="inline-flex min-h-11 items-center gap-0.5 rounded-lg text-sm font-semibold text-link tabular outline-none focus-visible:underline">{left > shown.length ? `See all ${left}` : "Open the list"}<ChevronRight className="size-4" aria-hidden /></Link> : null}
+        {open.length || done.length || missed.length ? <Link to="/todos" className="inline-flex min-h-11 items-center gap-0.5 rounded-lg text-sm font-semibold text-link tabular outline-none focus-visible:underline">{left > shown.length ? `See all ${left}` : "Open the list"}<ChevronRight className="size-4" aria-hidden /></Link> : null}
       </div>
       <AddTodo />
       {shown.length ? <div className="mt-2"><TodoRows todos={shown} label="To-do list" onTick={keep} /></div>
-        : <p className="mt-2 text-sm text-pretty text-muted-foreground">{done.length ? "All done." : "For things with no date. They stay here until you tick them off."}</p>}
+        : <p className="mt-2 text-sm text-pretty text-muted-foreground">{done.length || missed.length ? "Nothing left to do." : "For things with no date."}</p>}
     </section>
   );
 }
 
-export function DoneTodos({ todos }: { todos: Todo[] }) {
+/** What is off the list: the done, or the missed. */
+export function SettledTodos({ todos, as }: { todos: Todo[]; as: "Done" | "Missed" }) {
+  const id = as.toLowerCase();
   const act = useActions();
-  const clear = () => { const undo = act.deleteTodos(todos); toast(`Cleared ${todos.length} done`, { duration: 6000, action: { label: "Undo", onClick: undo } }); };
+  const clear = () => { const undo = act.deleteTodos(todos); toast(`Cleared ${todos.length} ${id}`, { duration: 6000, action: { label: "Undo", onClick: undo } }); };
   return (
-    <section aria-labelledby="done" className="mt-8">
+    <section aria-labelledby={id} className="mt-8">
       <div className="mb-1 flex min-h-11 items-center justify-between gap-3">
-        <h2 id="done" className="font-bold tracking-[-0.02em] tabular">Done · {todos.length}</h2>
-        <Button variant="ghost" size="lg" className="-mr-2 text-sm" onClick={clear}>Clear done</Button>
+        <h2 id={id} className="font-bold tracking-[-0.02em] tabular">{as} · {todos.length}</h2>
+        <Button variant="ghost" size="lg" className="-mr-2 text-sm" onClick={clear}>Clear {id}</Button>
       </div>
-      <TodoRows todos={todos} label="Done" />
+      <TodoRows todos={todos} label={as} />
     </section>
   );
 }

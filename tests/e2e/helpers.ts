@@ -22,6 +22,8 @@ export async function bigPhoto(page: Page, hue = 30): Promise<Buffer> {
 
 /** Signs in through the test-only provider (convex/auth.ts), which exists only on a local deployment. */
 export async function signIn(page: Page, email: string, flow: "signUp" | "signIn") {
+  // the folded parts of Today open, as for someone who leaves them so; today.spec.ts has the folds themselves
+  await page.addInitScript(() => { if (!localStorage.getItem("heybits:folds")) localStorage.setItem("heybits:folds", JSON.stringify(["keep", "more"])); });
   await page.goto("/");
   await page.waitForFunction(() => typeof window.__e2eSignIn === "function");
   await page.evaluate(([e, f]) => window.__e2eSignIn!({ email: e, password: "e2e-password-1", flow: f, name: "E2E Person" }), [email, flow]);

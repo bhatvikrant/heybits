@@ -94,6 +94,8 @@ export function actions(store: Store) {
 
     addTodo(title: string) { store.dispatch(op("todos", newKey(), { title: title.trim(), done: false, order: nextOrder(data().todos.values()) })); },
     editTodo(t: Todo, patch: Patch<"todos">) { store.dispatch(op("todos", t.key, patch)); },
+    /** Done, crossed off as missed, or still to do. */
+    settleTodo(t: Todo, as: "done" | "missed" | "open") { store.dispatch(op("todos", t.key, { done: as === "done", missed: as === "missed" || null })); },
     deleteTodos(todos: Todo[]) { return undoable(todos.map((t) => op("todos", t.key, { deleted: true }))); },
     saveCommitment(c: Commitment | null, patch: { title: string; days: number[]; start: string; end: string; kind: Commitment["kind"] }) { store.dispatch(op("commitments", c?.key ?? newKey(), patch)); },
     deleteCommitment(c: Commitment) { return undoable([op("commitments", c.key, { deleted: true })]); },

@@ -85,7 +85,7 @@ export default defineSchema({
   inbox: defineTable({ ...synced, title: v.string(), order: v.number(), mins: v.optional(v.number()), deleted: v.optional(v.boolean()) })
     .index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
   /** The to-do list, which belongs to no day. */
-  todos: defineTable({ ...synced, title: v.string(), order: v.number(), done: v.boolean(), deleted: v.optional(v.boolean()) })
+  todos: defineTable({ ...synced, title: v.string(), order: v.number(), done: v.boolean(), missed: v.optional(v.boolean()), deleted: v.optional(v.boolean()) })
     .index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
   /** Hours taken every week: work, classes, sleep. */
   commitments: defineTable({

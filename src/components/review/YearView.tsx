@@ -5,7 +5,7 @@ import { addDays, addMonths, dayMonth, monthName } from "@shared/dates";
 import type { Mood } from "@shared/model";
 import { yearReview } from "@shared/review";
 import { doneLevel, moodLevel, ratingLevel, yearDays, type Level, type YearDay } from "@shared/year";
-import { MOOD_LABEL, MoodFace } from "@/components/day/Mood";
+import { MOOD_LABEL, MoodLine } from "@/components/day/Mood";
 import { Card } from "@/components/shell/Page";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -103,7 +103,7 @@ export function YearView() {
                 <Link to={d.date === today ? "/" : `/day/${d.date}`} data-date={d.date} tabIndex={d.date === stop ? 0 : -1} onFocus={() => setAt(d.date)} aria-label={said(d)} aria-current={d.date === today ? "date" : undefined} title={said(d)}
                   className="group block size-full p-px outline-none">
                   <Square level={level} className={cn("size-full group-hover:ring-2 group-hover:ring-foreground/40 group-focus-visible:ring-3 group-focus-visible:ring-ring", d.date === today && "ring-2 ring-foreground")}>
-                    {by === "mood" && d.mood ? <MoodFace mood={d.mood} className="size-4" /> : by === "rating" ? d.rating : by === "done" && level === 5 ? <Check className="size-3" strokeWidth={3} /> : null}
+                    {by === "mood" && d.mood ? <MoodLine mood={d.mood} className="size-4" /> : by === "rating" ? d.rating : by === "done" && level === 5 ? <Check className="size-3" strokeWidth={3} /> : null}
                   </Square>
                 </Link>
               </li>
@@ -115,7 +115,7 @@ export function YearView() {
         <p>{filled ? `${filled} ${filled === 1 ? "day" : "days"} ${by === "done" ? "with something done" : by === "mood" ? "with a mood" : "rated"}` : "Days fill in as you record them"}</p>
         <p className="flex items-center gap-1" aria-hidden="true">
           <span className="mr-1">{by === "done" ? "None" : by === "mood" ? "Bad" : "1"}</span>
-          {(by === "done" ? LEVELS : LEVELS.slice(1)).map((l) => <Square key={l} level={l} className="size-5">{by === "mood" ? <MoodFace mood={LEGEND_MOODS[l - 1]} className="size-4" /> : by === "done" && l === 5 ? <Check className="size-3" strokeWidth={3} /> : null}</Square>)}
+          {(by === "done" ? LEVELS : LEVELS.slice(1)).map((l) => <Square key={l} level={l} className="size-5">{by === "mood" ? <MoodLine mood={LEGEND_MOODS[l - 1]} className="size-4" /> : by === "done" && l === 5 ? <Check className="size-3" strokeWidth={3} /> : null}</Square>)}
           <span className="ml-1">{by === "done" ? "All" : by === "mood" ? "Great" : "10"}</span>
         </p>
       </div>

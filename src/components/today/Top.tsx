@@ -59,7 +59,7 @@ export function ScoreCard({ today }: { today: string }) {
   const { data } = useAppState();
   const s = dayScore(today, data, useSettings()?.dayStart);
   return (
-    <section id="day-score" aria-labelledby="score" className="on-dark flex items-center gap-4 rounded-3xl bg-coal px-5 py-4">
+    <section aria-labelledby="score" className="on-dark flex items-center gap-4 rounded-3xl bg-coal px-5 py-4">
       <p className="min-w-[2ch] text-[3.25rem] leading-none font-bold tracking-[-0.06em] tabular"><span key={s.score} className="appear inline-block">{s.score}</span></p>
       <div className="min-w-0 flex-1">
         <h2 id="score" className="font-bold tracking-[-0.02em]">Day score</h2>

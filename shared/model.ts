@@ -98,7 +98,7 @@ export type Settings = Base & { dayStart?: number; theme?: "system" | "light" | 
   yearSeen?: number;
 };
 /** On the to-do list, which belongs to no day: it stays until it is ticked off or deleted. */
-export type Todo = Base & { title: string; order: number; done: boolean; deleted?: boolean };
+export type Todo = Base & { title: string; order: number; done: boolean; /** Crossed off without being done. */ missed?: boolean; deleted?: boolean };
 /** Hours that are taken every week. One that ends before it starts runs past midnight. */
 export type Commitment = Base & { title: string; days: number[]; start: string; end: string; kind: Kind; deleted?: boolean };
 /** A finished focus session. */
@@ -179,7 +179,7 @@ const FIELDS: Record<Table, Fields> = {
   goals: { name: req(text(80)), milestones: req(milestones), order: req(num), area: opt(oneOf(...AREAS)), month: opt(isMonth), deleted: opt(bool), why: opt(text(200)), unit: opt(text(20)), target: opt((v) => amount(v) && (v as number) > 0), current: opt(amount), begun: opt(isDate) },
   commitments: { title: req(text(60)), days: req(weekdays), start: req(isTime), end: req(isTime), kind: req(oneOf(...KINDS)), deleted: opt(bool) },
   focus: { date: req(isDate), mins: req(int(1, 600)), what: opt(text(200)) },
-  todos: { title: req(text(200)), order: req(num), done: req(bool), deleted: opt(bool) },
+  todos: { title: req(text(200)), order: req(num), done: req(bool), missed: opt(bool), deleted: opt(bool) },
 };
 
 /** Why a change cannot be made, or null. */

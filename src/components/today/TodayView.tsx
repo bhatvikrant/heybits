@@ -14,10 +14,11 @@ import { TodoCard } from "@/components/todo/Todos";
 import { useTitle } from "@/components/shell/Page";
 import { useAppState } from "@/store/context";
 import { BackOnTrack } from "./BackOnTrack";
+import { Fold } from "./Fold";
 import { Milestones } from "./Milestones";
 import { EnergyCard, FocusRow, Hello, NowCard, RitualsRow, ScoreCard } from "./Top";
 
-/** Today: where things stand and what to do now, then the plan, then what is worth keeping of the day. */
+/** Today: the plan and the to-do list, then the mood. The rest is put away until wanted, and how the day stands comes last. */
 export function TodayView({ today }: { today: string }) {
   useTitle("Today");
   const { data } = useAppState();
@@ -29,25 +30,28 @@ export function TodayView({ today }: { today: string }) {
       <Milestones today={today} />
       <OneThing today={today} /><ReflectInvite today={today} />
       <div className="grid items-start gap-2.5 lg:grid-cols-2 lg:gap-4">
-        <div className="grid min-w-0 gap-2.5">
-          <EnergyCard today={today} onBusy={(tired) => setTrack(tired ? { start: "tired" } : {})} />
-          <ScoreCard today={today} />
-          <FocusRow today={today} />
-          <RitualsRow today={today} />
-          <div className="my-3"><TodoCard /></div>
-          <NowCard today={today} />
-          <div className="mt-3"><DayList date={today} today={today} /></div>
-        </div>
-        <div className="grid min-w-0 gap-2.5 max-lg:mt-3">
-          <Tiles today={today} />
-          {day?.rating ? <DayCard date={today} day={day} /> : null}
+        <div className="grid min-w-0 gap-6"><DayList date={today} today={today} /><TodoCard /></div>
+        <div className="grid min-w-0 gap-2.5 max-lg:mt-4">
           <MoodCard date={today} isToday />
-          <DailyQuote today={today} />
-          <Capture date={today} day={day} isToday />
-          <RateCard date={today} />
-          <RatedHigher today={today} /><LookBack today={today} />
-          <Link to={`/day/${addDays(today, -1)}`} className="inline-flex min-h-11 items-center gap-1 justify-self-start pr-2 text-sm font-semibold text-link"><ChevronLeft className="size-4" aria-hidden />The day before</Link>
+          <RitualsRow today={today} />
+          <FocusRow today={today} />
+          <Fold name="keep" title="Keep today" hint="Photo, notes and rating">
+            {day?.rating ? <DayCard date={today} day={day} /> : null}
+            <Capture date={today} day={day} isToday />
+            <RateCard date={today} />
+          </Fold>
+          <Fold name="more" title="More" hint="Ideas, streaks and a quote">
+            <NowCard today={today} />
+            <Tiles today={today} />
+            <DailyQuote today={today} />
+            <RatedHigher today={today} /><LookBack today={today} />
+            <Link to={`/day/${addDays(today, -1)}`} className="inline-flex min-h-11 items-center gap-1 justify-self-start pr-2 text-sm font-semibold text-link"><ChevronLeft className="size-4" aria-hidden />The day before</Link>
+          </Fold>
         </div>
+      </div>
+      <div className="mt-2.5 grid items-start gap-2.5 lg:mt-4 lg:grid-cols-2 lg:gap-4">
+        <EnergyCard today={today} onBusy={(tired) => setTrack(tired ? { start: "tired" } : {})} />
+        <ScoreCard today={today} />
       </div>
       <BackOnTrack open={!!track} start={track?.start} today={today} onClose={() => setTrack(null)} />
     </div>

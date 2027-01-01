@@ -42,7 +42,7 @@ export function DayList({ date, today }: { date: string; today: string }) {
   const score = dayScore(date, data, dayStart);
   /** A tap that finishes the list sets it off; one more arriving from another device does not. */
   const finished = (after: { done: number; due: number }) => {
-    const at = document.getElementById("day-score");
+    const at = document.getElementById("list");
     if (isToday && score.done < score.due && after.done > score.done && after.done === after.due && at) celebrate(date, at);
   };
   type State = HabitItem["state"];

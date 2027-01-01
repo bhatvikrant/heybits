@@ -75,3 +75,15 @@ test("always remember: opened from Profile, all five parts on one screen", async
   await page.getByRole("link", { name: "Back to Profile" }).tap();
   await expect(page.getByRole("heading", { name: "Profile", level: 1 })).toBeVisible();
 });
+
+test("today: the extras are put away until wanted and stay open once opened, and the energy and score come last", async ({ page }) => {
+  await page.addInitScript(() => { if (!localStorage.getItem("heybits:folds")) localStorage.setItem("heybits:folds", "[]"); });
+  await signUp(page, ["Read"]);
+  await expect(page.getByRole("heading", { name: "Rate the day" })).toHaveCount(0);
+  await page.getByRole("button", { name: /^Keep today/ }).tap();
+  await expect(page.getByRole("heading", { name: "Rate the day" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Rate the day" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What can I do now?" })).toHaveCount(0);
+  await expect(page.getByRole("main").getByRole("heading", { level: 2 }).last()).toHaveText("Day score");
+});
