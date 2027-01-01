@@ -60,32 +60,6 @@ test("focus: starts, pauses, runs on while away, counts once, and ticks the task
   await expect(page.getByRole("checkbox", { name: /^Portfolio/ })).toBeChecked();
 });
 
-test("the food log: added, reused, planned for tomorrow, and against a target", async ({ page }) => {
-  await page.clock.install({ time: NOW });
-  await signUp(page, []);
-  await page.getByRole("link", { name: /^Food/ }).click();
-  await page.getByRole("button", { name: "Add to breakfast" }).click();
-  const form = page.getByRole("dialog");
-  await form.getByLabel("What").fill("Porridge");
-  await expect(form.getByRole("button", { name: "Add", exact: true })).toBeDisabled();
-  await form.getByLabel("Energy, kcal").fill("380");
-  await form.getByLabel("Protein").fill("14");
-  await form.getByRole("button", { name: "Add", exact: true }).click();
-  const totals = page.getByRole("region", { name: "Totals" });
-  await expect(totals).toContainText("1,620 kcal left");
-  await totals.getByRole("button", { name: "Change the targets" }).click();
-  await form.getByLabel("Energy, kcal").fill("1800");
-  await form.getByRole("button", { name: "Save" }).click();
-  await expect(totals).toContainText("1,420 kcal left");
-  await page.getByRole("button", { name: /11 February/ }).click();
-  await page.getByRole("button", { name: "Add to breakfast" }).click();
-  await form.getByRole("button", { name: /^Porridge/ }).click();
-  await form.getByRole("button", { name: "Add", exact: true }).click();
-  await synced(page);
-  await page.goto("/plan?day=2027-02-11&show=meals");
-  await expect(page.getByRole("region", { name: "Breakfast" })).toContainText("Porridge");
-});
-
 test("the living room: try things on, pay with points, put one away", async ({ page }) => {
   await page.clock.install({ time: NOW });
   const email = await signUp(page, []);

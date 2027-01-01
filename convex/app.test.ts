@@ -75,6 +75,14 @@ test("a bad change is reported and the rest are made; a clock set ahead cannot l
   expect((await as.query(api.sync.changes, { since: 0 }))!.docs[0].doc).toMatchObject({ mood: "great" });
 });
 
+test("what an older version still sends for the food log is refused, and the rest of its batch is made", async () => {
+  const { user } = setup();
+  const { as } = await user("a@x.test");
+  const ops = [{ ...op("days", "f", {}), table: "foods", patch: { date: "2027-01-05", meal: "lunch", name: "Dal", kcal: 500, order: 0 } }, op("days", "2027-01-05", { mood: "good" })];
+  expect((await as.mutation(api.sync.apply, { ops })).map((o) => o.error)).toEqual(["Unknown kind of change", null]);
+  expect((await as.query(api.sync.changes, { since: 0 }))!.docs.map((d) => d.table)).toEqual(["days"]);
+});
+
 test("a long history arrives in pages with nothing missed", async () => {
   const { user } = setup();
   const { as } = await user("a@x.test");
@@ -137,12 +145,14 @@ test("deleting an account leaves nothing of it, and nothing of anyone else's is 
     await u.as.fetch(...send("p1"));
     await u.as.mutation(api.sync.apply, { ops: [op("habits", "h", habit), op("days", "2027-01-05", { mood: "good", photo: "p1" }), op("settings", "settings", { dayStart: 4 })] });
   }
+  // left over from the food log
+  await t.run(async (ctx) => { for (const u of [a, b]) await ctx.db.insert("foods", { userId: u.id, key: "f", stamps: {}, rev: 1, date: "2027-01-05", meal: "lunch", name: "Dal", kcal: 500, order: 0 }); });
   await a.as.mutation(api.account.remove, { confirm: "DELETE" });
   await expect(a.as.mutation(api.sync.apply, { ops: [] })).rejects.toThrow(/signed in/);
   await t.finishAllScheduledFunctions(vi.runAllTimers);
   const left = await t.run(async (ctx) => {
     const all = [];
-    for (const table of ["habits", "days", "settings", "photos", "syncState"] as const) all.push(...(await ctx.db.query(table).take(50)));
+    for (const table of ["habits", "days", "settings", "photos", "foods", "syncState"] as const) all.push(...(await ctx.db.query(table).take(50)));
     return { owners: [...new Set(all.map((d) => d.userId))], files: (await ctx.db.system.query("_storage").take(50)).length };
   });
   expect(left).toEqual({ owners: [b.id], files: 1 });

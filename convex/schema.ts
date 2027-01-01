@@ -55,6 +55,7 @@ export default defineSchema({
     onboarded: v.optional(v.boolean()),
     quoteKinds: v.optional(v.array(v.string())), quoteOwn: v.optional(v.string()),
     yearSeen: v.optional(v.number()),
+    /** Targets of the food log, which is gone; kept so that settings saved with them stay valid. */
     kcal: v.optional(v.number()), protein: v.optional(v.number()), carbs: v.optional(v.number()), fat: v.optional(v.number()),
     pet: v.optional(v.string()), room: v.optional(v.array(v.string())), roomOff: v.optional(v.array(v.string())),
   }).index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
@@ -73,7 +74,7 @@ export default defineSchema({
     milestones: v.array(v.object({ id: v.string(), text: v.string(), done: v.optional(v.string()) })),
   }).index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
 
-  /** Eaten, or planned for a day to come. */
+  /** The food log is gone. Nothing reads or writes these; the table stays so that deleting an account still removes them (convex/account.ts). */
   foods: defineTable({
     ...synced, date: v.string(), meal: v.union(v.literal("breakfast"), v.literal("lunch"), v.literal("snack"), v.literal("dinner")), name: v.string(), order: v.number(),
     kcal: v.number(), protein: v.optional(v.number()), carbs: v.optional(v.number()), fat: v.optional(v.number()), deleted: v.optional(v.boolean()),

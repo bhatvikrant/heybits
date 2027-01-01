@@ -35,7 +35,7 @@ export type State = {
   memoryOnly: boolean;
 };
 
-const empty = (): Data => ({ habits: new Map(), ticks: new Map(), tasks: new Map(), days: new Map(), settings: new Map(), reflections: new Map(), quotes: new Map(), goals: new Map(), foods: new Map(), inbox: new Map(), commitments: new Map(), focus: new Map() });
+const empty = (): Data => ({ habits: new Map(), ticks: new Map(), tasks: new Map(), days: new Map(), settings: new Map(), reflections: new Map(), quotes: new Map(), goals: new Map(), inbox: new Map(), commitments: new Map(), focus: new Map() });
 const uuid = () => crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 export const newKey = uuid;
 
@@ -319,7 +319,8 @@ function overlay(data: Data, ops: Op[]): Data {
   const next = { ...data } as Record<Table, Map<string, AnyDoc>>;
   const copied = new Set<Table>();
   for (const o of ops) {
-    const before = next[o.table].get(o.key);
+    // a change queued by an older version may be of a kind this one no longer has
+    const before = next[o.table]?.get(o.key);
     if (problem(o, before)) continue;
     const after = applyPatch(before, o);
     if (after === before) continue;

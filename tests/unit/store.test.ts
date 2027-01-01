@@ -178,3 +178,14 @@ test("a server whose data was replaced is loaded afresh", async () => {
   const again = await open(local, server);
   expect(again.getState().loaded).toBe(true);
 });
+
+test("a change queued for something the app no longer has does not stop it opening, and is let go", async () => {
+  const server = new Server();
+  const local = new MemoryLocal();
+  await local.addOp({ id: "old", table: "foods" as Table, key: "f", patch: { name: "Dal" }, at: 1 });
+  await local.addOp({ id: "new", ...op("days", D, { mood: "good" }), at: 2 });
+  const s = await open(local, server);
+  expect(s.getState().data.days.get(D)?.mood).toBe("good");
+  expect(s.getState().pending).toBe(0);
+  expect((await local.waiting()).ops).toEqual([]);
+});

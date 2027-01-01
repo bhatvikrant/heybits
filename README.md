@@ -1,6 +1,6 @@
 # HeyBits
 
-A daily tracker: a week planned by the hour, habits, tasks, goals, food, focus sessions, mood, a photo, what you learned, and a rating out of ten, with a week, month and year to look back on. It opens and takes entries with no signal, and syncs when the signal is back.
+A daily tracker: a week planned by the hour, habits, tasks, goals, focus sessions, mood, a photo, what you learned, and a rating out of ten, with a week, month and year to look back on. It opens and takes entries with no signal, and syncs when the signal is back.
 
 React, Vite, Tailwind and Convex, the same base as UnMoney.
 
@@ -44,7 +44,7 @@ npm run quotes:check
 - `shared/` has the rules both sides use: dates, when a day ends, streaks, what is due.
 - `convex/` is the backend. Every function checks who is signed in and touches only their rows.
 - `src/store/` keeps a copy of the data in the browser and queues changes until they can be sent.
-- `src/components/day/` is the plan, a past day and the day card, `today/` the Today screen, `plan/`, `food/`, `room/` and `art/` (every drawing) the screens of those names, `review/` the week, month and year, `goals/` the goals, `more/` the reminder and export, `quote/` the daily quote. `src/pages/Plan.tsx` is the week planner.
+- `src/components/day/` is the plan, a past day and the day card, `today/` the Today screen, `plan/`, `room/` and `art/` (every drawing) the screens of those names, `review/` the week, month and year, `goals/` the goals, `more/` the reminder and export, `quote/` the daily quote. `src/pages/Plan.tsx` is the week planner.
 - `shared/schedule.ts` lays a day out by the hour, finds free time, re-plans a day and works out a goal's pace. `shared/room.ts` has the points and what they buy. `src/lib/picture.ts` draws the timetable that can be saved.
 - `shared/review.ts` works out the month, the year in review and what counts for a goal. Nothing it returns is stored.
 - `convex/reminder.ts` books each evening's run and decides whether to send. `convex/push.ts` sends it. `public/push.js` shows it on the device.
