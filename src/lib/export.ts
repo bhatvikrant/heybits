@@ -39,7 +39,7 @@ export async function exportAll(data: Data, today: string, photo: (key: string) 
     days: plain(days).map((d) => { const p = photos.get(d.key); const { photo: _, ...rest } = d as typeof d & { photo?: string }; return p ? { ...rest, photo: p.name } : rest; }),
     habits: plain(habits), ticks: plain(ticks), tasks: plain(tasks as Task[]), goals: plain(goals),
     reflections: plain(data.reflections.values()), quotes: plain(data.quotes.values()), settings: plain(data.settings.values()),
-    inbox: plain([...data.inbox.values()].filter((i) => !i.deleted)), todos: plain([...data.todos.values()].filter((t) => !t.deleted)), commitments: plain([...data.commitments.values()].filter((c) => !c.deleted)), focus: plain(data.focus.values()),
+    todos: plain([...data.todos.values()].filter((t) => !t.deleted)), commitments: plain([...data.commitments.values()].filter((c) => !c.deleted)), focus: plain(data.focus.values()),
   };
   const text = (name: string, s: string, type = "text/csv") => ({ name, data: new Blob([s], { type }) });
   const blob = await zip([

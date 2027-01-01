@@ -8,7 +8,7 @@ import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { currentUser, requireUserId } from "./lib/access";
-import { TABLES, applyPatch, problem, type AnyDoc, type Op, type Table } from "../shared/model";
+import { RETIRED, TABLES, applyPatch, problem, type AnyDoc, type Op, type Table } from "../shared/model";
 
 /** Who is signed in, or null. */
 export const me = query({
@@ -59,16 +59,17 @@ function strip(row: Doc<Table>): AnyDoc {
   return doc as AnyDoc;
 }
 
+const isCurrent = <O extends { table: string }>(op: O): op is O & { table: Table } => (TABLES as readonly string[]).includes(op.table);
+
 export type Outcome = { id: string; error: string | null };
 
 /**
  * Make a batch of changes. Each is a patch with the time it was made, and the later time wins, so a
  * device that never heard the answer can simply send the batch again. One that cannot be made is
- * reported and does not hold up the rest; that goes for a kind this version no longer has, which a
- * device that has not updated may still send.
+ * reported and does not hold up the rest.
  */
 export const apply = mutation({
-  args: { ops: v.array(v.object({ id: v.string(), table: v.string(), key: v.string(), patch: v.any(), at: v.number() })) },
+  args: { ops: v.array(v.object({ id: v.string(), table: v.union(...[...TABLES, ...RETIRED].map((t) => v.literal(t))), key: v.string(), patch: v.any(), at: v.number() })) },
   handler: async (ctx, { ops }): Promise<Outcome[]> => {
     const userId = await requireUserId(ctx);
     if (ops.length > MAX_OPS) throw new ConvexError("Too many changes at once");
@@ -79,7 +80,8 @@ export const apply = mutation({
     const out: Outcome[] = [];
     let wrote = false;
     for (const op of ops) {
-      const result = await applyOne(ctx, userId, rev, { ...op, table: op.table as Table, at: Math.min(op.at, now) });
+      if (!isCurrent(op)) { out.push({ id: op.id, error: "HeyBits no longer has that" }); continue; }
+      const result = await applyOne(ctx, userId, rev, { ...op, at: Math.min(op.at, now) });
       if (result === "changed") wrote = true;
       out.push({ id: op.id, error: result === "changed" || result === "same" ? null : result.error });
     }
@@ -107,7 +109,6 @@ export async function write(ctx: MutationCtx, userId: Id<"users">, changes: Pick
 }
 
 async function applyOne(ctx: MutationCtx, userId: Id<"users">, rev: number, op: Op): Promise<"changed" | "same" | { error: string }> {
-  if (!TABLES.includes(op.table)) return { error: "Unknown kind of change" };
   const row = await ctx.db.query(op.table).withIndex("by_user_key", (q) => q.eq("userId", userId).eq("key", op.key)).unique();
   const before = row ? strip(row) : undefined;
   const error = problem(op, before);

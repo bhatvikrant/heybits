@@ -75,12 +75,16 @@ test("a bad change is reported and the rest are made; a clock set ahead cannot l
   expect((await as.query(api.sync.changes, { since: 0 }))!.docs[0].doc).toMatchObject({ mood: "great" });
 });
 
-test("what an older version still sends for the food log is refused, and the rest of its batch is made", async () => {
-  const { user } = setup();
+test("a change to something the app no longer has is refused, and the rest are made", async () => {
+  const { t, user } = setup();
   const { as } = await user("a@x.test");
-  const ops = [{ ...op("days", "f", {}), table: "foods", patch: { date: "2027-01-05", meal: "lunch", name: "Dal", kcal: 500, order: 0 } }, op("days", "2027-01-05", { mood: "good" })];
-  expect((await as.mutation(api.sync.apply, { ops })).map((o) => o.error)).toEqual(["Unknown kind of change", null]);
-  expect((await as.query(api.sync.changes, { since: 0 }))!.docs.map((d) => d.table)).toEqual(["days"]);
+  const old = [
+    { ...op("days", "i", { title: "Email landlord", order: 0 }), table: "inbox" as const },
+    { ...op("days", "f", { date: "2027-01-05", meal: "lunch", name: "Dal", kcal: 500, order: 0 }), table: "foods" as const },
+  ];
+  const out = await as.mutation(api.sync.apply, { ops: [...old, op("habits", "h", habit)] });
+  expect(out.map((o) => !!o.error)).toEqual([true, true, false]);
+  expect(await t.run(async (ctx) => [...(await ctx.db.query("inbox").take(1)), ...(await ctx.db.query("foods").take(1))])).toEqual([]);
 });
 
 test("a long history arrives in pages with nothing missed", async () => {
@@ -145,14 +149,15 @@ test("deleting an account leaves nothing of it, and nothing of anyone else's is 
     await u.as.fetch(...send("p1"));
     await u.as.mutation(api.sync.apply, { ops: [op("habits", "h", habit), op("days", "2027-01-05", { mood: "good", photo: "p1" }), op("settings", "settings", { dayStart: 4 })] });
   }
-  // left over from the food log
+  // what the old inbox and food log still hold goes too
   await t.run(async (ctx) => { for (const u of [a, b]) await ctx.db.insert("foods", { userId: u.id, key: "f", stamps: {}, rev: 1, date: "2027-01-05", meal: "lunch", name: "Dal", kcal: 500, order: 0 }); });
+  await t.run(async (ctx) => { for (const u of [a, b]) await ctx.db.insert("inbox", { userId: u.id, key: "i", stamps: {}, rev: 1, title: "Email landlord", order: 0 }); });
   await a.as.mutation(api.account.remove, { confirm: "DELETE" });
   await expect(a.as.mutation(api.sync.apply, { ops: [] })).rejects.toThrow(/signed in/);
   await t.finishAllScheduledFunctions(vi.runAllTimers);
   const left = await t.run(async (ctx) => {
     const all = [];
-    for (const table of ["habits", "days", "settings", "photos", "foods", "syncState"] as const) all.push(...(await ctx.db.query(table).take(50)));
+    for (const table of ["habits", "days", "settings", "inbox", "foods", "photos", "syncState"] as const) all.push(...(await ctx.db.query(table).take(50)));
     return { owners: [...new Set(all.map((d) => d.userId))], files: (await ctx.db.system.query("_storage").take(50)).length };
   });
   expect(left).toEqual({ owners: [b.id], files: 1 });

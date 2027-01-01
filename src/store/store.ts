@@ -35,7 +35,7 @@ export type State = {
   memoryOnly: boolean;
 };
 
-const empty = (): Data => ({ habits: new Map(), ticks: new Map(), tasks: new Map(), days: new Map(), settings: new Map(), reflections: new Map(), quotes: new Map(), goals: new Map(), inbox: new Map(), commitments: new Map(), focus: new Map(), todos: new Map() });
+const empty = (): Data => ({ habits: new Map(), ticks: new Map(), tasks: new Map(), days: new Map(), settings: new Map(), reflections: new Map(), quotes: new Map(), goals: new Map(), commitments: new Map(), focus: new Map(), todos: new Map() });
 const uuid = () => crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 export const newKey = uuid;
 
@@ -90,10 +90,18 @@ export class Store {
       r = await this.local.read();
     }
     this.base = merge(empty(), r.rows);
-    this.ops = r.ops;
+    this.ops = await this.current(r.ops);
     this.rev = r.meta.rev;
     this.photosPending = new Set(r.pendingPhotos);
     this.set({ ready: true, loaded: this.rev !== null, profile: r.meta.profile, data: overlay(this.base, this.ops), memoryOnly });
+  }
+
+  /** Without changes to things the app no longer has, left in the queue by an older version. They are taken off the device too. */
+  private async current(ops: QueuedOp[]): Promise<QueuedOp[]> {
+    const gone = ops.filter((o) => !TABLES.includes(o.table));
+    if (!gone.length) return ops;
+    await this.local.commit([], null, gone.map((o) => o.seq)).catch(() => {});
+    return ops.filter((o) => TABLES.includes(o.table));
   }
 
   /** The server has said who is signed in (null: nobody, or not known). */
@@ -232,8 +240,10 @@ export class Store {
     const generation = this.generation;
     const stored = await this.local.waiting().catch(() => null);
     if (!stored || generation !== this.generation) return;
+    const ops = await this.current(stored.ops);
+    if (generation !== this.generation) return;
     const known = new Set(this.ops.map((o) => o.id));
-    const others = stored.ops.filter((o) => !known.has(o.id));
+    const others = ops.filter((o) => !known.has(o.id));
     for (const k of stored.pendingPhotos) this.photosPending.add(k);
     if (others.length) {
       this.ops = [...others, ...this.ops];
@@ -319,8 +329,7 @@ function overlay(data: Data, ops: Op[]): Data {
   const next = { ...data } as Record<Table, Map<string, AnyDoc>>;
   const copied = new Set<Table>();
   for (const o of ops) {
-    // a change queued by an older version may be of a kind this one no longer has
-    const before = next[o.table]?.get(o.key);
+    const before = next[o.table].get(o.key);
     if (problem(o, before)) continue;
     const after = applyPatch(before, o);
     if (after === before) continue;

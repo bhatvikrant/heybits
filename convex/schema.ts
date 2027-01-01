@@ -75,12 +75,12 @@ export default defineSchema({
     milestones: v.array(v.object({ id: v.string(), text: v.string(), done: v.optional(v.string()) })),
   }).index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
 
-  /** The food log is gone. Nothing reads or writes these; the table stays so that deleting an account still removes them (convex/account.ts). */
+  /** No longer used (shared/model.ts, RETIRED): what accounts had in the food log, kept until the account is deleted. */
   foods: defineTable({
     ...synced, date: v.string(), meal: v.union(v.literal("breakfast"), v.literal("lunch"), v.literal("snack"), v.literal("dinner")), name: v.string(), order: v.number(),
     kcal: v.number(), protein: v.optional(v.number()), carbs: v.optional(v.number()), fat: v.optional(v.number()), deleted: v.optional(v.boolean()),
   }).index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
-  /** Written down to be planned later. */
+  /** No longer used (shared/model.ts, RETIRED): what accounts had in it, kept until the account is deleted. */
   inbox: defineTable({ ...synced, title: v.string(), order: v.number(), mins: v.optional(v.number()), deleted: v.optional(v.boolean()) })
     .index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
   /** The to-do list, which belongs to no day. */

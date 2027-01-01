@@ -1,6 +1,6 @@
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useSearchParams } from "react-router";
+import { useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { WEEKDAYS, addDays, daysBetween, isDate, longDate } from "@shared/dates";
 import type { Commitment, Habit, Task } from "@shared/model";
@@ -9,7 +9,7 @@ import { mondayOf, weekDates } from "@shared/week";
 import { PeekArt } from "@/components/art/Bit";
 import { EditHabit } from "@/components/day/EditDialogs";
 import { TaskSheet, dayWord, type TaskTarget } from "@/components/day/TaskSheet";
-import { CommitmentSheet, Commitments, InboxCard, StudioRow, WhereItGoes } from "@/components/plan/Cards";
+import { CommitmentSheet, Commitments, StudioRow, WhereItGoes } from "@/components/plan/Cards";
 import { Timeline } from "@/components/plan/Timeline";
 import { weekRange } from "@/components/review/WeekView";
 import { Page } from "@/components/shell/Page";
@@ -19,13 +19,12 @@ import { colourOf } from "@/lib/colours";
 import { cn } from "@/lib/utils";
 import { useActions, useAppState, useSettings, useToday } from "@/store/context";
 
-/** The week: a day at a time by the hour, and under it what is waiting, what is fixed and where the hours go. */
+/** The week: a day at a time by the hour, and under it what is fixed and where the hours go. */
 export default function PlanPage() {
   const today = useToday();
   const { data } = useAppState();
   const act = useActions();
   const dayStart = useSettings()?.dayStart;
-  const { hash } = useLocation();
   const [params, setParams] = useSearchParams();
   const thisWeek = mondayOf(today);
   const last = addDays(thisWeek, WEEKS_AHEAD * 7 + 6);
@@ -43,7 +42,6 @@ export default function PlanPage() {
   const [fixed, setFixed] = useState<Commitment | "new" | null>(null);
   const [track, setTrack] = useState(false);
   const [dragged, setDragged] = useState<Task | null>(null);
-  useEffect(() => { if (hash) document.getElementById(hash.slice(1))?.scrollIntoView(); }, [hash]);
 
   const drop = (date: string) => {
     const t = dragged;
@@ -103,7 +101,6 @@ export default function PlanPage() {
         </div>
         <div className="grid min-w-0 gap-2.5 lg:gap-4">
           <WhereItGoes from={ahead ? monday : today} label={ahead ? weekRange(monday) : "Next 7 days"} />
-          <InboxCard today={today} />
           <Commitments onEdit={setFixed} />
           <StudioRow />
         </div>

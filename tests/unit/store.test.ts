@@ -89,6 +89,18 @@ test("offline changes survive closing the app and are sent when back", async () 
   expect(last.getState().data.days.get(D)?.rating).toBe(7);
 });
 
+test("what an older version queued for something since removed is dropped, and the rest is sent", async () => {
+  const local = new MemoryLocal();
+  await local.addOp({ id: "old", table: "inbox" as Table, key: "i", patch: { title: "Email landlord", order: 0 }, at: 1 });
+  await local.addOp({ id: "mood", ...op("days", D, { mood: "good" }), at: 2 });
+  const server = new Server();
+  const s = await open(local, server);
+  expect(s.getState().data.days.get(D)).toMatchObject({ mood: "good" });
+  expect([...server.docs.keys()]).toEqual([`days/${D}`]);
+  expect(s.getState().pending).toBe(0);
+  expect(local.ops).toEqual([]);
+});
+
 test("a lost answer is sent again and changes nothing twice", async () => {
   const server = new Server();
   const s = await open(new MemoryLocal(), server);
@@ -177,15 +189,4 @@ test("a server whose data was replaced is loaded afresh", async () => {
   server.docs.clear();
   const again = await open(local, server);
   expect(again.getState().loaded).toBe(true);
-});
-
-test("a change queued for something the app no longer has does not stop it opening, and is let go", async () => {
-  const server = new Server();
-  const local = new MemoryLocal();
-  await local.addOp({ id: "old", table: "foods" as Table, key: "f", patch: { name: "Dal" }, at: 1 });
-  await local.addOp({ id: "new", ...op("days", D, { mood: "good" }), at: 2 });
-  const s = await open(local, server);
-  expect(s.getState().data.days.get(D)?.mood).toBe("good");
-  expect(s.getState().pending).toBe(0);
-  expect((await local.waiting()).ops).toEqual([]);
 });

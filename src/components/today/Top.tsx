@@ -100,19 +100,15 @@ export function ScoreCard({ today }: { today: string }) {
   );
 }
 
-const small = "flex min-w-0 flex-col rounded-2xl bg-card p-3.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-[color-mix(in_oklch,var(--card),var(--foreground)_6%)]";
-export function Counts({ today }: { today: string }) {
+export function FocusRow({ today }: { today: string }) {
   const { data } = useAppState();
   const mins = [...data.focus.values()].reduce((n, f) => n + (f.date === today ? f.mins : 0), 0);
-  const waiting = [...data.inbox.values()].filter((i) => !i.deleted).length;
-  const all = [
-    { to: "/focus", name: "Focus", n: String(mins), what: "min today" },
-    { to: "/plan#inbox", name: "Inbox", n: String(waiting), what: waiting ? "to plan" : "all clear" },
-  ];
   return (
-    <ul className="grid grid-cols-2 gap-2.5">
-      {all.map((t) => <li key={t.to} className="grid min-w-0"><Link to={t.to} className={small}><span className="text-sm font-bold tracking-[-0.02em]">{t.name}</span><span className="mt-1 text-2xl leading-tight font-bold tracking-[-0.04em] tabular">{t.n}</span><span className="truncate text-xs text-muted-foreground">{t.what}</span></Link></li>)}
-    </ul>
+    <Link to="/focus" className="flex min-h-15 items-center gap-3 rounded-3xl bg-card px-4 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-[color-mix(in_oklch,var(--card),var(--foreground)_6%)]">
+      <span className="min-w-0 flex-1 font-bold tracking-[-0.02em]">Focus</span>
+      <span className="text-sm text-muted-foreground"><span className="text-xl font-bold tracking-[-0.04em] text-foreground tabular">{mins}</span> min today</span>
+      <ChevronRight className="size-4.5 shrink-0" aria-hidden />
+    </Link>
   );
 }
 

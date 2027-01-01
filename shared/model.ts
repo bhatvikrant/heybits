@@ -8,8 +8,10 @@
  */
 import { isDate, isTime, weekday } from "./dates.ts";
 
-export const TABLES = ["habits", "ticks", "tasks", "days", "settings", "reflections", "quotes", "goals", "inbox", "commitments", "focus", "todos"] as const;
+export const TABLES = ["habits", "ticks", "tasks", "days", "settings", "reflections", "quotes", "goals", "commitments", "focus", "todos"] as const;
 export type Table = (typeof TABLES)[number];
+/** What the app used to keep. A device that has not updated may still send a change to one, which is refused without holding up the rest; rows already saved go with the account. */
+export const RETIRED = ["inbox", "foods"] as const;
 
 export const MOODS = ["great", "good", "okay", "low", "bad"] as const;
 export type Mood = (typeof MOODS)[number];
@@ -89,8 +91,6 @@ export type Settings = Base & { dayStart?: number; theme?: "system" | "light" | 
   /** The last finished year in review that was opened, so Today stops offering it. */
   yearSeen?: number;
 };
-/** Written down to be planned later. */
-export type InboxItem = Base & { title: string; order: number; mins?: number; deleted?: boolean };
 /** On the to-do list, which belongs to no day: it stays until it is ticked off or deleted. */
 export type Todo = Base & { title: string; order: number; done: boolean; deleted?: boolean };
 /** Hours that are taken every week. One that ends before it starts runs past midnight. */
@@ -112,7 +112,7 @@ export type Goal = Base & { name: string; milestones: Milestone[]; order: number
 /** The quote for a day; the key is its date. Written only by the server (convex/quotes.ts). `by` is there only on one from the checked list. */
 export type Quote = Base & { text: string; by?: string; /** What it was chosen for (prefsKey). */ prefs: string; /** New ones asked for that day. */ used: number };
 
-export type DocOf = { habits: Habit; ticks: Tick; tasks: Task; days: Day; settings: Settings; reflections: Reflection; quotes: Quote; goals: Goal; inbox: InboxItem; commitments: Commitment; focus: Focus; todos: Todo };
+export type DocOf = { habits: Habit; ticks: Tick; tasks: Task; days: Day; settings: Settings; reflections: Reflection; quotes: Quote; goals: Goal; commitments: Commitment; focus: Focus; todos: Todo };
 export type AnyDoc = DocOf[Table];
 /** Fields to set; null takes a field away. */
 export type Patch<T extends Table = Table> = { [K in Exclude<keyof DocOf[T], keyof Base>]?: DocOf[T][K] | null };
@@ -171,7 +171,6 @@ const FIELDS: Record<Table, Fields> = {
   reflections: { best: opt(text(2000)), drained: opt(text(2000)), next: opt(text(500)), well: opt(text(2000)), change: opt(text(2000)), rating: opt(int(1, 10)) },
   quotes: {},
   goals: { name: req(text(80)), milestones: req(milestones), order: req(num), area: opt(oneOf(...AREAS)), month: opt(isMonth), deleted: opt(bool), why: opt(text(200)), unit: opt(text(20)), target: opt((v) => amount(v) && (v as number) > 0), current: opt(amount), begun: opt(isDate) },
-  inbox: { title: req(text(200)), order: req(num), mins, deleted: opt(bool) },
   commitments: { title: req(text(60)), days: req(weekdays), start: req(isTime), end: req(isTime), kind: req(oneOf(...KINDS)), deleted: opt(bool) },
   focus: { date: req(isDate), mins: req(int(1, 600)), what: opt(text(200)) },
   todos: { title: req(text(200)), order: req(num), done: req(bool), deleted: opt(bool) },
