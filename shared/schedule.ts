@@ -105,7 +105,7 @@ export type Quick = { title: string; date?: string; time?: string; mins?: number
 export function parseQuick(text: string, today: string): Quick {
   let rest = ` ${text.trim()} `;
   const out: Quick = { title: "" };
-  const take = (re: RegExp, use: (m: RegExpMatchArray) => boolean | void) => { const m = rest.match(re); if (m && use(m) !== false) rest = rest.replace(m[0], " "); };
+  const take = (re: RegExp, apply: (m: RegExpMatchArray) => boolean | void) => { const m = rest.match(re); if (m && apply(m) !== false) rest = rest.replace(m[0], " "); };
   take(/\s(?:for\s+)?(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?|min)(?=\s)/i, (m) => { const n = Math.round(Number(m[1]) * (/^h/i.test(m[2]) ? 60 : 1)); if (n < 5 || n > 600) return false; out.mins = n; });
   const time = (h: number, m: number) => { const t = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`; if (!isTime(t)) return false; out.time = t; };
   take(/\s(?:at\s+)?(1[0-2]|0?[1-9])(?:[:.]([0-5]\d))?\s*(am|pm)(?=\s)/i, (m) => time((Number(m[1]) % 12) + (/pm/i.test(m[3]) ? 12 : 0), Number(m[2] ?? 0)));
