@@ -5,7 +5,6 @@ import { Page } from "@/components/shell/Page";
 import { Button } from "@/components/ui/button";
 import DayPage from "@/pages/DayPage";
 import FocusPage from "@/pages/Focus";
-import FoodPage from "@/pages/Food";
 import GoalPage from "@/pages/Goal";
 import Landing from "@/pages/Landing";
 import MorePage from "@/pages/More";
@@ -53,7 +52,6 @@ export const router = createBrowserRouter([
         { path: "/plan/studio", element: <StudioPage /> },
         { path: "/goals/:key", element: <GoalPage /> },
         { path: "/focus", element: <FocusPage /> },
-        { path: "/food", element: <FoodPage /> },
         { path: "/todos", element: <TodosPage /> },
         { path: "/review", element: <ReviewPage /> },
         { path: "/year/:year", element: <YearReviewPage /> },

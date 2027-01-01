@@ -1,6 +1,6 @@
 /** Everything a person can do, as changes to documents (shared/model.ts). */
 import { addDays, weekday } from "@shared/dates";
-import { SETTINGS_KEY, op, tickKey, monthKey, weekKey, type Area, type Commitment, type Food, type Goal, type Habit, type Milestone, type Op, type Patch, type Schedule, type Task, type Tick, type Todo } from "@shared/model";
+import { SETTINGS_KEY, op, tickKey, monthKey, weekKey, type Area, type Commitment, type Goal, type Habit, type Milestone, type Op, type Patch, type Schedule, type Task, type Tick, type Todo } from "@shared/model";
 import { movedKey, replan, reschedule } from "@shared/rules";
 import type { Change } from "@shared/schedule";
 import { guessIcon } from "@/lib/icons";
@@ -97,8 +97,6 @@ export function actions(store: Store) {
     deleteTodos(todos: Todo[]) { return undoable(todos.map((t) => op("todos", t.key, { deleted: true }))); },
     saveCommitment(c: Commitment | null, patch: { title: string; days: number[]; start: string; end: string; kind: Commitment["kind"] }) { store.dispatch(op("commitments", c?.key ?? newKey(), patch)); },
     deleteCommitment(c: Commitment) { return undoable([op("commitments", c.key, { deleted: true })]); },
-    addFood(food: { date: string; meal: Food["meal"]; name: string; kcal: number; protein?: number; carbs?: number; fat?: number }) { store.dispatch(op("foods", newKey(), { ...food, order: nextOrder(data().foods.values()) })); },
-    editFood(f: Food, patch: Patch<"foods">) { return undoable([op("foods", f.key, patch)]); },
     /** The key comes from when it began, so two open tabs cannot count one session twice. */
     addFocus(began: number, date: string, mins: number, what?: string) { store.dispatch(op("focus", `f${began}`, { date, mins, ...(what ? { what } : {}) })); },
     editGoal(goal: Goal, patch: Patch<"goals">) { store.dispatch(op("goals", goal.key, patch)); },

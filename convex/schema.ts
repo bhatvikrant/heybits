@@ -55,6 +55,7 @@ export default defineSchema({
     onboarded: v.optional(v.boolean()),
     quoteKinds: v.optional(v.array(v.string())), quoteOwn: v.optional(v.string()),
     yearSeen: v.optional(v.number()),
+    /** Targets of the food log, which is gone; kept so that settings saved with them stay valid. */
     kcal: v.optional(v.number()), protein: v.optional(v.number()), carbs: v.optional(v.number()), fat: v.optional(v.number()),
     // from the living room, which is gone: accounts that used it still have these, and the schema must allow what is stored
     pet: v.optional(v.string()), room: v.optional(v.array(v.string())), roomOff: v.optional(v.array(v.string())),
@@ -74,7 +75,7 @@ export default defineSchema({
     milestones: v.array(v.object({ id: v.string(), text: v.string(), done: v.optional(v.string()) })),
   }).index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
 
-  /** Eaten, or planned for a day to come. */
+  /** No longer used (shared/model.ts, RETIRED): what accounts had in the food log, kept until the account is deleted. */
   foods: defineTable({
     ...synced, date: v.string(), meal: v.union(v.literal("breakfast"), v.literal("lunch"), v.literal("snack"), v.literal("dinner")), name: v.string(), order: v.number(),
     kcal: v.number(), protein: v.optional(v.number()), carbs: v.optional(v.number()), fat: v.optional(v.number()), deleted: v.optional(v.boolean()),

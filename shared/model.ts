@@ -8,10 +8,10 @@
  */
 import { isDate, isTime, weekday } from "./dates.ts";
 
-export const TABLES = ["habits", "ticks", "tasks", "days", "settings", "reflections", "quotes", "goals", "foods", "commitments", "focus", "todos"] as const;
+export const TABLES = ["habits", "ticks", "tasks", "days", "settings", "reflections", "quotes", "goals", "commitments", "focus", "todos"] as const;
 export type Table = (typeof TABLES)[number];
 /** What the app used to keep. A device that has not updated may still send a change to one, which is refused without holding up the rest; rows already saved go with the account. */
-export const RETIRED = ["inbox"] as const;
+export const RETIRED = ["inbox", "foods"] as const;
 
 export const MOODS = ["great", "good", "okay", "low", "bad"] as const;
 export type Mood = (typeof MOODS)[number];
@@ -32,8 +32,6 @@ export const PATTERNS = ["none", "dots", "grid", "ruled", "hatch", "hatchrev", "
 export const CORNERS = ["soft", "sharp", "round"] as const;
 export const ENERGIES = ["low", "ok", "great"] as const;
 export type Energy = (typeof ENERGIES)[number];
-export const MEALS = ["breakfast", "lunch", "snack", "dinner"] as const;
-export type Meal = (typeof MEALS)[number];
 /** What a fixed commitment is; it decides where its hours go in the week's balance. */
 export const KINDS = ["work", "study", "sleep", "other"] as const;
 export type Kind = (typeof KINDS)[number];
@@ -92,11 +90,7 @@ export type Settings = Base & { dayStart?: number; theme?: "system" | "light" | 
   quoteKinds?: QuoteKind[]; quoteOwn?: string;
   /** The last finished year in review that was opened, so Today stops offering it. */
   yearSeen?: number;
-  /** What to eat in a day, for the food log. */
-  kcal?: number; protein?: number; carbs?: number; fat?: number;
 };
-/** Something eaten, or planned for a day to come. Grams are optional. */
-export type Food = Base & { date: string; meal: Meal; name: string; kcal: number; protein?: number; carbs?: number; fat?: number; order: number; deleted?: boolean };
 /** On the to-do list, which belongs to no day: it stays until it is ticked off or deleted. */
 export type Todo = Base & { title: string; order: number; done: boolean; deleted?: boolean };
 /** Hours that are taken every week. One that ends before it starts runs past midnight. */
@@ -118,7 +112,7 @@ export type Goal = Base & { name: string; milestones: Milestone[]; order: number
 /** The quote for a day; the key is its date. Written only by the server (convex/quotes.ts). `by` is there only on one from the checked list. */
 export type Quote = Base & { text: string; by?: string; /** What it was chosen for (prefsKey). */ prefs: string; /** New ones asked for that day. */ used: number };
 
-export type DocOf = { habits: Habit; ticks: Tick; tasks: Task; days: Day; settings: Settings; reflections: Reflection; quotes: Quote; goals: Goal; foods: Food; commitments: Commitment; focus: Focus; todos: Todo };
+export type DocOf = { habits: Habit; ticks: Tick; tasks: Task; days: Day; settings: Settings; reflections: Reflection; quotes: Quote; goals: Goal; commitments: Commitment; focus: Focus; todos: Todo };
 export type AnyDoc = DocOf[Table];
 /** Fields to set; null takes a field away. */
 export type Patch<T extends Table = Table> = { [K in Exclude<keyof DocOf[T], keyof Base>]?: DocOf[T][K] | null };
@@ -164,7 +158,6 @@ const amount: Check = (v) => num(v) && (v as number) >= 0 && (v as number) <= 1_
 const opt0 = (check: Check) => ({ check });
 const mins = opt0(int(5, 600));
 const weekdays: Check = (v) => Array.isArray(v) && v.length >= 1 && v.length <= 7 && v.every(int(0, 6)) && new Set(v).size === v.length;
-const grams = opt0(int(0, 2000));
 
 type Fields = Record<string, { check: Check; required?: boolean }>;
 const req = (check: Check) => ({ check, required: true });
@@ -174,12 +167,10 @@ const FIELDS: Record<Table, Fields> = {
   ticks: { habit: req(isKey), date: req(isDate), state: req(oneOf("done", "skipped", "none")) },
   tasks: { title: req(text(200)), date: req(isDate), order: req(num), done: req(bool), time: opt(isTime), mins, goal: opt(isKey), movedTo: opt(isDate), dismissed: opt(bool), deleted: opt(bool) },
   days: { mood: opt(oneOf(...MOODS)), rating: opt(int(1, 10)), learnings: opt(learnings), note: opt(text(10_000)), noteStar: opt(bool), photo: opt(isKey), photoStar: opt(bool), energy: opt(oneOf(...ENERGIES)), light: opt(bool) },
-  settings: { dayStart: opt(int(0, 6)), theme: opt(oneOf("system", "light", "dark")), accent: opt(oneOf(...ACCENTS)), tint: opt(oneOf(...TINTS)), pattern: opt(oneOf(...PATTERNS)), corners: opt(oneOf(...CORNERS)), trueBlack: opt(bool), onboarded: opt(bool), quoteKinds: opt(kinds), quoteOwn: opt(text(MAX_QUOTE_OWN)), yearSeen: opt(int(2000, 9999)),
-    kcal: opt(int(500, 10_000)), protein: grams, carbs: grams, fat: grams },
+  settings: { dayStart: opt(int(0, 6)), theme: opt(oneOf("system", "light", "dark")), accent: opt(oneOf(...ACCENTS)), tint: opt(oneOf(...TINTS)), pattern: opt(oneOf(...PATTERNS)), corners: opt(oneOf(...CORNERS)), trueBlack: opt(bool), onboarded: opt(bool), quoteKinds: opt(kinds), quoteOwn: opt(text(MAX_QUOTE_OWN)), yearSeen: opt(int(2000, 9999)) },
   reflections: { best: opt(text(2000)), drained: opt(text(2000)), next: opt(text(500)), well: opt(text(2000)), change: opt(text(2000)), rating: opt(int(1, 10)) },
   quotes: {},
   goals: { name: req(text(80)), milestones: req(milestones), order: req(num), area: opt(oneOf(...AREAS)), month: opt(isMonth), deleted: opt(bool), why: opt(text(200)), unit: opt(text(20)), target: opt((v) => amount(v) && (v as number) > 0), current: opt(amount), begun: opt(isDate) },
-  foods: { date: req(isDate), meal: req(oneOf(...MEALS)), name: req(text(80)), kcal: req(int(0, 10_000)), protein: grams, carbs: grams, fat: grams, order: req(num), deleted: opt(bool) },
   commitments: { title: req(text(60)), days: req(weekdays), start: req(isTime), end: req(isTime), kind: req(oneOf(...KINDS)), deleted: opt(bool) },
   focus: { date: req(isDate), mins: req(int(1, 600)), what: opt(text(200)) },
   todos: { title: req(text(200)), order: req(num), done: req(bool), deleted: opt(bool) },
