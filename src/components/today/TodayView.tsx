@@ -12,6 +12,7 @@ import { RatedHigher, Tiles } from "@/components/day/Tiles";
 import { GoalDialog } from "@/components/goals/Goals";
 import { DailyQuote } from "@/components/quote/DailyQuote";
 import { LookBack, OneThing, ReflectInvite } from "@/components/review/OnToday";
+import { TodoCard } from "@/components/todo/Todos";
 import { useTitle } from "@/components/shell/Page";
 import { useAppState } from "@/store/context";
 import { BackOnTrack } from "./BackOnTrack";
@@ -35,6 +36,7 @@ export function TodayView({ today }: { today: string }) {
           <EnergyCard today={today} onBusy={(tired) => setTrack(tired ? { start: "tired" } : {})} />
           <ScoreCard today={today} />
           <Three today={today} />
+          <div className="my-3"><TodoCard /></div>
           <RoomRow />
           <NowCard today={today} />
           <div className="mt-3"><DayList date={today} today={today} /></div>

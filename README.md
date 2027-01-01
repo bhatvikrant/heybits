@@ -62,6 +62,8 @@ npm run quotes:check
 - Moving a task from today leaves it there as not done, with a copy on the new day. A task still to come just changes day.
 - Editing a habit's days applies from today. Earlier days stay as they were.
 
+- The to-do list belongs to no day. It never expires, and it counts towards no score, streak or points.
+
 ## Deploy
 
 Live at https://heybits.vikrantbhat.com. Every push to `main` builds on Vercel (project `heybits`), which also pushes `convex/` to the Convex production deployment `patient-minnow-734`. Vercel holds that deployment's `CONVEX_DEPLOY_KEY` for production only, so preview builds of other branches fail until a preview key is added.
