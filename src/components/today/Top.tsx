@@ -103,19 +103,17 @@ export function ScoreCard({ today }: { today: string }) {
 }
 
 const small = "flex min-w-0 flex-col rounded-2xl bg-card p-3.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-[color-mix(in_oklch,var(--card),var(--foreground)_6%)]";
-export function Three({ today }: { today: string }) {
+export function Counts({ today }: { today: string }) {
   const { data } = useAppState();
   const settings = useSettings();
   const mins = [...data.focus.values()].reduce((n, f) => n + (f.date === today ? f.mins : 0), 0);
   const kcal = [...data.foods.values()].reduce((n, f) => n + (f.date === today && !f.deleted ? f.kcal : 0), 0);
-  const waiting = [...data.inbox.values()].filter((i) => !i.deleted).length;
   const all = [
     { to: "/focus", name: "Focus", n: String(mins), what: "min today" },
     { to: "/food", name: "Food", n: kcal.toLocaleString("en-GB"), what: `/ ${(settings?.kcal ?? 2000).toLocaleString("en-GB")} kcal` },
-    { to: "/plan#inbox", name: "Inbox", n: String(waiting), what: waiting ? "to plan" : "all clear" },
   ];
   return (
-    <ul className="grid grid-cols-3 gap-2.5">
+    <ul className="grid grid-cols-2 gap-2.5">
       {all.map((t) => <li key={t.to} className="grid min-w-0"><Link to={t.to} className={small}><span className="text-sm font-bold tracking-[-0.02em]">{t.name}</span><span className="mt-1 text-2xl leading-tight font-bold tracking-[-0.04em] tabular">{t.n}</span><span className="truncate text-xs text-muted-foreground">{t.what}</span></Link></li>)}
     </ul>
   );

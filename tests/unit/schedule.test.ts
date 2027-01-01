@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import type { Commitment, Goal, Habit, Task } from "@shared/model";
 import { purse } from "@shared/room";
-import { backOnTrack, balance, blocksOf, dayScore, firstFree, freeSlot, gaps, lanes, pace, parseQuick, shortOf, weeksOf, type PlanData } from "@shared/schedule";
+import { backOnTrack, balance, blocksOf, dayScore, freeSlot, gaps, lanes, pace, parseQuick, shortOf, weeksOf, type PlanData } from "@shared/schedule";
 
 const today = "2027-01-13"; // a Wednesday
 const base = { stamps: {} };
@@ -26,7 +26,6 @@ test("the day by the hour, with the end of last night's sleep", () => {
   expect(blocksOf(today, d).map((b) => [b.name, b.start, b.end])).toEqual([["sleep", 0, 420], ["dentist", 540, 600], ["work", 660, 990], ["sleep", 1380, 1860], ["late", 1500, 1530]]);
   expect(gaps(blocksOf(today, d), 420, 1380)).toEqual([{ start: 420, end: 540 }, { start: 600, end: 660 }, { start: 990, end: 1380 }]);
   expect(freeSlot(blocksOf(today, d), 90, 550)).toBe(990);
-  expect(firstFree(today, 21 * 60, 90, d)).toEqual({ date: "2027-01-14", time: "09:00" });
   const b = balance(today, d);
   expect(b.sleep).toBe(56);
   expect(b.work).toBe(27.5);

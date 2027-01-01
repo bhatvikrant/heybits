@@ -8,8 +8,10 @@
  */
 import { isDate, isTime, weekday } from "./dates.ts";
 
-export const TABLES = ["habits", "ticks", "tasks", "days", "settings", "reflections", "quotes", "goals", "foods", "inbox", "commitments", "focus"] as const;
+export const TABLES = ["habits", "ticks", "tasks", "days", "settings", "reflections", "quotes", "goals", "foods", "commitments", "focus"] as const;
 export type Table = (typeof TABLES)[number];
+/** What the app used to keep. A device that has not updated may still send a change to one, which is refused without holding up the rest; rows already saved go with the account. */
+export const RETIRED = ["inbox"] as const;
 
 export const MOODS = ["great", "good", "okay", "low", "bad"] as const;
 export type Mood = (typeof MOODS)[number];
@@ -97,8 +99,6 @@ export type Settings = Base & { dayStart?: number; theme?: "system" | "light" | 
 };
 /** Something eaten, or planned for a day to come. Grams are optional. */
 export type Food = Base & { date: string; meal: Meal; name: string; kcal: number; protein?: number; carbs?: number; fat?: number; order: number; deleted?: boolean };
-/** Written down to be planned later. */
-export type InboxItem = Base & { title: string; order: number; mins?: number; deleted?: boolean };
 /** Hours that are taken every week. One that ends before it starts runs past midnight. */
 export type Commitment = Base & { title: string; days: number[]; start: string; end: string; kind: Kind; deleted?: boolean };
 /** A finished focus session. */
@@ -118,7 +118,7 @@ export type Goal = Base & { name: string; milestones: Milestone[]; order: number
 /** The quote for a day; the key is its date. Written only by the server (convex/quotes.ts). `by` is there only on one from the checked list. */
 export type Quote = Base & { text: string; by?: string; /** What it was chosen for (prefsKey). */ prefs: string; /** New ones asked for that day. */ used: number };
 
-export type DocOf = { habits: Habit; ticks: Tick; tasks: Task; days: Day; settings: Settings; reflections: Reflection; quotes: Quote; goals: Goal; foods: Food; inbox: InboxItem; commitments: Commitment; focus: Focus };
+export type DocOf = { habits: Habit; ticks: Tick; tasks: Task; days: Day; settings: Settings; reflections: Reflection; quotes: Quote; goals: Goal; foods: Food; commitments: Commitment; focus: Focus };
 export type AnyDoc = DocOf[Table];
 /** Fields to set; null takes a field away. */
 export type Patch<T extends Table = Table> = { [K in Exclude<keyof DocOf[T], keyof Base>]?: DocOf[T][K] | null };
@@ -181,7 +181,6 @@ const FIELDS: Record<Table, Fields> = {
   quotes: {},
   goals: { name: req(text(80)), milestones: req(milestones), order: req(num), area: opt(oneOf(...AREAS)), month: opt(isMonth), deleted: opt(bool), why: opt(text(200)), unit: opt(text(20)), target: opt((v) => amount(v) && (v as number) > 0), current: opt(amount), begun: opt(isDate) },
   foods: { date: req(isDate), meal: req(oneOf(...MEALS)), name: req(text(80)), kcal: req(int(0, 10_000)), protein: grams, carbs: grams, fat: grams, order: req(num), deleted: opt(bool) },
-  inbox: { title: req(text(200)), order: req(num), mins, deleted: opt(bool) },
   commitments: { title: req(text(60)), days: req(weekdays), start: req(isTime), end: req(isTime), kind: req(oneOf(...KINDS)), deleted: opt(bool) },
   focus: { date: req(isDate), mins: req(int(1, 600)), what: opt(text(200)) },
 };

@@ -75,6 +75,15 @@ test("a bad change is reported and the rest are made; a clock set ahead cannot l
   expect((await as.query(api.sync.changes, { since: 0 }))!.docs[0].doc).toMatchObject({ mood: "great" });
 });
 
+test("a change to something the app no longer has is refused, and the rest are made", async () => {
+  const { t, user } = setup();
+  const { as } = await user("a@x.test");
+  const old = { ...op("days", "i", { title: "Email landlord", order: 0 }), table: "inbox" as const };
+  const out = await as.mutation(api.sync.apply, { ops: [old, op("habits", "h", habit)] });
+  expect(out.map((o) => !!o.error)).toEqual([true, false]);
+  expect(await t.run((ctx) => ctx.db.query("inbox").take(1))).toEqual([]);
+});
+
 test("a long history arrives in pages with nothing missed", async () => {
   const { user } = setup();
   const { as } = await user("a@x.test");
@@ -137,12 +146,14 @@ test("deleting an account leaves nothing of it, and nothing of anyone else's is 
     await u.as.fetch(...send("p1"));
     await u.as.mutation(api.sync.apply, { ops: [op("habits", "h", habit), op("days", "2027-01-05", { mood: "good", photo: "p1" }), op("settings", "settings", { dayStart: 4 })] });
   }
+  // what the old inbox still holds goes too
+  await t.run(async (ctx) => { for (const u of [a, b]) await ctx.db.insert("inbox", { userId: u.id, key: "i", stamps: {}, rev: 1, title: "Email landlord", order: 0 }); });
   await a.as.mutation(api.account.remove, { confirm: "DELETE" });
   await expect(a.as.mutation(api.sync.apply, { ops: [] })).rejects.toThrow(/signed in/);
   await t.finishAllScheduledFunctions(vi.runAllTimers);
   const left = await t.run(async (ctx) => {
     const all = [];
-    for (const table of ["habits", "days", "settings", "photos", "syncState"] as const) all.push(...(await ctx.db.query(table).take(50)));
+    for (const table of ["habits", "days", "settings", "inbox", "photos", "syncState"] as const) all.push(...(await ctx.db.query(table).take(50)));
     return { owners: [...new Set(all.map((d) => d.userId))], files: (await ctx.db.system.query("_storage").take(50)).length };
   });
   expect(left).toEqual({ owners: [b.id], files: 1 });

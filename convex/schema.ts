@@ -78,7 +78,7 @@ export default defineSchema({
     ...synced, date: v.string(), meal: v.union(v.literal("breakfast"), v.literal("lunch"), v.literal("snack"), v.literal("dinner")), name: v.string(), order: v.number(),
     kcal: v.number(), protein: v.optional(v.number()), carbs: v.optional(v.number()), fat: v.optional(v.number()), deleted: v.optional(v.boolean()),
   }).index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
-  /** Written down to be planned later. */
+  /** No longer used (shared/model.ts, RETIRED): what accounts had in it, kept until the account is deleted. */
   inbox: defineTable({ ...synced, title: v.string(), order: v.number(), mins: v.optional(v.number()), deleted: v.optional(v.boolean()) })
     .index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
   /** Hours taken every week: work, classes, sleep. */

@@ -1,4 +1,4 @@
-import { Inbox, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { parseQuick, span } from "@shared/schedule";
@@ -78,7 +78,6 @@ export function AddForm({ to, today, onClose }: { to: AddTo; today: string; onCl
       <LengthField value={said.mins} onChange={setMins} />
       <GoalField value={goal} onChange={setGoal} />
       <div className="sticky -bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] -mx-5 -mb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] flex gap-2 border-t bg-popover px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:-bottom-5 sm:-mb-5 sm:pb-5">
-        {once ? <Button type="button" variant="secondary" size="lg" className="text-sm" disabled={!text.trim()} onClick={() => { act.jot(text); toast("Kept in your inbox"); onClose(); }}><Inbox />Inbox</Button> : null}
         <Button type="submit" size="lg" className="flex-1" disabled={!ready}>Add</Button>
       </div>
     </form>

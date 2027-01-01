@@ -74,15 +74,6 @@ export function freeSlot(blocks: Pick<Block, "start" | "end">[], mins: number, a
   for (const g of gaps(blocks, up(Math.max(after, DAY_FROM)), DAY_TO, 5)) { const s = up(g.start); if (g.end - s >= mins) return s; }
   return null;
 }
-/** The first free place from now on, looking up to two weeks ahead. */
-export function firstFree(today: string, now: number, mins: number, d: PlanData, dayStart = DAY_START): { date: string; time: string } {
-  for (let i = 0; i < 14; i++) {
-    const date = addDays(today, i);
-    const s = freeSlot(blocksOf(date, d, dayStart), mins, i ? 9 * 60 : now + 15);
-    if (s !== null) return { date, time: clock(s) };
-  }
-  return { date: addDays(today, 1), time: "09:00" };
-}
 
 /* ---- where a week goes ---- */
 export type Balance = { sleep: number; work: number; study: number; goals: number; tasks: number; free: number };

@@ -1,18 +1,15 @@
-import { ArrowRight, Lock, Moon, Plus, X } from "lucide-react";
+import { ArrowRight, Lock, Moon } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
-import { WEEKDAYS, addDays, timeOrder } from "@shared/dates";
-import { KINDS, type Commitment, type InboxItem, type Kind } from "@shared/model";
-import { DEFAULT_MINS, balance, balanceNote, firstFree, parseQuick, span } from "@shared/schedule";
-import { WriteArt } from "@/components/art/Bit";
+import { WEEKDAYS } from "@shared/dates";
+import { KINDS, type Commitment, type Kind } from "@shared/model";
+import { balance, balanceNote } from "@shared/schedule";
 import { DayPicker } from "@/components/day/DayPicker";
-import { LengthField, TimeField, field } from "@/components/day/Fields";
-import { dayWord } from "@/components/day/TaskSheet";
+import { TimeField, field } from "@/components/day/Fields";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { KIND_LABEL } from "@/lib/colours";
-import { useNow } from "@/lib/useNow";
 import { cn } from "@/lib/utils";
 import { useActions, useAppState, useSettings } from "@/store/context";
 
@@ -31,59 +28,6 @@ export function WhereItGoes({ from, label }: { from: string; label: string }) {
       <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-sm">{parts.map(([n, h, c]) => <div key={n} className="flex items-center gap-2"><span aria-hidden className={cn("size-2.5 shrink-0 rounded-[3px]", c)} /><dt className="flex-1 text-muted-foreground">{n}</dt><dd className="font-bold tabular">{h.toLocaleString("en-GB")} h</dd></div>)}</dl>
       <p className="mt-3 text-sm font-medium text-pretty">{balanceNote(b)}</p>
     </section>
-  );
-}
-
-/** Written down now, planned when there is time. A day and a time in the words are used; without them it goes to the first free place. */
-export function InboxCard({ today }: { today: string }) {
-  const { data } = useAppState();
-  const act = useActions();
-  const [text, setText] = useState("");
-  const [said, setSaid] = useState<{ text: string; undo: () => void } | null>(null);
-  const items = useMemo(() => [...data.inbox.values()].filter((i) => !i.deleted).sort((a, b) => b.order - a.order), [data.inbox]);
-  const add = (e: FormEvent) => { e.preventDefault(); if (!text.trim()) return; act.jot(text); setText(""); setSaid(null); };
-  return (
-    <section id="inbox" aria-labelledby="inbox-title" className="poster scroll-mt-4 rounded-3xl bg-blue p-4">
-      <div className="relative min-h-24 pr-34">
-        <h2 id="inbox-title" className="pt-1 text-xl font-bold tracking-[-0.035em]">Inbox</h2>
-        <p className="mt-0.5 text-sm text-pretty">{items.length ? `${items.length} waiting. Plan ${items.length === 1 ? "it" : "them"} when you’re ready.` : "Jot it down now, plan it when you’re ready."}</p>
-        <WriteArt className="absolute -top-1 right-0 h-26" />
-      </div>
-      <form onSubmit={add} className="mt-2 flex gap-2">
-        <input type="text" value={text} maxLength={200} onChange={(e) => setText(e.target.value)} aria-label="Jot something down" placeholder="e.g. Email landlord" autoComplete="off" data-1p-ignore data-lpignore="true" enterKeyHint="done" className={cn(field, "border-transparent")} />
-        <Button type="submit" size="icon-lg" aria-label="Add to the inbox"><Plus className="size-5" strokeWidth={2.4} /></Button>
-      </form>
-      <div role="status">{said ? <p className="appear mt-3 flex items-center justify-between gap-3 text-sm font-semibold"><span className="wrap-anywhere">{said.text}</span><button type="button" onClick={() => { said.undo(); setSaid(null); }} className={cn(link, "underline underline-offset-4")}>Undo</button></p> : null}</div>
-      {items.length ? <ul className="mt-3 divide-y border-t">{items.map((i) => <Waiting key={i.key} item={i} today={today} onSaid={(t, undo) => setSaid({ text: t, undo })} />)}</ul> : null}
-    </section>
-  );
-}
-function Waiting({ item, today, onSaid }: { item: InboxItem; today: string; onSaid: (text: string, undo: () => void) => void }) {
-  const { data } = useAppState();
-  const act = useActions();
-  const dayStart = useSettings()?.dayStart;
-  const now = useNow();
-  const [longer, setLonger] = useState(false);
-  const q = parseQuick(item.title, today);
-  const mins = item.mins ?? q.mins ?? DEFAULT_MINS;
-  const plan = () => {
-    const spot = q.date ? firstFree(q.date, q.date === today ? now : 9 * 60, mins, data, dayStart) : firstFree(today, now, mins, data, dayStart);
-    const to = { title: q.title, mins, date: q.date ?? (q.time ? (timeOrder(q.time, dayStart) > now ? today : addDays(today, 1)) : spot.date), time: q.time ?? spot.time };
-    // a full day has no room to offer, so it is only put on that day
-    onSaid(`${to.title}: planned for ${dayWord(to.date, today)} at ${to.time}.`, act.planInbox(item, to));
-  };
-  return (
-    <li className="py-2.5">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="min-w-[8rem] flex-1 text-sm font-bold tracking-[-0.01em] wrap-anywhere">{item.title}</span>
-        <span className="flex items-center gap-1.5">
-          <Button variant="outline" aria-expanded={longer} aria-label={`${span(mins)}, change the length of ${item.title}`} onClick={() => setLonger(!longer)}>{span(mins)}</Button>
-          <Button variant="lime" aria-label={`Plan ${item.title}`} onClick={plan}>Plan it</Button>
-          <Button variant="ghost" size="icon" aria-label={`Remove ${item.title}`} onClick={() => { act.editInbox(item, { deleted: true }); toast("Removed", { duration: 6000, action: { label: "Undo", onClick: () => act.editInbox(item, { deleted: null }) } }); }}><X /></Button>
-        </span>
-      </div>
-      {longer ? <div className="appear mt-2"><LengthField value={mins} onChange={(m) => { act.editInbox(item, { mins: m }); setLonger(false); }} /></div> : null}
-    </li>
   );
 }
 

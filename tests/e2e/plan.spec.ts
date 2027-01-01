@@ -130,7 +130,7 @@ test("back on track: a missed morning is planned again, seen first, and can be u
   await expect(report).toContainText("08:00");
 });
 
-test("the inbox and fixed hours: jotted down with no signal, planned around work", async ({ page }) => {
+test("fixed hours: added with no signal, shown in the day and counted in the week", async ({ page }) => {
   const offline = await cable(page);
   await page.clock.install({ time: NOW });
   await signUp(page, []);
@@ -143,18 +143,6 @@ test("the inbox and fixed hours: jotted down with no signal, planned around work
   await form.getByRole("button", { name: "Add", exact: true }).click();
   await expect(fixed).toContainText("Weekdays");
   await expect(hours(page).getByRole("button", { name: /^Work/ })).toContainText("09:00–17:00");
-  const inbox = page.getByRole("region", { name: "Inbox" });
-  for (const t of ["Email landlord", "Gym tomorrow at 7pm"]) { await inbox.getByLabel("Jot something down").fill(t); await page.keyboard.press("Enter"); }
-  await expect(inbox).toContainText("2 waiting");
-  await inbox.getByRole("button", { name: "Plan Gym tomorrow at 7pm" }).click();
-  await expect(inbox.getByRole("status")).toContainText("Gym: planned for tomorrow at 19:00.");
-  // the first room there is comes after work
-  await inbox.getByRole("button", { name: "Plan Email landlord" }).click();
-  await expect(inbox.getByRole("status")).toContainText("Email landlord: planned for today at 17:00.");
-  await expect(hours(page).getByRole("button", { name: /Email landlord/ })).toBeVisible();
-  await inbox.getByRole("button", { name: "Undo" }).click();
-  await expect(inbox).toContainText("1 waiting");
-  await expect(hours(page).getByRole("button", { name: /Email landlord/ })).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Where your week goes" })).toContainText("Work40 h");
   await offline(false);
   await synced(page);

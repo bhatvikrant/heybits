@@ -65,20 +65,6 @@ export const RunArt = ({ className }: Art) => (
     <Limb d="M134 92Q152 104 166 88" />
   </Svg>
 );
-/** Writing it down before it is forgotten. */
-export const WriteArt = ({ className }: Art) => (
-  <Svg box="0 0 180 146" className={className}>
-    <path d="M24 118 66 92l108 8 -30 40 -110 -6z" fill="#fffdf6" {...line} />
-    <path d="M62 116c12 -7 14 5 26 -1s14 6 26 0" {...line} />
-    <path d="M22 44l12 7M36 24l9 11M14 66h13" {...line} />
-    <g transform="translate(82 74) rotate(-7)"><Bit look={6} down={4} mood="effort" /></g>
-    <g transform="translate(126 70) rotate(24)" {...line}>
-      <rect x="-10" y="-52" width="20" height="78" fill="var(--lime)" /><path d="M-10 26 0 46l10 -20z" fill="#fbf6ea" /><path d="M-3.500 39 0 46l3.500 -7z" fill={INK} />
-      <path d="M-10 -52v-8c0 -6 20 -6 20 0v8z" fill="var(--pink)" /><path d="M-3 -46v66" />
-    </g>
-    <Limb d="M102 88Q118 98 128 84" /><Limb d="M60 98Q58 112 74 112" />
-  </Svg>
-);
 /** A slow stretch in the sun, for a lighter day. */
 export const StretchArt = ({ className }: Art) => (
   <Svg box="0 0 180 146" className={className}>

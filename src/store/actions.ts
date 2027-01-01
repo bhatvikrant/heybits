@@ -1,6 +1,6 @@
 /** Everything a person can do, as changes to documents (shared/model.ts). */
 import { addDays, weekday } from "@shared/dates";
-import { SETTINGS_KEY, op, tickKey, monthKey, weekKey, type Area, type Commitment, type Food, type Goal, type Habit, type InboxItem, type Milestone, type Op, type Patch, type Schedule, type Task, type Tick } from "@shared/model";
+import { SETTINGS_KEY, op, tickKey, monthKey, weekKey, type Area, type Commitment, type Food, type Goal, type Habit, type Milestone, type Op, type Patch, type Schedule, type Task, type Tick } from "@shared/model";
 import { movedKey, replan, reschedule } from "@shared/rules";
 import type { Change } from "@shared/schedule";
 import { guessIcon } from "@/lib/icons";
@@ -92,12 +92,6 @@ export function actions(store: Store) {
       ]);
     },
 
-    jot(title: string, mins?: number) { store.dispatch(op("inbox", newKey(), { title: title.trim(), order: nextOrder(data().inbox.values()), ...(mins ? { mins } : {}) })); },
-    editInbox(i: InboxItem, patch: Patch<"inbox">) { store.dispatch(op("inbox", i.key, patch)); },
-    /** Out of the inbox and onto a day. */
-    planInbox(i: InboxItem, to: { title: string; date: string; time: string; mins: number }) {
-      return undoable([op("inbox", i.key, { deleted: true }), op("tasks", newKey(), { title: to.title, date: to.date, time: to.time, mins: to.mins, done: false, order: nextOrder([...data().tasks.values()].filter((t) => t.date === to.date)) })]);
-    },
     saveCommitment(c: Commitment | null, patch: { title: string; days: number[]; start: string; end: string; kind: Commitment["kind"] }) { store.dispatch(op("commitments", c?.key ?? newKey(), patch)); },
     deleteCommitment(c: Commitment) { return undoable([op("commitments", c.key, { deleted: true })]); },
     addFood(food: { date: string; meal: Food["meal"]; name: string; kcal: number; protein?: number; carbs?: number; fat?: number }) { store.dispatch(op("foods", newKey(), { ...food, order: nextOrder(data().foods.values()) })); },

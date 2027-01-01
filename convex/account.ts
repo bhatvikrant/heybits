@@ -7,14 +7,14 @@ import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, mutation, type MutationCtx } from "./_generated/server";
 import { requireUserId } from "./lib/access";
-import { TABLES } from "../shared/model";
+import { RETIRED, TABLES } from "../shared/model";
 
 const BATCH = 200;
 type Row = { _id: string; storageId?: Id<"_storage"> };
 
 /** Each step: up to BATCH of the user's documents, and what else to remove with each. */
 const STEPS: { take: (ctx: MutationCtx, userId: Id<"users">) => Promise<Row[]>; also?: (ctx: MutationCtx, doc: Row) => Promise<void> }[] = [
-  ...TABLES.map((t) => ({ take: (ctx: MutationCtx, u: Id<"users">): Promise<Row[]> => ctx.db.query(t).withIndex("by_user_key", (q) => q.eq("userId", u)).take(BATCH) })),
+  ...[...TABLES, ...RETIRED].map((t) => ({ take: (ctx: MutationCtx, u: Id<"users">): Promise<Row[]> => ctx.db.query(t).withIndex("by_user_key", (q) => q.eq("userId", u)).take(BATCH) })),
   { take: (ctx, u) => ctx.db.query("photos").withIndex("by_user_key", (q) => q.eq("userId", u)).take(BATCH),
     also: async (ctx, d) => { if (d.storageId && (await ctx.db.system.get("_storage", d.storageId))) await ctx.storage.delete(d.storageId); } },
   { take: (ctx, u) => ctx.db.query("quoteState").withIndex("by_user", (q) => q.eq("userId", u)).take(BATCH) },

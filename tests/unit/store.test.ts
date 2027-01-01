@@ -89,6 +89,18 @@ test("offline changes survive closing the app and are sent when back", async () 
   expect(last.getState().data.days.get(D)?.rating).toBe(7);
 });
 
+test("what an older version queued for something since removed is dropped, and the rest is sent", async () => {
+  const local = new MemoryLocal();
+  await local.addOp({ id: "old", table: "inbox" as Table, key: "i", patch: { title: "Email landlord", order: 0 }, at: 1 });
+  await local.addOp({ id: "mood", ...op("days", D, { mood: "good" }), at: 2 });
+  const server = new Server();
+  const s = await open(local, server);
+  expect(s.getState().data.days.get(D)).toMatchObject({ mood: "good" });
+  expect([...server.docs.keys()]).toEqual([`days/${D}`]);
+  expect(s.getState().pending).toBe(0);
+  expect(local.ops).toEqual([]);
+});
+
 test("a lost answer is sent again and changes nothing twice", async () => {
   const server = new Server();
   const s = await open(new MemoryLocal(), server);

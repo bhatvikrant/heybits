@@ -15,7 +15,7 @@ import { LookBack, OneThing, ReflectInvite } from "@/components/review/OnToday";
 import { useTitle } from "@/components/shell/Page";
 import { useAppState } from "@/store/context";
 import { BackOnTrack } from "./BackOnTrack";
-import { EnergyCard, GoalHero, Hello, NowCard, RoomRow, ScoreCard, Three } from "./Top";
+import { EnergyCard, GoalHero, Hello, NowCard, RoomRow, ScoreCard, Counts } from "./Top";
 
 /** Today: where things stand and what to do now, then the plan, then what is worth keeping of the day. */
 export function TodayView({ today }: { today: string }) {
@@ -34,7 +34,7 @@ export function TodayView({ today }: { today: string }) {
           <GoalHero goal={main} today={today} onNew={() => setAdding(true)} />
           <EnergyCard today={today} onBusy={(tired) => setTrack(tired ? { start: "tired" } : {})} />
           <ScoreCard today={today} />
-          <Three today={today} />
+          <Counts today={today} />
           <RoomRow />
           <NowCard today={today} />
           <div className="mt-3"><DayList date={today} today={today} /></div>
