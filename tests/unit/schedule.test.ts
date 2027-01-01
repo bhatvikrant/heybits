@@ -1,6 +1,5 @@
 import { expect, test } from "vitest";
 import type { Commitment, Goal, Habit, Task } from "@shared/model";
-import { purse } from "@shared/room";
 import { backOnTrack, balance, blocksOf, dayScore, firstFree, freeSlot, gaps, lanes, pace, parseQuick, shortOf, weeksOf, type PlanData } from "@shared/schedule";
 
 const today = "2027-01-13"; // a Wednesday
@@ -67,11 +66,4 @@ test("a goal against the time it was given", () => {
   expect(p.ahead).toBe(26);
   expect([0, 1, 2].map((i) => weeksOf(g, i, today))).toEqual(["1–3", "4–7", "8–11"]);
   expect(pace({ ...g, target: undefined, month: undefined }, today)).toEqual({ done: 1 / 3, target: null, end: null, ahead: null });
-});
-
-test("points come from what was done, and the room is paid for out of them", () => {
-  const focus = map(Array.from({ length: 5 }, (_, i) => ({ ...base, key: `f${i}`, date: today, mins: 50 })));
-  const d = { ticks: new Map(), tasks: map([task("a", { done: true }), task("b")]), days: map([{ ...base, key: today, rating: 8 }]), focus };
-  expect(purse(d, undefined)).toMatchObject({ earned: 1530, left: 1530, level: 6 });
-  expect(purse(d, { room: ["cat", "rug"] }).left).toBe(430);
 });

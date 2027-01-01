@@ -57,6 +57,7 @@ export default defineSchema({
     yearSeen: v.optional(v.number()),
     /** Targets of the food log, which is gone; kept so that settings saved with them stay valid. */
     kcal: v.optional(v.number()), protein: v.optional(v.number()), carbs: v.optional(v.number()), fat: v.optional(v.number()),
+    // from the living room, which is gone: accounts that used it still have these, and the schema must allow what is stored
     pet: v.optional(v.string()), room: v.optional(v.array(v.string())), roomOff: v.optional(v.array(v.string())),
   }).index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
 
@@ -81,6 +82,9 @@ export default defineSchema({
   }).index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
   /** Written down to be planned later. */
   inbox: defineTable({ ...synced, title: v.string(), order: v.number(), mins: v.optional(v.number()), deleted: v.optional(v.boolean()) })
+    .index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
+  /** The to-do list, which belongs to no day. */
+  todos: defineTable({ ...synced, title: v.string(), order: v.number(), done: v.boolean(), deleted: v.optional(v.boolean()) })
     .index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
   /** Hours taken every week: work, classes, sleep. */
   commitments: defineTable({

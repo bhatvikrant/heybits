@@ -8,7 +8,7 @@
  */
 import { isDate, isTime, weekday } from "./dates.ts";
 
-export const TABLES = ["habits", "ticks", "tasks", "days", "settings", "reflections", "quotes", "goals", "inbox", "commitments", "focus"] as const;
+export const TABLES = ["habits", "ticks", "tasks", "days", "settings", "reflections", "quotes", "goals", "inbox", "commitments", "focus", "todos"] as const;
 export type Table = (typeof TABLES)[number];
 
 export const MOODS = ["great", "good", "okay", "low", "bad"] as const;
@@ -88,11 +88,11 @@ export type Settings = Base & { dayStart?: number; theme?: "system" | "light" | 
   quoteKinds?: QuoteKind[]; quoteOwn?: string;
   /** The last finished year in review that was opened, so Today stops offering it. */
   yearSeen?: number;
-  /** The companion's name, what its room has, and which of that is put away. */
-  pet?: string; room?: string[]; roomOff?: string[];
 };
 /** Written down to be planned later. */
 export type InboxItem = Base & { title: string; order: number; mins?: number; deleted?: boolean };
+/** On the to-do list, which belongs to no day: it stays until it is ticked off or deleted. */
+export type Todo = Base & { title: string; order: number; done: boolean; deleted?: boolean };
 /** Hours that are taken every week. One that ends before it starts runs past midnight. */
 export type Commitment = Base & { title: string; days: number[]; start: string; end: string; kind: Kind; deleted?: boolean };
 /** A finished focus session. */
@@ -112,7 +112,7 @@ export type Goal = Base & { name: string; milestones: Milestone[]; order: number
 /** The quote for a day; the key is its date. Written only by the server (convex/quotes.ts). `by` is there only on one from the checked list. */
 export type Quote = Base & { text: string; by?: string; /** What it was chosen for (prefsKey). */ prefs: string; /** New ones asked for that day. */ used: number };
 
-export type DocOf = { habits: Habit; ticks: Tick; tasks: Task; days: Day; settings: Settings; reflections: Reflection; quotes: Quote; goals: Goal; inbox: InboxItem; commitments: Commitment; focus: Focus };
+export type DocOf = { habits: Habit; ticks: Tick; tasks: Task; days: Day; settings: Settings; reflections: Reflection; quotes: Quote; goals: Goal; inbox: InboxItem; commitments: Commitment; focus: Focus; todos: Todo };
 export type AnyDoc = DocOf[Table];
 /** Fields to set; null takes a field away. */
 export type Patch<T extends Table = Table> = { [K in Exclude<keyof DocOf[T], keyof Base>]?: DocOf[T][K] | null };
@@ -158,7 +158,6 @@ const amount: Check = (v) => num(v) && (v as number) >= 0 && (v as number) <= 1_
 const opt0 = (check: Check) => ({ check });
 const mins = opt0(int(5, 600));
 const weekdays: Check = (v) => Array.isArray(v) && v.length >= 1 && v.length <= 7 && v.every(int(0, 6)) && new Set(v).size === v.length;
-const names: Check = (v) => Array.isArray(v) && v.length <= 60 && v.every(isKey) && new Set(v).size === v.length;
 
 type Fields = Record<string, { check: Check; required?: boolean }>;
 const req = (check: Check) => ({ check, required: true });
@@ -168,14 +167,14 @@ const FIELDS: Record<Table, Fields> = {
   ticks: { habit: req(isKey), date: req(isDate), state: req(oneOf("done", "skipped", "none")) },
   tasks: { title: req(text(200)), date: req(isDate), order: req(num), done: req(bool), time: opt(isTime), mins, goal: opt(isKey), movedTo: opt(isDate), dismissed: opt(bool), deleted: opt(bool) },
   days: { mood: opt(oneOf(...MOODS)), rating: opt(int(1, 10)), learnings: opt(learnings), note: opt(text(10_000)), noteStar: opt(bool), photo: opt(isKey), photoStar: opt(bool), energy: opt(oneOf(...ENERGIES)), light: opt(bool) },
-  settings: { dayStart: opt(int(0, 6)), theme: opt(oneOf("system", "light", "dark")), accent: opt(oneOf(...ACCENTS)), tint: opt(oneOf(...TINTS)), pattern: opt(oneOf(...PATTERNS)), corners: opt(oneOf(...CORNERS)), trueBlack: opt(bool), onboarded: opt(bool), quoteKinds: opt(kinds), quoteOwn: opt(text(MAX_QUOTE_OWN)), yearSeen: opt(int(2000, 9999)),
-    pet: opt(text(20)), room: opt(names), roomOff: opt(names) },
+  settings: { dayStart: opt(int(0, 6)), theme: opt(oneOf("system", "light", "dark")), accent: opt(oneOf(...ACCENTS)), tint: opt(oneOf(...TINTS)), pattern: opt(oneOf(...PATTERNS)), corners: opt(oneOf(...CORNERS)), trueBlack: opt(bool), onboarded: opt(bool), quoteKinds: opt(kinds), quoteOwn: opt(text(MAX_QUOTE_OWN)), yearSeen: opt(int(2000, 9999)) },
   reflections: { best: opt(text(2000)), drained: opt(text(2000)), next: opt(text(500)), well: opt(text(2000)), change: opt(text(2000)), rating: opt(int(1, 10)) },
   quotes: {},
   goals: { name: req(text(80)), milestones: req(milestones), order: req(num), area: opt(oneOf(...AREAS)), month: opt(isMonth), deleted: opt(bool), why: opt(text(200)), unit: opt(text(20)), target: opt((v) => amount(v) && (v as number) > 0), current: opt(amount), begun: opt(isDate) },
   inbox: { title: req(text(200)), order: req(num), mins, deleted: opt(bool) },
   commitments: { title: req(text(60)), days: req(weekdays), start: req(isTime), end: req(isTime), kind: req(oneOf(...KINDS)), deleted: opt(bool) },
   focus: { date: req(isDate), mins: req(int(1, 600)), what: opt(text(200)) },
+  todos: { title: req(text(200)), order: req(num), done: req(bool), deleted: opt(bool) },
 };
 
 /** Why a change cannot be made, or null. */
