@@ -53,7 +53,7 @@ test("focus: starts, pauses, runs on while away, counts once, and ticks the task
   await page.clock.runFor(31 * 60_000);
   await page.goto("/focus");
   await expect(page.getByText("30 min done. Nice work.")).toBeVisible();
-  await expect(page.getByText("1 / 5 sessions today")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Session" })).toContainText(/Today\s*30 min/);
   await page.getByRole("button", { name: "Tick it off" }).click();
   await synced(page);
   await page.goto("/");
@@ -84,24 +84,6 @@ test("the food log: added, reused, planned for tomorrow, and against a target", 
   await synced(page);
   await page.goto("/plan?day=2027-02-11&show=meals");
   await expect(page.getByRole("region", { name: "Breakfast" })).toContainText("Porridge");
-});
-
-test("the living room: try things on, pay with points, put one away", async ({ page }) => {
-  await page.clock.install({ time: NOW });
-  const email = await signUp(page, []);
-  await history(email, [{ table: "focus", key: "f1", patch: { date: "2027-02-08", mins: 90, what: "Work" } }]);
-  await page.getByRole("link", { name: /living room/i }).click();
-  await expect(page.getByText("360 pts")).toBeVisible();
-  await page.getByRole("button", { name: /Bow tie/ }).click();
-  await page.getByRole("button", { name: /Party hat/ }).click();
-  await expect(page.getByText("40 more to go")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Get all" })).toBeDisabled();
-  await page.getByRole("button", { name: /Party hat/ }).click();
-  await page.getByRole("button", { name: "Get it" }).click();
-  await expect(page.getByText("210 pts", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: /Bow tie/ }).click();
-  await expect(page.getByRole("button", { name: /Bow tie/ })).toContainText("Put away");
-  await synced(page);
 });
 
 test("the timetable studio: stickers stay, and the picture is saved in both shapes", async ({ page }) => {

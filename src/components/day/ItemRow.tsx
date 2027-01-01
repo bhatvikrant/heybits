@@ -18,20 +18,25 @@ function Tick({ skipped, fill }: { skipped: boolean; fill?: string }) {
   );
 }
 
+const end = "flex w-12 shrink-0 items-center justify-center rounded-2xl text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50";
+
 /** One thing on the day's list. The whole row ticks it; the button at its end has everything else. */
-export function ItemRow({ name, fill = "bg-lime", state, quiet, streak, skipped = "Skipped today", note, onToggle, onHold, menu }: {
-  name: string; /** The colour of its circle until it is done. */ fill?: string; state: "done" | "skipped" | "none";
+export function ItemRow({ id, name, fill = "bg-lime", state, quiet, streak, skipped = "Skipped today", note, onToggle, onHold, onEdit, menu }: {
+  /** Marks the row, for finding it again. */
+  id?: string; name: string; /** The colour of its circle until it is done. */ fill?: string; state: "done" | "skipped" | "none";
   streak?: { count: number; unit: Unit };
   /** Nothing left to do about it, though it can still be ticked. */
   quiet?: boolean;
   /** What a skipped one says. */
   skipped?: string;
-  note?: string; onToggle: () => void; onHold?: () => void; menu?: ReactNode;
+  note?: string; onToggle: () => void; onHold?: () => void;
+  /** The button at its end goes straight to this, in place of a menu. */
+  onEdit?: () => void; menu?: ReactNode;
 }) {
   const press = useLongPress(() => onHold?.(), onToggle);
   const done = state === "done";
   return (
-    <li className="flex items-stretch rounded-2xl bg-card">
+    <li data-row={id} className="flex items-stretch rounded-2xl bg-card">
       <button type="button" role="checkbox" aria-checked={done} {...press}
         className="flex min-h-15 min-w-0 flex-1 items-center gap-3.5 rounded-2xl py-2 pr-1 pl-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-[color-mix(in_oklch,var(--foreground)_6%,transparent)] active:delay-100">
         <Tick skipped={state === "skipped"} fill={fill} />
@@ -43,8 +48,9 @@ export function ItemRow({ name, fill = "bg-lime", state, quiet, streak, skipped 
           <span className="flex shrink-0 items-center gap-1 text-sm tabular text-muted-foreground"><Flame className="size-4 text-flame" aria-hidden /><span aria-hidden>{streak.count}{streak.unit === "week" ? " wk" : ""}</span><span className="sr-only">, {runText(streak.count, streak.unit)} in a row</span></span>
         ) : null}
       </button>
+      {onEdit ? <button type="button" aria-label={`Edit ${name}`} onClick={onEdit} className={end}><Pencil className="size-4.5" aria-hidden /></button> : null}
       {menu ? <DropdownMenu>
-        <DropdownMenuTrigger aria-label={`More for ${name}`} className="flex w-12 shrink-0 items-center justify-center rounded-2xl text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:text-foreground">
+        <DropdownMenuTrigger aria-label={`More for ${name}`} className={cn(end, "data-[state=open]:text-foreground")}>
           <Pencil className="size-4.5" aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-48">{menu}</DropdownMenuContent>

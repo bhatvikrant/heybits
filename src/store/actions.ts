@@ -1,6 +1,6 @@
 /** Everything a person can do, as changes to documents (shared/model.ts). */
 import { addDays, weekday } from "@shared/dates";
-import { SETTINGS_KEY, op, tickKey, monthKey, weekKey, type Area, type Commitment, type Food, type Goal, type Habit, type Milestone, type Op, type Patch, type Schedule, type Task, type Tick } from "@shared/model";
+import { SETTINGS_KEY, op, tickKey, monthKey, weekKey, type Area, type Commitment, type Food, type Goal, type Habit, type Milestone, type Op, type Patch, type Schedule, type Task, type Tick, type Todo } from "@shared/model";
 import { movedKey, replan, reschedule } from "@shared/rules";
 import type { Change } from "@shared/schedule";
 import { guessIcon } from "@/lib/icons";
@@ -92,6 +92,9 @@ export function actions(store: Store) {
       ]);
     },
 
+    addTodo(title: string) { store.dispatch(op("todos", newKey(), { title: title.trim(), done: false, order: nextOrder(data().todos.values()) })); },
+    editTodo(t: Todo, patch: Patch<"todos">) { store.dispatch(op("todos", t.key, patch)); },
+    deleteTodos(todos: Todo[]) { return undoable(todos.map((t) => op("todos", t.key, { deleted: true }))); },
     saveCommitment(c: Commitment | null, patch: { title: string; days: number[]; start: string; end: string; kind: Commitment["kind"] }) { store.dispatch(op("commitments", c?.key ?? newKey(), patch)); },
     deleteCommitment(c: Commitment) { return undoable([op("commitments", c.key, { deleted: true })]); },
     addFood(food: { date: string; meal: Food["meal"]; name: string; kcal: number; protein?: number; carbs?: number; fat?: number }) { store.dispatch(op("foods", newKey(), { ...food, order: nextOrder(data().foods.values()) })); },

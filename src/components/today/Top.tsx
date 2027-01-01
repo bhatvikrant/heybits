@@ -1,19 +1,17 @@
-import { ArrowRight, Bell, ChevronRight, Flame, Zap } from "lucide-react";
+import { Bell, ChevronRight, Flame, Zap } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { dayMonth, dayName } from "@shared/dates";
 import { ENERGIES, type Energy, type Goal } from "@shared/model";
 import { dayRun, freeNow, ideas } from "@shared/now";
-import { purse } from "@shared/room";
 import { dayScore, pace, span } from "@shared/schedule";
-import { FaceArt, RunArt, wearing } from "@/components/art/Bit";
+import { RunArt } from "@/components/art/Bit";
 import { AREA_LABEL } from "@/components/day/Fields";
 import { SyncNote } from "@/components/shell/Page";
 import { Button } from "@/components/ui/button";
 import { Pieces } from "@/components/ui/segmented";
 import { cn } from "@/lib/utils";
 import { useNow } from "@/lib/useNow";
-import { roomOn } from "@/lib/room";
 import { useActions, useAppState, useSettings } from "@/store/context";
 
 const greeting = (now: number) => (now >= 24 * 60 ? "Still up" : now < 12 * 60 ? "Morning" : now < 17 * 60 ? "Afternoon" : "Evening");
@@ -116,19 +114,6 @@ export function Counts({ today }: { today: string }) {
     <ul className="grid grid-cols-2 gap-2.5">
       {all.map((t) => <li key={t.to} className="grid min-w-0"><Link to={t.to} className={small}><span className="text-sm font-bold tracking-[-0.02em]">{t.name}</span><span className="mt-1 text-2xl leading-tight font-bold tracking-[-0.04em] tabular">{t.n}</span><span className="truncate text-xs text-muted-foreground">{t.what}</span></Link></li>)}
     </ul>
-  );
-}
-
-export function RoomRow() {
-  const { data } = useAppState();
-  const settings = useSettings();
-  const p = purse(data, settings);
-  return (
-    <Link to="/room" className="poster flex min-h-17 items-center gap-3 rounded-3xl bg-blue px-4 py-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/60">
-      <FaceArt className="h-13" wear={wearing(roomOn(settings))} />
-      <span className="min-w-0 flex-1"><span className="block font-bold tracking-[-0.02em] wrap-anywhere">{settings?.pet ?? "Bit"}’s living room</span><span className="block text-sm text-muted-foreground tabular">Level {p.level} · {p.left.toLocaleString("en-GB")} pts</span></span>
-      <ArrowRight className="size-5 shrink-0" aria-hidden />
-    </Link>
   );
 }
 

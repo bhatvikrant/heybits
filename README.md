@@ -44,8 +44,8 @@ npm run quotes:check
 - `shared/` has the rules both sides use: dates, when a day ends, streaks, what is due.
 - `convex/` is the backend. Every function checks who is signed in and touches only their rows.
 - `src/store/` keeps a copy of the data in the browser and queues changes until they can be sent.
-- `src/components/day/` is the plan, a past day and the day card, `today/` the Today screen, `plan/`, `food/`, `room/` and `art/` (every drawing) the screens of those names, `review/` the week, month and year, `goals/` the goals, `more/` the reminder and export, `quote/` the daily quote. `src/pages/Plan.tsx` is the week planner.
-- `shared/schedule.ts` lays a day out by the hour, finds free time, re-plans a day and works out a goal's pace. `shared/room.ts` has the points and what they buy. `src/lib/picture.ts` draws the timetable that can be saved.
+- `src/components/day/` is the plan, a past day and the day card, `today/` the Today screen, `plan/`, `food/` and `art/` (every drawing) the screens of those names, `review/` the week, month and year, `goals/` the goals, `more/` the reminder and export, `quote/` the daily quote. `src/pages/Plan.tsx` is the week planner.
+- `shared/schedule.ts` lays a day out by the hour, finds free time, re-plans a day and works out a goal's pace. `src/lib/picture.ts` draws the timetable that can be saved.
 - `shared/review.ts` works out the month, the year in review and what counts for a goal. Nothing it returns is stored.
 - `convex/reminder.ts` books each evening's run and decides whether to send. `convex/push.ts` sends it. `public/push.js` shows it on the device.
 - `src/lib/export.ts` makes the export in the browser, from the copy already there plus the photos.
@@ -55,12 +55,13 @@ npm run quotes:check
 
 - A day ends at 3 am unless changed in Profile.
 - The day score is the share of the day's list that is done.
-- Points are worked out from what is recorded, never stored: 10 for a thing done, 4 for a minute of focus, 20 for a rated day, 500 for five sessions in a day.
 - Skipped habits do not count for or against a streak or the day's total.
 - A habit can have set days or a number of days a week. With a number it is on the list every day, and a day counts it only when it was done or could no longer be put off. Its streak is in weeks, and skipping covers the week.
 - The tiles on Today leave out anything with nothing to say. A habit is set against day ratings only with at least 8 rated days on each side and a gap of 0.7.
 - Moving a task from today leaves it there as not done, with a copy on the new day. A task still to come just changes day.
 - Editing a habit's days applies from today. Earlier days stay as they were.
+
+- The to-do list belongs to no day. It never expires, and it counts towards no score, streak or points.
 
 ## Deploy
 

@@ -5,7 +5,7 @@ import { Logo } from "@/components/shell/Logo";
 const sections: { title: string; body: string[] }[] = [
   { title: "What HeyBits keeps", body: [
     "Your name, email address and profile picture, which Google sends when you sign in.",
-    "What you enter: habits, tasks, the hours you mark as taken, food, focus sessions, moods, energy, ratings, learnings, notes, photos, goals and your weekly and monthly reflections.",
+    "What you enter: habits, tasks, your to-do list, the hours you mark as taken, food, focus sessions, moods, energy, ratings, learnings, notes, photos, goals and your weekly and monthly reflections.",
     "Your settings, including the kinds of quote you like, and the quotes you’ve been shown.",
   ] },
   { title: "Who else handles it", body: [

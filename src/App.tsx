@@ -12,10 +12,10 @@ import MorePage from "@/pages/More";
 import Privacy from "@/pages/Privacy";
 import PlanPage from "@/pages/Plan";
 import ReviewPage from "@/pages/Review";
-import RoomPage from "@/pages/Room";
 import StudioPage from "@/pages/Studio";
 import StylePage from "@/pages/Style";
 import TodayPage from "@/pages/Today";
+import TodosPage from "@/pages/Todos";
 import YearReviewPage from "@/pages/YearReview";
 
 /** Signed out, "/" is the landing page and everything else leads to it. Signed in, the app. */
@@ -53,8 +53,8 @@ export const router = createBrowserRouter([
         { path: "/plan/studio", element: <StudioPage /> },
         { path: "/goals/:key", element: <GoalPage /> },
         { path: "/focus", element: <FocusPage /> },
-        { path: "/room", element: <RoomPage /> },
         { path: "/food", element: <FoodPage /> },
+        { path: "/todos", element: <TodosPage /> },
         { path: "/review", element: <ReviewPage /> },
         { path: "/year/:year", element: <YearReviewPage /> },
         { path: "/more", element: <MorePage /> },

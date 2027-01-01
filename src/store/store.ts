@@ -35,7 +35,7 @@ export type State = {
   memoryOnly: boolean;
 };
 
-const empty = (): Data => ({ habits: new Map(), ticks: new Map(), tasks: new Map(), days: new Map(), settings: new Map(), reflections: new Map(), quotes: new Map(), goals: new Map(), foods: new Map(), commitments: new Map(), focus: new Map() });
+const empty = (): Data => ({ habits: new Map(), ticks: new Map(), tasks: new Map(), days: new Map(), settings: new Map(), reflections: new Map(), quotes: new Map(), goals: new Map(), foods: new Map(), commitments: new Map(), focus: new Map(), todos: new Map() });
 const uuid = () => crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 export const newKey = uuid;
 

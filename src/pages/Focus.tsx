@@ -1,18 +1,14 @@
-import { Gift, Music2, Pause, Play, Sparkle, Square, Target } from "lucide-react";
+import { Music2, Pause, Play, Square, Target } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { tickKey } from "@shared/model";
-import { PER_FOCUS_MIN, SESSIONS, SESSIONS_BONUS } from "@shared/room";
 import { blocksOf, clock, span } from "@shared/schedule";
-import { FaceArt, wearing } from "@/components/art/Bit";
-import { DeskScene } from "@/components/art/Rooms";
+import { DeskScene } from "@/components/art/Desk";
 import { field } from "@/components/day/Fields";
-import { Scene } from "@/components/room/Scene";
 import { Page } from "@/components/shell/Page";
 import { Button } from "@/components/ui/button";
 import { play, type Noise } from "@/lib/noise";
-import { roomOn } from "@/lib/room";
 import { goneOf, setSession, useSession, type Session } from "@/lib/timer";
 import { useNow } from "@/lib/useNow";
 import { cn } from "@/lib/utils";
@@ -39,8 +35,7 @@ export default function FocusPage() {
   const [key, setKey] = useState(params.get("key") ?? undefined);
   const [noise, setNoise] = useState<Noise>("off");
   const [finished, setFinished] = useState<{ mins: number; what?: string; key?: string } | null>(null);
-  const on = roomOn(settings);
-  const sessions = useMemo(() => [...data.focus.values()].filter((f) => f.date === today).length, [data.focus, today]);
+  const total = useMemo(() => [...data.focus.values()].reduce((n, f) => n + (f.date === today ? f.mins : 0), 0), [data.focus, today]);
   useEffect(() => () => play("off"), []);
 
   const start = () => {
@@ -78,15 +73,15 @@ export default function FocusPage() {
   return (
     <Page title="Focus" back={{ to: "/", label: "Back to Today" }}>
       <div className="grid gap-4">
-        <Scene to="/room" label="Living room" className="aspect-[1.2] bg-peach"><DeskScene on={on} asleep={paused} className="absolute inset-x-0 top-0 h-[102%] w-full" /></Scene>
+        <div className="poster aspect-[1.36] overflow-hidden rounded-3xl bg-peach"><DeskScene asleep={paused} className="h-[102%] w-full" /></div>
         <section aria-label="Session" className="poster rounded-[1.4rem] bg-blue p-1.5 [mask:radial-gradient(9px_at_0_50%,#0000_98%,#000)_left/51%_100%_no-repeat,radial-gradient(9px_at_100%_50%,#0000_98%,#000)_right/51%_100%_no-repeat]">
           <div className="flex items-center rounded-[1.1rem] bg-cream py-3.5 pr-4 pl-5">
             <div className="flex-1"><p className="flex items-center gap-1.5 text-xs font-semibold"><Target className="size-3.5" aria-hidden />{paused ? "Paused" : "Focus session"}</p><p role="timer" className="mt-0.5 text-[2.6rem] leading-none font-bold tracking-[-0.05em] tabular">{time(shown)}</p></div>
-            <div className="border-l-2 border-dotted border-ink/50 py-1 pl-4"><p className="text-xs font-semibold">Earn</p><p className="mt-1 flex items-center gap-1 font-bold tabular"><Sparkle className="size-4 fill-lime" aria-hidden />+{((session?.mins ?? mins) * PER_FOCUS_MIN).toLocaleString("en-GB")} pts</p></div>
+            <div className="border-l-2 border-dotted border-ink/50 py-1 pl-4"><p className="text-xs font-semibold">Today</p><p className="mt-1 font-bold tabular">{total ? span(total) : "0 min"}</p></div>
           </div>
         </section>
         {finished ? (
-          <section role="status" className="appear poster rounded-3xl bg-lime p-4"><p className="text-xl font-bold tracking-[-0.035em]">{span(finished.mins)} done. Nice work.</p><p className="mt-0.5 text-sm">{finished.what ? `On “${finished.what}”, and ` : ""}{(finished.mins * PER_FOCUS_MIN).toLocaleString("en-GB")} points for the room.</p><div className="mt-3 flex flex-wrap gap-2">{canMark ? <Button size="lg" className="text-sm" onClick={() => markDone(finished)}>Tick it off</Button> : null}<Button size="lg" variant="outline" className="text-sm" onClick={() => { setFinished(null); setWhat(""); setKey(undefined); }}>Another one</Button></div></section>
+          <section role="status" className="appear poster rounded-3xl bg-lime p-4"><p className="text-xl font-bold tracking-[-0.035em]">{span(finished.mins)} done. Nice work.</p>{finished.what ? <p className="mt-0.5 text-sm wrap-anywhere">On “{finished.what}”</p> : null}<div className="mt-3 flex flex-wrap gap-2">{canMark ? <Button size="lg" className="text-sm" onClick={() => markDone(finished)}>Tick it off</Button> : null}<Button size="lg" variant="outline" className="text-sm" onClick={() => { setFinished(null); setWhat(""); setKey(undefined); }}>Another one</Button></div></section>
         ) : session ? (
           <div className="text-center"><p className="font-bold tracking-[-0.02em] wrap-anywhere">{session.what ?? "Just this, for now"}</p>{planned ? <p className="mt-0.5 text-sm text-muted-foreground tabular">{planned}</p> : null}</div>
         ) : (
@@ -97,14 +92,6 @@ export default function FocusPage() {
             <Button size="lg" className="mt-1 h-13" onClick={start}><Play className="fill-current" aria-hidden />Start</Button>
           </div>
         )}
-        <div>
-          <div aria-hidden="true" className="flex items-center">
-            <span className="poster flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-lime"><FaceArt className="h-7" wear={wearing(on)} /></span>
-            {Array.from({ length: SESSIONS }, (_, i) => <span key={i} className="contents"><span className="h-0 min-w-2 flex-1 border-t-2 border-dashed border-foreground/60" />{i < SESSIONS - 1 ? <span className={cn("size-4 shrink-0 rounded-full border-2 border-foreground", i < sessions && "bg-lime")} /> : null}</span>)}
-            <span className={cn("poster flex size-9 shrink-0 items-center justify-center rounded-xl", sessions >= SESSIONS ? "bg-lime" : "bg-blue")}><Gift className="size-5" /></span>
-          </div>
-          <p className="mt-2 text-center text-sm text-muted-foreground tabular">{Math.min(sessions, SESSIONS)} / {SESSIONS} sessions today · +{SESSIONS_BONUS} pts bonus</p>
-        </div>
         {session ? (
           <div className="grid grid-cols-3 gap-2.5">
             <button type="button" className={tick} aria-label={`Sound: ${noise === "off" ? "off" : NOISE[noise]}`} onClick={() => { const next = noise === "off" ? "rain" : noise === "rain" ? "deep" : "off"; setNoise(next); play(next); }}><Music2 className={cn("size-5", noise !== "off" && "text-link")} aria-hidden />{NOISE[noise]}</button>

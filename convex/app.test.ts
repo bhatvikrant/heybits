@@ -159,3 +159,17 @@ test("deleting an account leaves nothing of it, and nothing of anyone else's is 
   expect(left).toEqual({ owners: [b.id], files: 1 });
   expect(await t.query(internal.photos.find, { userId: a.id, key: "p1" })).toBeNull();
 });
+
+test("a to-do has no day, keeps its edits, and goes with the account", async () => {
+  const { t, user } = setup();
+  const { as } = await user("a@x.test");
+  const made = op("todos", "t1", { title: "Fix the gate", order: 0, done: false });
+  const out = await as.mutation(api.sync.apply, { ops: [made, op("todos", "t2", { title: "No", order: 1, done: false, date: "2027-01-05" }), op("todos", "t3", { title: " ", order: 1, done: false })] });
+  expect(out.map((o) => !!o.error)).toEqual([false, true, true]);
+  vi.advanceTimersByTime(400 * 24 * 3600_000);
+  await as.mutation(api.sync.apply, { ops: [op("todos", "t1", { title: "Fix the garden gate" }), op("todos", "t1", { done: true })] });
+  expect((await as.query(api.sync.changes, { since: 0 }))!.docs.map((d) => d.doc)).toMatchObject([{ key: "t1", title: "Fix the garden gate", done: true }]);
+  await as.mutation(api.account.remove, { confirm: "DELETE" });
+  await t.finishAllScheduledFunctions(vi.runAllTimers);
+  expect(await t.run((ctx) => ctx.db.query("todos").take(5))).toEqual([]);
+});

@@ -17,22 +17,16 @@ const Shoe = ({ x, y, r = 0, flip = false }: { x: number; y: number; r?: number;
   <path transform={`translate(${x} ${y}) rotate(${r}) scale(${flip ? -1 : 1} 1)`} d="M-8 -7c4 1 7 0 9 -1 2 5 7 7 13 8 4 1 5 7 0 7h-20c-5 0 -5 -9 -2 -14z" fill="var(--lime)" {...line} />
 );
 
-export type Wear = { scarf?: boolean; cap?: boolean; glasses?: boolean; bow?: boolean };
-export const wearing = (on: ReadonlySet<string>): Wear => ({ scarf: on.has("scarf"), cap: on.has("cap"), glasses: on.has("glasses"), bow: on.has("bow") });
-
 /** Head and body in one, 64 wide and 60 high around 0,0. */
-export function Bit({ mood = "happy", look = 0, down = 0, phones, wear = {}, children }: { mood?: "happy" | "calm" | "effort" | "asleep"; /** Where it looks, sideways and down. */ look?: number; down?: number; phones?: boolean; wear?: Wear; children?: ReactNode }) {
+export function Bit({ mood = "happy", look = 0, down = 0, phones, children }: { mood?: "happy" | "calm" | "effort" | "asleep"; /** Where it looks, sideways and down. */ look?: number; down?: number; phones?: boolean; children?: ReactNode }) {
   return (
     <g>
-      {wear.cap ? null : (
-        <g {...line}>
-          <path d="M0 -29c0 -6 1 -9 3 -13" fill="none" />
-          <path d="M3 -42c-3 -9 -12 -12 -20 -9 2 8 11 13 20 9z" fill="var(--lime)" />
-          <path d="M3 -42c1 -10 10 -16 20 -14 0 10 -9 17 -20 14z" fill="var(--lime)" />
-        </g>
-      )}
+      <g {...line}>
+        <path d="M0 -29c0 -6 1 -9 3 -13" fill="none" />
+        <path d="M3 -42c-3 -9 -12 -12 -20 -9 2 8 11 13 20 9z" fill="var(--lime)" />
+        <path d="M3 -42c1 -10 10 -16 20 -14 0 10 -9 17 -20 14z" fill="var(--lime)" />
+      </g>
       <rect x="-32" y="-30" width="64" height="60" rx="23" fill={SKIN} {...line} />
-      {wear.cap ? <g {...line}><path d="M-19 -27 2 -62 20 -27c-12 -5 -27 -5 -39 0z" fill="var(--pink)" /><path d="m-11 -40 20 -7M-16 -31 14 -38" fill="none" stroke="var(--cream)" /><circle cx="2" cy="-63" r="5" fill="var(--yellow)" /></g> : null}
       <g transform={`translate(${look} ${down})`}>
         {mood === "asleep" ? <path d="M-14 -3q4 4 8 0M6 -3q4 4 8 0" fill="none" {...line} /> : (
           <g className="blink" fill={INK}><ellipse cx="-10" cy="-3" rx="3" ry="3.8" /><ellipse cx="10" cy="-3" rx="3" ry="3.8" /></g>
@@ -40,11 +34,8 @@ export function Bit({ mood = "happy", look = 0, down = 0, phones, wear = {}, chi
         {mood === "effort" ? <path d="M-16 -10l7 -3M16 -10l-7 -3" fill="none" {...line} strokeWidth="2.6" /> : null}
         <ellipse cx="-19" cy="6" rx="4.5" ry="3" fill="var(--peach)" /><ellipse cx="19" cy="6" rx="4.5" ry="3" fill="var(--peach)" />
         {mood === "effort" ? <path d="M-4 8q4 3 8 0" fill="none" {...line} strokeWidth="2.6" /> : mood === "calm" || mood === "asleep" ? <path d="M-4 7q4 3 8 0" fill="none" {...line} strokeWidth="2.6" /> : <path d="M-6 5q6 9 12 0z" fill={INK} {...line} strokeWidth="2.6" />}
-        {wear.glasses ? <g fill="none" {...line} strokeWidth="2.6"><circle cx="-10" cy="-3" r="8.5" /><circle cx="10" cy="-3" r="8.5" /><path d="M-1.500 -4h3M-18.500 -5l-7 -2M18.500 -5l7 -2" /></g> : null}
       </g>
       {phones ? <g {...line}><path d="M-33 -4c-2 -40 68 -40 66 0" fill="none" strokeWidth="8" /><path d="M-33 -4c-2 -40 68 -40 66 0" fill="none" stroke="var(--peach)" strokeWidth="3" /><rect x="-41" y="-11" width="13" height="23" rx="6.500" fill="var(--peach)" /><rect x="28" y="-11" width="13" height="23" rx="6.500" fill="var(--peach)" /></g> : null}
-      {wear.scarf ? <g {...line}><path d="M-29 15c16 9 42 9 58 0l1 9c-17 10 -43 10 -60 0z" fill="var(--peach)" /><path d="M10 24l12 -2 5 22 -13 2z" fill="var(--peach)" /><path d="M-16 21l-2 8M0 22v8" /></g> : null}
-      {wear.bow ? <g {...line} fill="var(--navy)"><path d="M0 23l-13 -7v14zM0 23l13 -7v14z" /><circle cx="0" cy="23" r="3.500" /></g> : null}
       {children}
     </g>
   );
@@ -83,9 +74,6 @@ export const PeekArt = ({ className, asleep }: Art & { asleep?: boolean }) => (
     <g transform="translate(48 62)"><Bit look={-4} mood={asleep ? "asleep" : "calm"} /></g>
     <g fill={SKIN} {...line}><path d="M9 76v-6c0 -9 15 -9 15 0v6M72 76v-6c0 -9 15 -9 15 0v6" /></g>
   </Svg>
-);
-export const FaceArt = ({ className, wear }: Art & { wear?: Wear }) => (
-  <Svg box="0 0 84 92" className={className}><g transform="translate(42 58)"><Bit wear={wear} /></g></Svg>
 );
 /** Nothing here yet. */
 export const RestArt = ({ className }: Art) => (
