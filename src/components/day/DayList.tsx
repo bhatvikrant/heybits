@@ -17,6 +17,7 @@ import { weekNote, when } from "@/lib/when";
 import { useActions, useAppState, useSettings } from "@/store/context";
 import { AddItem } from "./AddItem";
 import { EditHabit } from "./EditDialogs";
+import { RITUAL_LABEL } from "./Fields";
 import { ItemRow } from "./ItemRow";
 import { TaskSheet, type TaskTarget } from "./TaskSheet";
 
@@ -68,7 +69,7 @@ export function DayList({ date, today }: { date: string; today: string }) {
       const mins = h.mins ? (light && isToday ? shortOf(h.mins) : h.mins) : null;
       return { at: at(h.time), el: (
         <ItemRow key={h.key} name={h.name} fill={colourOf({ habit: h }).fill} state={state} quiet={!!week && week.done >= week.times} skipped={week ? `Skipped ${which}` : undefined}
-          note={note(week ? weekNote(week, which, h.time, h.cue) : when(h.time, h.cue) ?? "Any time", state === "done" ? "Done" : mins ? span(mins) : null)} streak={run && run.current >= STREAK_SHOWN_FROM[run.unit] ? { count: run.current, unit: run.unit } : undefined}
+          note={note(week ? weekNote(week, which, h.time, h.cue) : when(h.time, h.cue) ?? "Any time", h.ritual && `${RITUAL_LABEL[h.ritual]} ritual`, state === "done" ? "Done" : mins ? span(mins) : null)} streak={run && run.current >= STREAK_SHOWN_FROM[run.unit] ? { count: run.current, unit: run.unit } : undefined}
           onToggle={() => setHabit(h, state === "done" ? "none" : "done")} onHold={() => skip(item)}
           menu={<>
             {week && state === "done" ? null : <DropdownMenuItem onSelect={() => skip(item)}>{state === "skipped" ? "Don’t skip" : week ? `Skip ${which}` : isToday ? "Skip today" : "Skip this day"}</DropdownMenuItem>}

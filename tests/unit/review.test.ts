@@ -60,7 +60,7 @@ test("goals belong to the years they were worked on, meant for, or are open in",
   expect(keys(2027)).toEqual(["for28", "half", "open"]);
   expect(keys(2026)).toEqual(["done26", "half"]);
   expect(problem({ table: "goals", key: "g", patch: { name: "x", order: 0, milestones: [{ id: "1", text: "a" }], month: "2027-06" } }, undefined)).toBeNull();
-  for (const patch of [{ month: "2027-13" }, { milestones: [{ id: "1", text: "a" }, { id: "1", text: "b" }] }, { milestones: [{ id: "1", text: "" }] }, { area: "money" }])
+  for (const patch of [{ month: "2027-13" }, { milestones: [{ id: "1", text: "a" }, { id: "1", text: "b" }] }, { milestones: [{ id: "1", text: "" }] }, { area: "weather" }])
     expect(problem({ table: "goals", key: "g", patch }, goal("g", [null]))).toMatch(/cannot/);
   expect(problem({ table: "reflections", key: "m:2027-01", patch: { well: "a", rating: 8 } }, undefined)).toBeNull();
   expect(problem({ table: "reflections", key: "m:2027-1", patch: { well: "a" } }, undefined)).toBe("Unknown item");

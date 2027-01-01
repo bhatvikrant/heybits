@@ -1,5 +1,5 @@
 import { WEEKDAYS, addDays, isDate, isTime, longDate } from "@shared/dates";
-import { AREAS, MAX_CUE, type Area, type Goal } from "@shared/model";
+import { AREAS, MAX_CUE, RITUALS, type Area, type Goal, type Ritual } from "@shared/model";
 import { span } from "@shared/schedule";
 import { mondayOf } from "@shared/week";
 import { WEEKS_AHEAD } from "@shared/plan";
@@ -30,22 +30,27 @@ export function CueField({ value, onChange }: { value: string; onChange: (v: str
   );
 }
 
-export const AREA_LABEL: Record<Area, string> = { health: "Health", career: "Career", learning: "Learning", relationships: "Relationships", personal: "Personal" };
-/** The chosen one again takes it off. */
-export function AreaField({ value, onChange, hint }: { value: Area | null; onChange: (v: Area | null) => void; hint?: string }) {
+export const AREA_LABEL: Record<Area, string> = { career: "Career", money: "Money", health: "Health", relationships: "Relationships", personal: "Personal growth", freedom: "Freedom", time: "Time", learning: "Learning" };
+export const RITUAL_LABEL: Record<Ritual, string> = { morning: "Morning", skin: "Skin", hair: "Hair", body: "Body", food: "Food", evening: "Evening" };
+
+/** One of a few, or none: the chosen one again takes it off. */
+function OneOf<T extends string>({ id, title, all, labels, value, onChange, hint }: { id: string; title: string; all: readonly T[]; labels: Record<T, string>; value: T | null; onChange: (v: T | null) => void; hint?: string }) {
   return (
     <div>
-      <div id="area" className="mb-1.5 text-sm font-medium">Life area</div>
-      <div role="group" aria-labelledby="area" className="flex flex-wrap gap-1.5">
-        {AREAS.map((a) => (
+      <div id={id} className="mb-1.5 text-sm font-medium">{title}</div>
+      <div role="group" aria-labelledby={id} className="flex flex-wrap gap-1.5">
+        {all.map((a) => (
           <button key={a} type="button" aria-pressed={value === a} onClick={() => onChange(value === a ? null : a)}
-            className={cn("h-11 rounded-pill px-3 text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50", value === a ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground")}>{AREA_LABEL[a]}</button>
+            className={cn("h-11 rounded-pill px-3 text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50", value === a ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground")}>{labels[a]}</button>
         ))}
       </div>
       {hint ? <p className="mt-1.5 text-sm text-pretty text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
+type Choice<T> = { value: T | null; onChange: (v: T | null) => void; hint?: string };
+export const AreaField = (p: Choice<Area>) => <OneOf id="area" title="Life area" all={AREAS} labels={AREA_LABEL} {...p} />;
+export const RitualField = (p: Choice<Ritual>) => <OneOf id="ritual" title="Ritual" all={RITUALS} labels={RITUAL_LABEL} {...p} />;
 
 export function TimeField({ value, onChange, label = "Time", plain }: { value: string; onChange: (v: string) => void; label?: string; /** It must have one. */ plain?: boolean }) {
   return (

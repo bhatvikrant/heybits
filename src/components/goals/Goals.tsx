@@ -3,7 +3,7 @@ import { useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
 import { addMonths, monthName } from "@shared/dates";
-import { MAX_MILESTONES, type Goal } from "@shared/model";
+import { MAX_MILESTONES, type Area, type Goal } from "@shared/model";
 import { goalsOf, isReached, stepsDone } from "@shared/review";
 import { AREA_LABEL, AreaField, field } from "@/components/day/Fields";
 import { useYear } from "@/components/review/YearView";
@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { useActions, useAppState, useToday } from "@/store/context";
 import { newKey } from "@/store/store";
+import { STARTERS } from "./starters";
 
 /** The year's goals, each a name and a few steps. */
 export function Goals() {
@@ -36,10 +37,10 @@ export function Goals() {
   );
 }
 
-export function GoalDialog({ editing, today, onClose, onDeleted }: { editing: Goal | "new" | null; today: string; onClose: () => void; onDeleted?: () => void }) {
+export function GoalDialog({ editing, area, today, onClose, onDeleted }: { editing: Goal | "new" | null; /** What a new one starts as. */ area?: Area; today: string; onClose: () => void; onDeleted?: () => void }) {
   return (
     <Dialog open={!!editing} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent title={editing === "new" ? "Add a goal" : "Edit goal"}>{editing ? <GoalForm goal={editing === "new" ? null : editing} today={today} onClose={onClose} onDeleted={onDeleted} /> : null}</DialogContent>
+      <DialogContent title={editing === "new" ? "Add a goal" : "Edit goal"}>{editing ? <GoalForm goal={editing === "new" ? null : editing} startArea={area} today={today} onClose={onClose} onDeleted={onDeleted} /> : null}</DialogContent>
     </Dialog>
   );
 }
@@ -86,11 +87,12 @@ function GoalRow({ goal, today, onEdit }: { goal: Goal; today: string; onEdit: (
   );
 }
 
-function GoalForm({ goal, today, onClose, onDeleted }: { goal: Goal | null; today: string; onClose: () => void; onDeleted?: () => void }) {
+function GoalForm({ goal, startArea, today, onClose, onDeleted }: { goal: Goal | null; startArea?: Area; today: string; onClose: () => void; onDeleted?: () => void }) {
   const act = useActions();
-  const [name, setName] = useState(goal?.name ?? "");
-  const [steps, setSteps] = useState(() => goal?.milestones.length ? goal.milestones : [{ id: newKey(), text: "" }]);
-  const [area, setArea] = useState(goal?.area ?? null);
+  const starter = !goal && startArea ? STARTERS[startArea] : undefined;
+  const [name, setName] = useState(goal?.name ?? starter?.name ?? "");
+  const [steps, setSteps] = useState(() => goal?.milestones.length ? goal.milestones : (starter?.steps ?? [""]).map((text) => ({ id: newKey(), text })));
+  const [area, setArea] = useState(goal ? goal.area ?? null : startArea ?? null);
   const [month, setMonth] = useState(goal?.month ?? "");
   const [why, setWhy] = useState(goal?.why ?? "");
   const [target, setTarget] = useState(goal?.target ? String(goal.target) : "");
@@ -119,6 +121,7 @@ function GoalForm({ goal, today, onClose, onDeleted }: { goal: Goal | null; toda
   };
   return (
     <form onSubmit={submit} className="space-y-5">
+      {starter ? <p className="-mt-2 text-sm text-pretty text-muted-foreground">Somewhere to start. Change anything to make it yours.</p> : null}
       <label className="block text-sm font-medium">Name<input type="text" value={name} maxLength={80} placeholder="Career growth" onChange={(e) => setName(e.target.value)} autoComplete="off" data-1p-ignore data-lpignore="true" className={cn(field, "mt-1.5 font-normal")} /></label>
       <div>
         <div id="steps" className="mb-1.5 text-sm font-medium">Milestones</div>

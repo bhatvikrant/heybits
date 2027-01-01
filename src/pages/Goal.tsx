@@ -13,7 +13,6 @@ import { AREA_LABEL, field } from "@/components/day/Fields";
 import { GoalBar, GoalDialog } from "@/components/goals/Goals";
 import { Road } from "@/components/goals/Road";
 import { SyncNote, useTitle } from "@/components/shell/Page";
-import { piecesOf } from "@/components/today/Top";
 import { Button } from "@/components/ui/button";
 import { Pieces } from "@/components/ui/segmented";
 import { openAdd } from "@/lib/add";
@@ -22,6 +21,9 @@ import { useActions, useAppState, useToday } from "@/store/context";
 
 const num = (n: number) => n.toLocaleString("en-GB", { maximumFractionDigits: 1 });
 const shortDay = (d: string) => longDate(d).replace(/^\w+,? /, "").replace(/^(\d+ \w{3})\w*/, "$1");
+
+/** Up to ten pieces: a goal's own steps, or tenths where it is measured. */
+const piecesOf = (g: Goal, today: string) => { const of = g.target || g.milestones.length > 10 || !g.milestones.length ? 10 : g.milestones.length; return { of, done: Math.floor(pace(g, today).done * of + 1e-9) }; };
 
 export default function GoalPage() {
   const { key } = useParams();

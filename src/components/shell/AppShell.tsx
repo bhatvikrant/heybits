@@ -17,9 +17,9 @@ const tabs = [
   { to: "/review", icon: ChartNoAxesColumn, label: "Review" },
   { to: "/more", icon: CircleUserRound, label: "Profile" },
 ];
-/** The tab a screen is reached from: a past day and the year in review belong to Review, a goal, focus and the to-do list to Today. */
+/** The tab a screen is reached from: a past day and the year in review belong to Review, a goal, focus, the rituals and the to-do list to Today. */
 const isActive = (pathname: string, to: string) =>
-  (to === "/" ? pathname === "/" || /^\/(goals|focus|todos)/.test(pathname) : pathname.startsWith(to) || (to === "/review" && /^\/(day|year)\//.test(pathname)));
+  (to === "/" ? pathname === "/" || /^\/(goals|focus|todos|rituals)/.test(pathname) : pathname.startsWith(to) || (to === "/review" && /^\/(day|year)\//.test(pathname)));
 
 export default function AppShell() {
   const { pathname } = useLocation();

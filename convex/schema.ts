@@ -8,7 +8,8 @@ import { v } from "convex/values";
  */
 const synced = { userId: v.id("users"), key: v.string(), stamps: v.record(v.string(), v.number()), rev: v.number() };
 
-const area = v.optional(v.union(v.literal("health"), v.literal("career"), v.literal("learning"), v.literal("relationships"), v.literal("personal")));
+const area = v.optional(v.union(v.literal("health"), v.literal("career"), v.literal("learning"), v.literal("relationships"), v.literal("personal"), v.literal("money"), v.literal("freedom"), v.literal("time")));
+const ritual = v.optional(v.union(v.literal("morning"), v.literal("skin"), v.literal("hair"), v.literal("body"), v.literal("food"), v.literal("evening")));
 
 export default defineSchema({
   ...authTables,
@@ -18,7 +19,7 @@ export default defineSchema({
     ...synced,
     name: v.string(), icon: v.string(), order: v.number(),
     schedules: v.array(v.object({ from: v.string(), days: v.array(v.number()), times: v.optional(v.number()) })),
-    cue: v.optional(v.string()), time: v.optional(v.string()), area, mins: v.optional(v.number()), goal: v.optional(v.string()),
+    cue: v.optional(v.string()), time: v.optional(v.string()), area, mins: v.optional(v.number()), goal: v.optional(v.string()), ritual,
   }).index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
 
   /** One habit on one day. */

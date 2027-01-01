@@ -3,18 +3,24 @@ import { cn } from "cn"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
 import { CheckIcon, ChevronRightIcon } from "lucide-react"
 
+const ToggleContext = React.createContext<() => void>(() => {})
+
 function DropdownMenu({
+  open: openProp,
+  defaultOpen = false,
   onOpenChange,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
+  const [openState, setOpenState] = React.useState(defaultOpen)
+  const open = openProp ?? openState
+  const change = (next: boolean) => {
+    setOpenState(next)
+    onOpenChange?.(next)
+  }
   return (
-    <DropdownMenuPrimitive.Root
-      data-slot="dropdown-menu"
-      onOpenChange={(open) => {
-        onOpenChange?.(open)
-      }}
-      {...props}
-    />
+    <ToggleContext.Provider value={() => change(!open)}>
+      <DropdownMenuPrimitive.Root data-slot="dropdown-menu" open={open} onOpenChange={change} {...props} />
+    </ToggleContext.Provider>
   )
 }
 
@@ -26,12 +32,32 @@ function DropdownMenuPortal({
   )
 }
 
+/**
+ * Radix opens a menu as soon as a finger lands on its button. A scroll that starts there then opens the menu, which locks
+ * the page, and no swipe closes it again. So a touch opens it on the tap, which the browser does not send after a scroll.
+ */
 function DropdownMenuTrigger({
+  onPointerDown,
+  onClick,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
+  const toggle = React.useContext(ToggleContext)
+  const touched = React.useRef(false)
   return (
     <DropdownMenuPrimitive.Trigger
       data-slot="dropdown-menu-trigger"
+      onPointerDown={(e) => {
+        onPointerDown?.(e)
+        touched.current = e.pointerType === "touch"
+        // Radix leaves a prevented press alone; the page still scrolls and the tap still arrives
+        if (touched.current) e.preventDefault()
+      }}
+      onClick={(e) => {
+        onClick?.(e)
+        if (!touched.current) return
+        touched.current = false
+        if (!e.defaultPrevented) toggle()
+      }}
       {...props}
     />
   )

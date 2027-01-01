@@ -8,8 +8,8 @@ test("a goal's own screen: the number, the road, and why, with no signal", async
   const offline = await cable(page);
   await page.clock.install({ time: NOW });
   const email = await signUp(page, []);
-  await history(email, [{ table: "goals", key: "g", patch: { name: "Run 10 km", order: 0, why: "To feel strong", unit: "km", target: 10, current: 4, begun: "2027-01-10", month: "2027-04", milestones: [{ id: "a", text: "Run 2 km", done: "2027-01-20" }, { id: "b", text: "Run 5 km" }] } }]);
-  await page.getByRole("link", { name: /Run 10 km/ }).first().click();
+  await history(email, [{ table: "goals", key: "g", patch: { name: "Run 10 km", area: "health", order: 0, why: "To feel strong", unit: "km", target: 10, current: 4, begun: "2027-01-10", month: "2027-04", milestones: [{ id: "a", text: "Run 2 km", done: "2027-01-20" }, { id: "b", text: "Run 5 km" }] } }]);
+  await page.getByRole("region", { name: "Milestones" }).getByRole("link", { name: /^Health/ }).click();
   await expect(page.getByRole("heading", { name: "Run 10 km", level: 1 })).toBeVisible();
   await expect(pct(page)).toHaveText("40%");
   await expect(page.getByText("“To feel strong”")).toBeVisible();

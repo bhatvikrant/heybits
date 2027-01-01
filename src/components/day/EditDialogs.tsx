@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { EVERY_DAY } from "@/store/actions";
 import { useActions } from "@/store/context";
 import { DEFAULT_TIMES, DayPicker, TIMES_HINT, TimesPicker } from "./DayPicker";
-import { AreaField, CueField, GoalField, LengthField, TimeField, field } from "./Fields";
+import { AreaField, CueField, GoalField, LengthField, RitualField, TimeField, field } from "./Fields";
 
 export function EditHabit({ habit, today, onClose }: { habit: Habit | null; today: string; onClose: () => void }) {
   return (
@@ -30,10 +30,11 @@ function HabitForm({ habit, today, onClose }: { habit: Habit; today: string; onC
   const [area, setArea] = useState(habit.area ?? null);
   const [mins, setMins] = useState(habit.mins ?? null);
   const [goal, setGoal] = useState(habit.goal ?? null);
+  const [ritual, setRitual] = useState(habit.ritual ?? null);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!ready) return;
-    act.editHabit(habit, { name, icon, days, times: weekly ? times : null, cue, time, area, mins, goal }, today);
+    act.editHabit(habit, { name, icon, days, times: weekly ? times : null, cue, time, area, mins, goal, ritual }, today);
     onClose();
   };
   return (
@@ -53,6 +54,7 @@ function HabitForm({ habit, today, onClose }: { habit: Habit; today: string; onC
       </div>
       <TimeField value={time} onChange={setTime} />
       <LengthField value={mins} onChange={setMins} />
+      <RitualField value={ritual} onChange={setRitual} hint="Optional. Puts it in your list of rituals." />
       <GoalField value={goal} onChange={setGoal} />
       <AreaField value={area} onChange={setArea} hint="Optional. The month review adds up each area, past days too." />
       <div>

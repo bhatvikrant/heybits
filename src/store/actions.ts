@@ -1,6 +1,6 @@
 /** Everything a person can do, as changes to documents (shared/model.ts). */
 import { addDays, weekday } from "@shared/dates";
-import { SETTINGS_KEY, op, tickKey, monthKey, weekKey, type Area, type Commitment, type Goal, type Habit, type Milestone, type Op, type Patch, type Schedule, type Task, type Tick, type Todo } from "@shared/model";
+import { SETTINGS_KEY, op, tickKey, monthKey, weekKey, type Area, type Commitment, type Goal, type Habit, type Milestone, type Op, type Patch, type Ritual, type Schedule, type Task, type Tick, type Todo } from "@shared/model";
 import { movedKey, replan, reschedule } from "@shared/rules";
 import type { Change } from "@shared/schedule";
 import { guessIcon } from "@/lib/icons";
@@ -32,13 +32,13 @@ export function actions(store: Store) {
       const marks = Array.from({ length: 7 }, (_, i) => addDays(monday, i)).filter((d) => data().ticks.get(tickKey(h.key, d))?.state === "skipped");
       store.dispatch(...marks.map((d) => op("ticks", tickKey(h.key, d), { habit: h.key, date: d, state: "none" })));
     },
-    addHabits(items: { name: string; icon?: string; cue?: string; time?: string; mins?: number; goal?: string }[], from: string, days: number[] = EVERY_DAY, times?: number) {
+    addHabits(items: { name: string; icon?: string; cue?: string; time?: string; mins?: number; goal?: string; ritual?: Ritual }[], from: string, days: number[] = EVERY_DAY, times?: number) {
       const first = nextOrder(data().habits.values());
-      store.dispatch(...items.map((h, i) => op("habits", newKey(), { name: h.name.trim(), icon: h.icon ?? guessIcon(h.name), order: first + i, schedules: reschedule([], from, days, times), ...(h.cue?.trim() ? { cue: h.cue.trim() } : {}), ...(h.time ? { time: h.time } : {}), ...(h.mins ? { mins: h.mins } : {}), ...(h.goal ? { goal: h.goal } : {}) })));
+      store.dispatch(...items.map((h, i) => op("habits", newKey(), { name: h.name.trim(), icon: h.icon ?? guessIcon(h.name), order: first + i, schedules: reschedule([], from, days, times), ...(h.cue?.trim() ? { cue: h.cue.trim() } : {}), ...(h.time ? { time: h.time } : {}), ...(h.mins ? { mins: h.mins } : {}), ...(h.goal ? { goal: h.goal } : {}), ...(h.ritual ? { ritual: h.ritual } : {}) })));
     },
     /** Everything but the days changes everywhere; the days change from `today` on. */
-    editHabit(h: Habit, change: { name: string; icon: string; days: number[]; times: number | null; cue: string; time: string; area: Area | null; mins?: number | null; goal?: string | null }, today: string) {
-      store.dispatch(op("habits", h.key, { name: change.name.trim(), icon: change.icon, cue: change.cue.trim() || null, time: change.time || null, area: change.area, ...(change.mins !== undefined ? { mins: change.mins } : {}), ...(change.goal !== undefined ? { goal: change.goal } : {}), schedules: reschedule(h.schedules, today, change.days, change.times) }));
+    editHabit(h: Habit, change: { name: string; icon: string; days: number[]; times: number | null; cue: string; time: string; area: Area | null; mins?: number | null; goal?: string | null; ritual?: Ritual | null }, today: string) {
+      store.dispatch(op("habits", h.key, { name: change.name.trim(), icon: change.icon, cue: change.cue.trim() || null, time: change.time || null, area: change.area, ...(change.mins !== undefined ? { mins: change.mins } : {}), ...(change.goal !== undefined ? { goal: change.goal } : {}), ...(change.ritual !== undefined ? { ritual: change.ritual } : {}), schedules: reschedule(h.schedules, today, change.days, change.times) }));
     },
     stopHabit(h: Habit, today: string) { store.dispatch(op("habits", h.key, { schedules: reschedule(h.schedules, today, []) })); },
     setSchedules(h: Habit, schedules: Schedule[]) { store.dispatch(op("habits", h.key, { schedules })); },

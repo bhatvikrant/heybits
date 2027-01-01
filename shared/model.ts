@@ -17,9 +17,13 @@ export const MOODS = ["great", "good", "okay", "low", "bad"] as const;
 export type Mood = (typeof MOODS)[number];
 export const MAX_LEARNINGS = 3;
 
-export const AREAS = ["health", "career", "learning", "relationships", "personal"] as const;
+export const AREAS = ["career", "money", "health", "relationships", "personal", "freedom", "time", "learning"] as const;
 /** Which part of life something is for. Never needed. */
 export type Area = (typeof AREAS)[number];
+
+/** The groups of the Rituals screen, in the order of a day. */
+export const RITUALS = ["morning", "skin", "hair", "body", "food", "evening"] as const;
+export type Ritual = (typeof RITUALS)[number];
 
 export const QUOTE_KINDS = ["motivating", "calm", "funny", "stoic", "discipline", "gratitude", "creativity"] as const;
 export type QuoteKind = (typeof QUOTE_KINDS)[number];
@@ -60,6 +64,8 @@ export type Habit = Base & {
   mins?: number;
   /** The goal it is for. */
   goal?: string;
+  /** The ritual it is part of. */
+  ritual?: Ritual;
 };
 export const MAX_CUE = 80;
 export type Tick = Base & { habit: string; date: string; state: "done" | "skipped" | "none" };
@@ -163,7 +169,7 @@ type Fields = Record<string, { check: Check; required?: boolean }>;
 const req = (check: Check) => ({ check, required: true });
 const opt = (check: Check) => ({ check });
 const FIELDS: Record<Table, Fields> = {
-  habits: { name: req(text(80)), icon: req(text(30)), schedules: req(schedules), order: req(num), cue: opt(text(MAX_CUE)), time: opt(isTime), area: opt(oneOf(...AREAS)), mins, goal: opt(isKey) },
+  habits: { name: req(text(80)), icon: req(text(30)), schedules: req(schedules), order: req(num), cue: opt(text(MAX_CUE)), time: opt(isTime), area: opt(oneOf(...AREAS)), mins, goal: opt(isKey), ritual: opt(oneOf(...RITUALS)) },
   ticks: { habit: req(isKey), date: req(isDate), state: req(oneOf("done", "skipped", "none")) },
   tasks: { title: req(text(200)), date: req(isDate), order: req(num), done: req(bool), time: opt(isTime), mins, goal: opt(isKey), movedTo: opt(isDate), dismissed: opt(bool), deleted: opt(bool) },
   days: { mood: opt(oneOf(...MOODS)), rating: opt(int(1, 10)), learnings: opt(learnings), note: opt(text(10_000)), noteStar: opt(bool), photo: opt(isKey), photoStar: opt(bool), energy: opt(oneOf(...ENERGIES)), light: opt(bool) },

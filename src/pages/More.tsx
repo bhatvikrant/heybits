@@ -24,6 +24,7 @@ import { useInstall } from "@/lib/install";
 import { leavePush } from "@/lib/push";
 import { runText, when } from "@/lib/when";
 import { EVERY_DAY } from "@/store/actions";
+import { RememberRow } from "./Remember";
 import { useActions, useAppState, useOffline, useSettings, useStore, useToday } from "@/store/context";
 
 const hour = (h: number) => (h === 0 ? "Midnight" : `0${h}:00`);
@@ -54,6 +55,7 @@ export default function MorePage() {
     <Page title="Profile">
       <div className="grid gap-3">
         <Me />
+        <RememberRow />
         <Habits />
         <Preferences />
         <Reminder />

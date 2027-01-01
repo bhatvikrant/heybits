@@ -61,6 +61,9 @@ npm run quotes:check
 - Moving a task from today leaves it there as not done, with a copy on the new day. A task still to come just changes day.
 - Editing a habit's days applies from today. Earlier days stay as they were.
 
+- A ritual is a habit with a group (morning, skin, hair, body, food, evening). The Rituals screen lists them with their days; on those days they are on Today’s plan like any habit.
+- The milestones at the top of Today are life areas. Each opens its goal, or a new one with a few steps filled in (`goals/starters.ts`).
+- Always remember (`src/pages/Remember.tsx`, opened from Profile) is a fixed list to read. Everyone who signs in sees the same one.
 - The to-do list belongs to no day. It never expires, and it counts towards no score, streak or points.
 
 ## Deploy

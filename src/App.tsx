@@ -10,7 +10,9 @@ import Landing from "@/pages/Landing";
 import MorePage from "@/pages/More";
 import Privacy from "@/pages/Privacy";
 import PlanPage from "@/pages/Plan";
+import RememberPage from "@/pages/Remember";
 import ReviewPage from "@/pages/Review";
+import RitualsPage from "@/pages/Rituals";
 import StudioPage from "@/pages/Studio";
 import StylePage from "@/pages/Style";
 import TodayPage from "@/pages/Today";
@@ -53,9 +55,11 @@ export const router = createBrowserRouter([
         { path: "/goals/:key", element: <GoalPage /> },
         { path: "/focus", element: <FocusPage /> },
         { path: "/todos", element: <TodosPage /> },
+        { path: "/rituals", element: <RitualsPage /> },
         { path: "/review", element: <ReviewPage /> },
         { path: "/year/:year", element: <YearReviewPage /> },
         { path: "/more", element: <MorePage /> },
+        { path: "/more/remember", element: <RememberPage /> },
         { path: "/more/style", element: <StylePage /> },
         { path: "*", element: <NotFound /> },
       ],

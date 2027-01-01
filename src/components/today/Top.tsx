@@ -1,12 +1,11 @@
-import { Bell, ChevronRight, Flame, Zap } from "lucide-react";
+import { Bell, ChevronRight, Flame } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { dayMonth, dayName } from "@shared/dates";
-import { ENERGIES, type Energy, type Goal } from "@shared/model";
+import { ENERGIES, type Energy } from "@shared/model";
 import { dayRun, freeNow, ideas } from "@shared/now";
-import { dayScore, pace, span } from "@shared/schedule";
-import { RunArt } from "@/components/art/Bit";
-import { AREA_LABEL } from "@/components/day/Fields";
+import { dayItems, isStopped } from "@shared/rules";
+import { dayScore, span } from "@shared/schedule";
 import { SyncNote } from "@/components/shell/Page";
 import { Button } from "@/components/ui/button";
 import { Pieces } from "@/components/ui/segmented";
@@ -32,35 +31,6 @@ export function Hello({ today }: { today: string }) {
         <Button asChild variant="secondary" size="icon-lg"><Link to="/more#reminder" aria-label="Evening reminder"><Bell className="size-5" /></Link></Button>
       </div>
     </header>
-  );
-}
-
-/** Up to ten pieces: a goal's own steps, or tenths where it is measured. */
-export const piecesOf = (g: Goal, today: string) => { const of = g.target || g.milestones.length > 10 || !g.milestones.length ? 10 : g.milestones.length; return { of, done: Math.floor(pace(g, today).done * of + 1e-9) }; };
-
-export function GoalHero({ goal, today, onNew }: { goal: Goal | null; today: string; onNew: () => void }) {
-  const card = "poster relative flex min-h-42 w-full overflow-hidden rounded-3xl bg-blue p-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:ring-offset-2";
-  const art = <RunArt className="absolute right-0 bottom-1 h-38 max-[350px]:h-30" />;
-  if (!goal) {
-    return (
-      <button type="button" onClick={onNew} className={card}>
-        {art}
-        <span className="relative flex w-1/2 flex-col items-start"><span className="text-xl leading-[1.12] font-bold tracking-[-0.035em]">What are you working towards?</span><span className="mt-1.5 text-sm text-muted-foreground">A few steps, and a road to follow.</span><span className="mt-auto rounded-pill bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground">Set a goal</span></span>
-      </button>
-    );
-  }
-  const p = piecesOf(goal, today);
-  return (
-    <Link to={`/goals/${goal.key}`} className={card}>
-      {art}
-      <span className="relative flex w-[54%] flex-col items-start">
-        <span className="text-xs font-bold tracking-[0.14em]">HEYBITS</span>
-        <span className="mt-2.5 inline-flex items-center gap-1 rounded-pill bg-cream px-2.5 py-1 text-xs font-semibold"><Zap className="size-3.5" aria-hidden />{goal.area ? AREA_LABEL[goal.area] : "Goal"}</span>
-        <span className="mt-2.5 line-clamp-3 text-xl leading-[1.12] font-bold tracking-[-0.035em] wrap-anywhere">{goal.name}</span>
-        <Pieces {...p} className="mt-auto w-full pt-3 [&]:h-5" />
-        <span className="sr-only">{Math.round(pace(goal, today).done * 100)}% done</span>
-      </span>
-    </Link>
   );
 }
 
@@ -107,6 +77,21 @@ export function FocusRow({ today }: { today: string }) {
     <Link to="/focus" className="flex min-h-15 items-center gap-3 rounded-3xl bg-card px-4 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-[color-mix(in_oklch,var(--card),var(--foreground)_6%)]">
       <span className="min-w-0 flex-1 font-bold tracking-[-0.02em]">Focus</span>
       <span className="text-sm text-muted-foreground"><span className="text-xl font-bold tracking-[-0.04em] text-foreground tabular">{mins}</span> min today</span>
+      <ChevronRight className="size-4.5 shrink-0" aria-hidden />
+    </Link>
+  );
+}
+
+/** The way to the rituals, with how many of today's are left. */
+export function RitualsRow({ today }: { today: string }) {
+  const { data } = useAppState();
+  const due = useMemo(() => dayItems(today, [...data.habits.values()].filter((h) => h.ritual), data.ticks, []), [today, data.habits, data.ticks]);
+  const any = [...data.habits.values()].some((h) => h.ritual && !isStopped(h, today));
+  const left = due.habitsDue - due.habitsDone;
+  return (
+    <Link to="/rituals" className="flex min-h-15 items-center gap-3 rounded-3xl bg-card px-4 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-[color-mix(in_oklch,var(--card),var(--foreground)_6%)]">
+      <span className="min-w-0 flex-1 font-bold tracking-[-0.02em]">Rituals</span>
+      <span className="text-sm text-muted-foreground tabular">{!any ? "Hair, skin, morning" : left ? `${left} left today` : due.habitsDue ? "Done for today" : "None today"}</span>
       <ChevronRight className="size-4.5 shrink-0" aria-hidden />
     </Link>
   );
