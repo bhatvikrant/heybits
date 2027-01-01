@@ -92,8 +92,6 @@ export type Settings = Base & { dayStart?: number; theme?: "system" | "light" | 
   yearSeen?: number;
   /** What to eat in a day, for the food log. */
   kcal?: number; protein?: number; carbs?: number; fat?: number;
-  /** The companion's name, what its room has, and which of that is put away. */
-  pet?: string; room?: string[]; roomOff?: string[];
 };
 /** Something eaten, or planned for a day to come. Grams are optional. */
 export type Food = Base & { date: string; meal: Meal; name: string; kcal: number; protein?: number; carbs?: number; fat?: number; order: number; deleted?: boolean };
@@ -166,7 +164,6 @@ const amount: Check = (v) => num(v) && (v as number) >= 0 && (v as number) <= 1_
 const opt0 = (check: Check) => ({ check });
 const mins = opt0(int(5, 600));
 const weekdays: Check = (v) => Array.isArray(v) && v.length >= 1 && v.length <= 7 && v.every(int(0, 6)) && new Set(v).size === v.length;
-const names: Check = (v) => Array.isArray(v) && v.length <= 60 && v.every(isKey) && new Set(v).size === v.length;
 const grams = opt0(int(0, 2000));
 
 type Fields = Record<string, { check: Check; required?: boolean }>;
@@ -178,7 +175,7 @@ const FIELDS: Record<Table, Fields> = {
   tasks: { title: req(text(200)), date: req(isDate), order: req(num), done: req(bool), time: opt(isTime), mins, goal: opt(isKey), movedTo: opt(isDate), dismissed: opt(bool), deleted: opt(bool) },
   days: { mood: opt(oneOf(...MOODS)), rating: opt(int(1, 10)), learnings: opt(learnings), note: opt(text(10_000)), noteStar: opt(bool), photo: opt(isKey), photoStar: opt(bool), energy: opt(oneOf(...ENERGIES)), light: opt(bool) },
   settings: { dayStart: opt(int(0, 6)), theme: opt(oneOf("system", "light", "dark")), accent: opt(oneOf(...ACCENTS)), tint: opt(oneOf(...TINTS)), pattern: opt(oneOf(...PATTERNS)), corners: opt(oneOf(...CORNERS)), trueBlack: opt(bool), onboarded: opt(bool), quoteKinds: opt(kinds), quoteOwn: opt(text(MAX_QUOTE_OWN)), yearSeen: opt(int(2000, 9999)),
-    kcal: opt(int(500, 10_000)), protein: grams, carbs: grams, fat: grams, pet: opt(text(20)), room: opt(names), roomOff: opt(names) },
+    kcal: opt(int(500, 10_000)), protein: grams, carbs: grams, fat: grams },
   reflections: { best: opt(text(2000)), drained: opt(text(2000)), next: opt(text(500)), well: opt(text(2000)), change: opt(text(2000)), rating: opt(int(1, 10)) },
   quotes: {},
   goals: { name: req(text(80)), milestones: req(milestones), order: req(num), area: opt(oneOf(...AREAS)), month: opt(isMonth), deleted: opt(bool), why: opt(text(200)), unit: opt(text(20)), target: opt((v) => amount(v) && (v as number) > 0), current: opt(amount), begun: opt(isDate) },

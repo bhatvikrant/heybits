@@ -56,6 +56,7 @@ export default defineSchema({
     quoteKinds: v.optional(v.array(v.string())), quoteOwn: v.optional(v.string()),
     yearSeen: v.optional(v.number()),
     kcal: v.optional(v.number()), protein: v.optional(v.number()), carbs: v.optional(v.number()), fat: v.optional(v.number()),
+    // from the living room, which is gone: accounts that used it still have these, and the schema must allow what is stored
     pet: v.optional(v.string()), room: v.optional(v.array(v.string())), roomOff: v.optional(v.array(v.string())),
   }).index("by_user_key", ["userId", "key"]).index("by_user_rev", ["userId", "rev"]),
 

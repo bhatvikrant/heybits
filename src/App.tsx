@@ -12,7 +12,6 @@ import MorePage from "@/pages/More";
 import Privacy from "@/pages/Privacy";
 import PlanPage from "@/pages/Plan";
 import ReviewPage from "@/pages/Review";
-import RoomPage from "@/pages/Room";
 import StudioPage from "@/pages/Studio";
 import StylePage from "@/pages/Style";
 import TodayPage from "@/pages/Today";
@@ -54,7 +53,6 @@ export const router = createBrowserRouter([
         { path: "/plan/studio", element: <StudioPage /> },
         { path: "/goals/:key", element: <GoalPage /> },
         { path: "/focus", element: <FocusPage /> },
-        { path: "/room", element: <RoomPage /> },
         { path: "/food", element: <FoodPage /> },
         { path: "/todos", element: <TodosPage /> },
         { path: "/review", element: <ReviewPage /> },
